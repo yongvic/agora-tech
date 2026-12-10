@@ -119,7 +119,13 @@ export default function Accueil() {
       <footer className="border-t border-trait px-5 py-6 sm:px-10">
         <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-2 text-sm text-encre-2">
           <span>Agora Tech · avec l&apos;Institut français du Togo</span>
-          <span className="etiquette">Code open source</span>
+          <span className="flex gap-4">
+            <Link href="/confidentialite">Confidentialité</Link>
+            <Link href="/conditions">Conditions</Link>
+            <a href="https://github.com/yongvic/agora-tech" className="etiquette">
+              Code open source
+            </a>
+          </span>
         </div>
       </footer>
     </>

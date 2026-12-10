@@ -29,7 +29,11 @@ export function FormulaireCompleter({ nom, email }: { nom: string; email: string
           <input type="checkbox" name="consentement" className="mt-0.5 h-5 w-5 accent-laterite" />
           <span>
             J&apos;accepte qu&apos;Agora Tech conserve ces informations pour gérer mes inscriptions et mesurer l&apos;impact des
-            événements de l&apos;IFT. Elles ne sont jamais publiées (loi togolaise n° 2019-014).
+            événements de l&apos;IFT. Elles ne sont jamais publiées (loi togolaise n° 2019-014,{" "}
+            <a href="/confidentialite" target="_blank" className="underline">
+              politique de confidentialité
+            </a>
+            ).
           </span>
         </label>
         {etat.erreurs?.consentement && <p className="text-xs font-semibold text-danger">{etat.erreurs.consentement}</p>}
