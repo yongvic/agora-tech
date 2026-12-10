@@ -49,6 +49,29 @@ function lireTextes(table: TableNotion<{ id: string; updatedAt: Date }>, proprie
   return textes;
 }
 
+// Valeur comparable d'une propriété, qu'elle vienne de notre envoi ou d'une page lue dans Notion.
+type Morceau = { plain_text?: string; text?: { content: string } };
+function comparable(p: unknown): unknown {
+  const v = p as Record<string, unknown> & { type?: string };
+  const morceaux = (m: unknown) => ((m as Morceau[]) ?? []).map((t) => t.plain_text ?? t.text?.content ?? "").join("").trim();
+  // Notion garde les heures à la minute près.
+  const instant = (s: unknown) => (typeof s === "string" ? (s.length === 10 ? s : new Date(Math.floor(new Date(s).getTime() / 60_000) * 60_000).toISOString()) : null);
+  if ("title" in v) return morceaux(v.title);
+  if ("rich_text" in v) return morceaux(v.rich_text);
+  if ("number" in v) return v.number ?? null;
+  if ("select" in v) return (v.select as { name?: string } | null)?.name ?? null;
+  if ("multi_select" in v) return ((v.multi_select as { name: string }[]) ?? []).map((o) => o.name).sort();
+  if ("date" in v) {
+    const d = v.date as { start?: string; end?: string | null } | null;
+    return d ? [instant(d.start), instant(d.end ?? null)] : null;
+  }
+  if ("url" in v) return v.url || null;
+  if ("checkbox" in v) return Boolean(v.checkbox);
+  return null;
+}
+const empreinteComparable = (proprietes: Record<string, unknown>, noms: string[]) =>
+  empreinte(noms.map((n) => comparable(proprietes[n] ?? {})));
+
 const VERROU_MS = 10 * 60_000;
 
 // Prend le verrou (une seule synchro à la fois). Si une synchro tourne déjà, on lui demande un tour de plus.
@@ -136,6 +159,9 @@ async function synchroniserTable(
   const liens = new Map((await db.lienNotion.findMany({ where: { table: table.table } })).map((l) => [l.notionPageId, l]));
   let lignes = await table.lignes(Date.now(), origine);
   const aReecrire = new Set<string>();
+  const noms = Object.keys(table.proprietes);
+  // Empreinte de ce que Notion contient vraiment, page par page (pour rétablir un champ modifié à la main).
+  const contenuNotion = new Map<string, string>();
 
   // 1. Notion → portail.
   let curseur: string | undefined;
@@ -144,6 +170,7 @@ async function synchroniserTable(
     const page = await notion.dataSources.query({ data_source_id: dataSourceId, start_cursor: curseur, page_size: 100 });
     for (const p of page.results) {
       if (!isFullPage(p)) continue;
+      contenuNotion.set(p.id, empreinteComparable(p.properties, noms));
       const lienPage = liens.get(p.id);
       if (!lienPage) continue;
       const ligne = lignes.find((l) => l.id === lienPage.ligneId);
@@ -151,11 +178,8 @@ async function synchroniserTable(
       const editeLe = new Date(p.last_edited_time);
       const textesNotion = lireTextes(table, p.properties);
       const hNotion = empreinte(normaliser(textesNotion));
-      if (hNotion === lienPage.empreinteTextes) {
-        // Textes inchangés ; si la page a quand même été modifiée (champ en lecture seule), le portail la rétablit.
-        if (editeLe > lienPage.notionEditeLe) aReecrire.add(ligne.id);
-        continue;
-      }
+      // Textes inchangés : un éventuel champ en lecture seule modifié sera rétabli à l'étape 2.
+      if (hNotion === lienPage.empreinteTextes) continue;
       const textesPortail = table.textesDe(ligne);
       const portailModifie = empreinte(normaliser(textesPortail)) !== lienPage.empreinteTextes;
       const donnees = table.valider(textesNotion);
@@ -190,7 +214,10 @@ async function synchroniserTable(
     const hPortail = empreinte(proprietes);
     const hTextes = empreinte(normaliser(table.textesDe(ligne)));
     const existant = liensParLigne.get(ligne.id);
-    if (existant && existant.empreintePortail === hPortail && !aReecrire.has(ligne.id)) continue;
+    // Rien à envoyer si Notion contient déjà exactement ces valeurs.
+    // Une page absente de la liste a été mise à la corbeille dans Notion : la mise à jour échouera et la recréera.
+    const dejaAJour = existant && contenuNotion.get(existant.notionPageId) === empreinteComparable(proprietes, noms);
+    if (dejaAJour && !aReecrire.has(ligne.id)) continue;
     try {
       let reponse: { id: string; last_edited_time: string } | null = null;
       if (existant) {
@@ -199,7 +226,8 @@ async function synchroniserTable(
           reponse = isFullPage(maj) ? maj : null;
         } catch (e) {
           // Page supprimée ou archivée à la main dans Notion : on la recrée.
-          if (!(e instanceof APIResponseError) || (e.code !== "object_not_found" && e.code !== "validation_error")) throw e;
+          const pageSupprimee = e instanceof APIResponseError && (e.code === "object_not_found" || (e.code === "validation_error" && /archiv/i.test(e.message)));
+          if (!pageSupprimee) throw e;
           await db.lienNotion.delete({ where: { id: existant.id } });
         }
       }
