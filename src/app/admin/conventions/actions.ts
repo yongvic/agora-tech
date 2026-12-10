@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { lireJour, schemaConvention, schemaEngagement } from "@/lib/conventions";
 import { exigerRole } from "@/lib/session";
+import { synchroniserApres } from "@/lib/notion/sync";
 
 export type EtatConvention = { erreurs?: Record<string, string>; message?: string };
 
@@ -72,6 +73,7 @@ export async function creerConvention(_e: EtatConvention, formData: FormData): P
     },
     select: { numero: true },
   });
+  synchroniserApres();
   revalidatePath("/admin/conventions");
   redirect(`/admin/conventions/${c.numero}`);
 }
@@ -90,6 +92,7 @@ export async function changerStatutConvention(formData: FormData) {
   // Brouillon → active ; active → résiliée. Une convention résiliée ne revient pas.
   if ((cible === "active" && c.statut !== "brouillon") || (cible === "resiliee" && c.statut !== "active")) return;
   await db.convention.update({ where: { id: c.id }, data: { statut: cible } });
+  synchroniserApres();
   revalidatePath(`/admin/conventions/${c.numero}`);
   revalidatePath("/admin/conventions");
 }
@@ -102,6 +105,7 @@ export async function prolongerConvention(_e: EtatConvention, formData: FormData
   if (!echeance) return { erreurs: { dateEcheance: "Date invalide." } };
   if (echeance <= c.dateEcheance) return { erreurs: { dateEcheance: "La nouvelle échéance doit suivre l'actuelle." } };
   await db.convention.update({ where: { id: c.id }, data: { dateEcheance: echeance } });
+  synchroniserApres();
   revalidatePath(`/admin/conventions/${c.numero}`);
   revalidatePath("/admin/conventions");
   return { message: "Échéance prolongée." };

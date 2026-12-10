@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { TAG_COMMUNAUTES, tagCommunaute } from "@/lib/communautes";
 import { rattacherContactExistant, rattacherResponsable } from "@/lib/responsables";
 import { exigerRole } from "@/lib/session";
+import { synchroniserApres } from "@/lib/notion/sync";
 
 const schemaDecision = z.object({
   id: z.string().min(1),
@@ -46,6 +47,7 @@ export async function deciderCommunaute(formData: FormData) {
     await rattacherContactExistant(id, communaute.contactEmail);
   }
 
+  synchroniserApres();
   updateTag(TAG_COMMUNAUTES);
   updateTag(tagCommunaute(communaute.slug));
   revalidatePath("/admin/communautes");

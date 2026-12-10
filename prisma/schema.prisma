@@ -15,32 +15,32 @@ datasource db {
 // Tables attendues par Better Auth (noms de modèles imposés : user, session, account, verification).
 
 model User {
-  id            String    @id
+  id            String   @id
   name          String
-  email         String    @unique
-  emailVerified Boolean   @default(false)
+  email         String   @unique
+  emailVerified Boolean  @default(false)
   image         String?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
   // Champs propres à Agora Tech
-  role          String    @default("participant") // admin_ift | responsable | partenaire | participant
-  telephone     String?
-  langue        String    @default("fr") // fr | en
+  role           String    @default("participant") // admin_ift | responsable | partenaire | participant
+  telephone      String?
+  langue         String    @default("fr") // fr | en
   consentementLe DateTime?
 
-  sessions      Session[]
-  accounts      Account[]
-  responsabilites ResponsableCommunaute[]
-  validations   Communaute[] @relation("ValidateurCommunaute")
-  demandesSalle DemandeSalle[] @relation("Demandeur")
-  demandesTraitees DemandeSalle[] @relation("TraiteurDemande")
-  inscriptions  Inscription[]
-  passeport     Passeport?
-  presences     Presence[] @relation("Present")
-  avis          Avis[]
-  attestations  Attestation[]
-  scans         Presence[] @relation("Scanneur")
+  sessions         Session[]
+  accounts         Account[]
+  responsabilites  ResponsableCommunaute[]
+  validations      Communaute[]            @relation("ValidateurCommunaute")
+  demandesSalle    DemandeSalle[]          @relation("Demandeur")
+  demandesTraitees DemandeSalle[]          @relation("TraiteurDemande")
+  inscriptions     Inscription[]
+  passeport        Passeport?
+  presences        Presence[]              @relation("Present")
+  avis             Avis[]
+  attestations     Attestation[]
+  scans            Presence[]              @relation("Scanneur")
 
   @@map("user")
 }
@@ -55,15 +55,15 @@ enum StatutCommunaute {
 }
 
 model Communaute {
-  id            String           @id @default(cuid())
-  slug          String           @unique
-  nom           String
-  description   String
-  themes        String[]
-  siteWeb       String?
-  reseaux       Json?            // { linkedin, facebook, x, instagram, whatsapp, github }
-  statut        StatutCommunaute @default(candidature)
-  motifRefus    String?
+  id          String           @id @default(cuid())
+  slug        String           @unique
+  nom         String
+  description String
+  themes      String[]
+  siteWeb     String?
+  reseaux     Json? // { linkedin, facebook, x, instagram, whatsapp, github }
+  statut      StatutCommunaute @default(candidature)
+  motifRefus  String?
 
   // Contact du responsable déclaré dans la candidature (le compte peut ne pas exister encore).
   contactNom       String
@@ -156,10 +156,11 @@ model Salle {
   equipements String[]
   description String?
   active      Boolean  @default(true)
+  updatedAt   DateTime @default(now()) @updatedAt
   createdAt   DateTime @default(now())
 
-  demandes    DemandeSalle[]
-  evenements  Evenement[]
+  demandes   DemandeSalle[]
+  evenements Evenement[]
 
   @@map("salle")
 }
@@ -174,35 +175,35 @@ enum StatutDemande {
 
 // Point d'entrée de tout événement (série 2) : la communauté réserve, l'IFT valide, l'événement est publié.
 model DemandeSalle {
-  id            String        @id @default(cuid())
-  numero        Int           @unique @default(autoincrement()) // affiché « #AT-0142 »
-  communauteId  String
-  salleId       String
-  demandeurId   String
-  debut         DateTime
-  fin           DateTime
-  montageDebut  DateTime?
+  id           String        @id @default(cuid())
+  numero       Int           @unique @default(autoincrement()) // affiché « #AT-0142 »
+  communauteId String
+  salleId      String
+  demandeurId  String
+  debut        DateTime
+  fin          DateTime
+  montageDebut DateTime?
   // Fiche de l'événement, publiée telle quelle à la validation.
-  titre         String
-  description   String
-  format        String
-  themes        String[]
-  capacite      Int
-  besoins       String?
-  statut        StatutDemande @default(en_attente)
-  contreDebut   DateTime?
-  contreFin     DateTime?
-  motif         String?
-  traiteePar    String?
-  traiteeLe     DateTime?
-  createdAt     DateTime      @default(now())
-  updatedAt     DateTime      @updatedAt
+  titre        String
+  description  String
+  format       String
+  themes       String[]
+  capacite     Int
+  besoins      String?
+  statut       StatutDemande @default(en_attente)
+  contreDebut  DateTime?
+  contreFin    DateTime?
+  motif        String?
+  traiteePar   String?
+  traiteeLe    DateTime?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
 
-  communaute    Communaute    @relation(fields: [communauteId], references: [id], onDelete: Cascade)
-  salle         Salle         @relation(fields: [salleId], references: [id])
-  demandeur     User          @relation("Demandeur", fields: [demandeurId], references: [id])
-  traiteur      User?         @relation("TraiteurDemande", fields: [traiteePar], references: [id], onDelete: SetNull)
-  evenement     Evenement?
+  communaute Communaute @relation(fields: [communauteId], references: [id], onDelete: Cascade)
+  salle      Salle      @relation(fields: [salleId], references: [id])
+  demandeur  User       @relation("Demandeur", fields: [demandeurId], references: [id])
+  traiteur   User?      @relation("TraiteurDemande", fields: [traiteePar], references: [id], onDelete: SetNull)
+  evenement  Evenement?
 
   @@index([statut])
   @@index([salleId, debut])
@@ -220,33 +221,33 @@ enum OrigineEvenement {
 }
 
 model Evenement {
-  id             String           @id @default(cuid())
-  slug           String           @unique
-  demandeId      String?          @unique
-  communauteId   String
-  salleId        String?
-  titre          String
-  description    String
-  format         String
-  themes         String[]
-  debut          DateTime
-  fin            DateTime
-  capacite       Int
-  statut         StatutEvenement  @default(publie)
-  origine        OrigineEvenement @default(reservation)
-  createdAt      DateTime         @default(now())
-  updatedAt      DateTime         @updatedAt
+  id           String           @id @default(cuid())
+  slug         String           @unique
+  demandeId    String?          @unique
+  communauteId String
+  salleId      String?
+  titre        String
+  description  String
+  format       String
+  themes       String[]
+  debut        DateTime
+  fin          DateTime
+  capacite     Int
+  statut       StatutEvenement  @default(publie)
+  origine      OrigineEvenement @default(reservation)
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
 
-  demande        DemandeSalle?    @relation(fields: [demandeId], references: [id], onDelete: SetNull)
-  communaute     Communaute       @relation(fields: [communauteId], references: [id], onDelete: Cascade)
-  salle          Salle?           @relation(fields: [salleId], references: [id])
-  inscriptions   Inscription[]
-  presences      Presence[]
-  bilan          Bilan?
-  compteRendu    CompteRendu?
-  medias         Media[]
-  avis           Avis[]
-  attestations   Attestation[]
+  demande      DemandeSalle? @relation(fields: [demandeId], references: [id], onDelete: SetNull)
+  communaute   Communaute    @relation(fields: [communauteId], references: [id], onDelete: Cascade)
+  salle        Salle?        @relation(fields: [salleId], references: [id])
+  inscriptions Inscription[]
+  presences    Presence[]
+  bilan        Bilan?
+  compteRendu  CompteRendu?
+  medias       Media[]
+  avis         Avis[]
+  attestations Attestation[]
 
   @@index([debut])
   @@index([communauteId])
@@ -260,15 +261,15 @@ enum StatutInscription {
 }
 
 model Inscription {
-  id           String            @id @default(cuid())
-  evenementId  String
-  userId       String
-  statut       StatutInscription @default(inscrit)
-  createdAt    DateTime          @default(now())
-  updatedAt    DateTime          @updatedAt
+  id          String            @id @default(cuid())
+  evenementId String
+  userId      String
+  statut      StatutInscription @default(inscrit)
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
 
-  evenement    Evenement         @relation(fields: [evenementId], references: [id], onDelete: Cascade)
-  user         User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  evenement Evenement @relation(fields: [evenementId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([evenementId, userId])
   @@index([evenementId, statut, createdAt])
@@ -284,17 +285,17 @@ enum OriginePasseport {
 
 // Profil participant (série 6) : email et téléphone sont sur le compte ; ici les données d'impact.
 model Passeport {
-  id             String           @id @default(cuid())
-  userId         String           @unique
-  qrToken        String           @unique // secret aléatoire encodé dans le QR, renouvelable
-  origine        OriginePasseport @default(en_ligne)
-  genre          String?          // femme | homme | autre | non_precise
-  trancheAge     String?          // moins_18 | 18_24 | 25_30 | plus_30
-  statut         String?          // eleve | etudiant | emploi | recherche | entrepreneur
-  createdAt      DateTime         @default(now())
-  updatedAt      DateTime         @updatedAt
+  id         String           @id @default(cuid())
+  userId     String           @unique
+  qrToken    String           @unique // secret aléatoire encodé dans le QR, renouvelable
+  origine    OriginePasseport @default(en_ligne)
+  genre      String? // femme | homme | autre | non_precise
+  trancheAge String? // moins_18 | 18_24 | 25_30 | plus_30
+  statut     String? // eleve | etudiant | emploi | recherche | entrepreneur
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
 
-  user           User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("passeport")
 }
@@ -311,14 +312,14 @@ model Presence {
   evenementId    String
   userId         String
   mode           ModePresence
-  scanneeLe      DateTime     // heure du scan sur le téléphone (même hors ligne)
+  scanneeLe      DateTime // heure du scan sur le téléphone (même hors ligne)
   scanneePar     String?
   appareilId     String?
   synchroniseeLe DateTime     @default(now())
 
-  evenement      Evenement    @relation(fields: [evenementId], references: [id], onDelete: Cascade)
-  user           User         @relation("Present", fields: [userId], references: [id], onDelete: Cascade)
-  scanneur       User?        @relation("Scanneur", fields: [scanneePar], references: [id], onDelete: SetNull)
+  evenement Evenement @relation(fields: [evenementId], references: [id], onDelete: Cascade)
+  user      User      @relation("Present", fields: [userId], references: [id], onDelete: Cascade)
+  scanneur  User?     @relation("Scanneur", fields: [scanneePar], references: [id], onDelete: SetNull)
 
   @@unique([evenementId, userId])
   @@index([evenementId])
@@ -329,43 +330,43 @@ model Presence {
 
 // Bilan rempli par le responsable (privé : IFT et communauté).
 model Bilan {
-  id            String    @id @default(cuid())
-  evenementId   String    @unique
-  pointsForts   String?
-  difficultes   String?
-  besoins       String?
-  remplitPar    String?
-  updatedAt     DateTime  @updatedAt
+  id          String   @id @default(cuid())
+  evenementId String   @unique
+  pointsForts String?
+  difficultes String?
+  besoins     String?
+  remplitPar  String?
+  updatedAt   DateTime @updatedAt
 
-  evenement     Evenement @relation(fields: [evenementId], references: [id], onDelete: Cascade)
+  evenement Evenement @relation(fields: [evenementId], references: [id], onDelete: Cascade)
 
   @@map("bilan")
 }
 
 // Compte rendu public (rédigé à la main ; l'aide de l'IA viendra avec Gemini).
 model CompteRendu {
-  id            String    @id @default(cuid())
-  evenementId   String    @unique
-  contenu       String
-  publie        Boolean   @default(false)
-  publieLe      DateTime?
-  updatedAt     DateTime  @updatedAt
+  id          String    @id @default(cuid())
+  evenementId String    @unique
+  contenu     String
+  publie      Boolean   @default(false)
+  publieLe    DateTime?
+  updatedAt   DateTime  @updatedAt
 
-  evenement     Evenement @relation(fields: [evenementId], references: [id], onDelete: Cascade)
+  evenement Evenement @relation(fields: [evenementId], references: [id], onDelete: Cascade)
 
   @@map("compte_rendu")
 }
 
 // Médias : liens (album photos, slides, replay, dépôt de code). Les fichiers hébergés viendront avec Vercel Blob.
 model Media {
-  id            String    @id @default(cuid())
-  evenementId   String
-  type          String    // photos | slides | replay | code | autre
-  titre         String
-  url           String
-  ajouteLe      DateTime  @default(now())
+  id          String   @id @default(cuid())
+  evenementId String
+  type        String // photos | slides | replay | code | autre
+  titre       String
+  url         String
+  ajouteLe    DateTime @default(now())
 
-  evenement     Evenement @relation(fields: [evenementId], references: [id], onDelete: Cascade)
+  evenement Evenement @relation(fields: [evenementId], references: [id], onDelete: Cascade)
 
   @@index([evenementId])
   @@map("media")
@@ -373,23 +374,23 @@ model Media {
 
 // Avis vérifié (série 5) : seules les personnes présentes (check-in) peuvent noter.
 model Avis {
-  id            String    @id @default(cuid())
-  evenementId   String
-  userId        String
-  note          Int       // 1 à 5, note globale
-  noteContenu   Int?
+  id               String   @id @default(cuid())
+  evenementId      String
+  userId           String
+  note             Int // 1 à 5, note globale
+  noteContenu      Int?
   noteOrganisation Int?
   noteIntervenants Int?
-  noteLieu      Int?
-  commentaire   String?
-  recommande    Boolean?
-  retourPrive   String?   // visible par la communauté et l'IFT seulement
-  masque        Boolean   @default(false) // modération IFT
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  noteLieu         Int?
+  commentaire      String?
+  recommande       Boolean?
+  retourPrive      String? // visible par la communauté et l'IFT seulement
+  masque           Boolean  @default(false) // modération IFT
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
 
-  evenement     Evenement @relation(fields: [evenementId], references: [id], onDelete: Cascade)
-  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  evenement Evenement @relation(fields: [evenementId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([evenementId, userId])
   @@index([evenementId, masque])
@@ -398,14 +399,14 @@ model Avis {
 
 // Attestation de participation, vérifiable en ligne par son code (QR sur le PDF).
 model Attestation {
-  id            String    @id @default(cuid())
-  code          String    @unique
-  evenementId   String
-  userId        String
-  emiseLe       DateTime  @default(now())
+  id          String   @id @default(cuid())
+  code        String   @unique
+  evenementId String
+  userId      String
+  emiseLe     DateTime @default(now())
 
-  evenement     Evenement @relation(fields: [evenementId], references: [id], onDelete: Cascade)
-  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  evenement Evenement @relation(fields: [evenementId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([evenementId, userId])
   @@map("attestation")
@@ -438,8 +439,8 @@ model Convention {
   createdAt     DateTime         @default(now())
   updatedAt     DateTime         @updatedAt
 
-  communaute    Communaute       @relation(fields: [communauteId], references: [id], onDelete: Cascade)
-  engagements   Engagement[]
+  communaute  Communaute   @relation(fields: [communauteId], references: [id], onDelete: Cascade)
+  engagements Engagement[]
 
   @@index([communauteId])
   @@index([dateEcheance])
@@ -451,12 +452,65 @@ model Engagement {
   conventionId String
   partie       PartieEngagement
   description  String
-  indicateur   String?          // nb_evenements | participants_uniques | note_moyenne (mesuré automatiquement)
+  indicateur   String? // nb_evenements | participants_uniques | note_moyenne (mesuré automatiquement)
   cible        Float?
   ordre        Int              @default(0)
 
-  convention   Convention       @relation(fields: [conventionId], references: [id], onDelete: Cascade)
+  convention Convention @relation(fields: [conventionId], references: [id], onDelete: Cascade)
 
   @@index([conventionId])
   @@map("engagement")
+}
+
+// ─── Synchronisation Notion (étape 7) ───────────────────────────────────────
+// Une base Notion par table synchronisée, créée par le portail sous la page partagée.
+model BaseNotion {
+  table        String   @id // communaute | evenement | salle | convention
+  databaseId   String
+  dataSourceId String
+  createdAt    DateTime @default(now())
+
+  @@map("base_notion")
+}
+
+// Correspondance ligne du portail ↔ page Notion, avec les empreintes de la dernière synchro.
+model LienNotion {
+  id               String   @id @default(cuid())
+  table            String
+  ligneId          String
+  notionPageId     String   @unique
+  empreintePortail String // empreinte de toutes les propriétés envoyées
+  empreinteTextes  String // empreinte des textes modifiables, tels qu'ils étaient à la dernière synchro
+  notionEditeLe    DateTime // last_edited_time de la page après la dernière synchro
+  derniereSynchro  DateTime @default(now())
+
+  @@unique([table, ligneId])
+  @@map("lien_notion")
+}
+
+// Un seul enregistrement : verrou (une synchro à la fois) et résultat de la dernière.
+model SyncNotion {
+  id            Int       @id @default(1)
+  enCoursDepuis DateTime?
+  relancer      Boolean   @default(false) // un changement est arrivé pendant la synchro : on refait un tour
+  termineeLe    DateTime?
+  resultat      String?
+  erreur        String?
+
+  @@map("sync_notion")
+}
+
+// Journal : qui a changé quoi (« le plus récent gagne, avec historique »).
+model Historique {
+  id        String   @id @default(cuid())
+  table     String
+  ligneId   String
+  avant     Json
+  apres     Json
+  source    String // portail | notion | ia | systeme
+  auteurId  String?
+  createdAt DateTime @default(now())
+
+  @@index([table, ligneId])
+  @@map("historique")
 }

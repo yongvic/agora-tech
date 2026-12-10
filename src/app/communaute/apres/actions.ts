@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { TYPES_MEDIA } from "@/lib/apres";
 import { tagEvenement, TAG_EVENEMENTS } from "@/lib/evenements";
 import { exigerRole } from "@/lib/session";
+import { synchroniserApres } from "@/lib/notion/sync";
 
 export type EtatApres = { ok?: boolean; message?: string };
 
@@ -21,6 +22,7 @@ async function evenementGere(evenementId: string) {
 }
 
 function rafraichir(slug: string) {
+  synchroniserApres();
   updateTag(TAG_EVENEMENTS);
   updateTag(tagEvenement(slug));
   revalidatePath(`/communaute/apres/${slug}`);

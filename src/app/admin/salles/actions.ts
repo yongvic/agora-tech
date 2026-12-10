@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { exigerRole } from "@/lib/session";
+import { synchroniserApres } from "@/lib/notion/sync";
 
 export type EtatSalle = { ok?: boolean; message?: string };
 
@@ -31,6 +32,7 @@ export async function enregistrerSalle(_etat: EtatSalle, formData: FormData): Pr
   if (doublon) return { message: "Une salle porte déjà ce nom." };
   if (id) await db.salle.update({ where: { id }, data });
   else await db.salle.create({ data });
+  synchroniserApres();
   revalidatePath("/admin/salles");
   return { ok: true };
 }
@@ -41,5 +43,6 @@ export async function basculerSalle(formData: FormData) {
   const salle = await db.salle.findUnique({ where: { id }, select: { active: true } });
   if (!salle) return;
   await db.salle.update({ where: { id }, data: { active: !salle.active } });
+  synchroniserApres();
   revalidatePath("/admin/salles");
 }

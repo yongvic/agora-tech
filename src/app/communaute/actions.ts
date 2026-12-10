@@ -5,6 +5,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { extraireReseaux, schemaVitrine, TAG_COMMUNAUTES, tagCommunaute } from "@/lib/communautes";
 import { exigerRole } from "@/lib/session";
+import { synchroniserApres } from "@/lib/notion/sync";
 
 export type EtatVitrine = { ok?: boolean; erreurs?: Record<string, string>; message?: string };
 
@@ -36,6 +37,7 @@ export async function mettreAJourVitrine(_etat: EtatVitrine, formData: FormData)
     where: { id: communaute.id },
     data: { description: d.description, themes: d.themes, siteWeb: d.siteWeb ?? null, reseaux: extraireReseaux(d) },
   });
+  synchroniserApres();
   updateTag(TAG_COMMUNAUTES);
   updateTag(tagCommunaute(communaute.slug));
   return { ok: true };

@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { annulerEvenementPublie, validerEtPublier } from "@/lib/demandes";
 import { conflitsSalle, lireDateLocale, tagEvenement, TAG_EVENEMENTS } from "@/lib/evenements";
 import { exigerRole } from "@/lib/session";
+import { synchroniserApres } from "@/lib/notion/sync";
 
 export type EtatDecision = { ok?: boolean; message?: string };
 
@@ -24,6 +25,7 @@ export async function validerDemande(_e: EtatDecision, formData: FormData): Prom
   if (!d || d.statut !== "en_attente") return { message: "Cette demande n'est plus en attente." };
   const res = await validerEtPublier(id, user.id);
   if (!res.ok) return { message: `${res.message} Proposez un autre créneau.` };
+  synchroniserApres();
   updateTag(TAG_EVENEMENTS);
   rafraichir(d.numero);
   return { ok: true };
@@ -38,6 +40,7 @@ export async function validerGroupe(formData: FormData) {
     // Une demande en conflit (ou déjà traitée) est simplement laissée en attente.
     if (d?.statut === "en_attente") await validerEtPublier(id, user.id);
   }
+  synchroniserApres();
   updateTag(TAG_EVENEMENTS);
   rafraichir();
 }
@@ -87,6 +90,7 @@ export async function annulerEvenementAdmin(formData: FormData) {
   const { id } = schemaId.parse(Object.fromEntries(formData));
   const slug = await annulerEvenementPublie(id);
   if (slug) {
+    synchroniserApres();
     updateTag(TAG_EVENEMENTS);
     updateTag(tagEvenement(slug));
   }

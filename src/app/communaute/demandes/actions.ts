@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { annulerEvenementPublie, schemaDemande, validerEtPublier } from "@/lib/demandes";
 import { conflitsSalle, heure, jourCourt, tagEvenement, TAG_EVENEMENTS } from "@/lib/evenements";
 import { exigerRole } from "@/lib/session";
+import { synchroniserApres } from "@/lib/notion/sync";
 
 export type EtatDemande = { message?: string; erreurs?: Record<string, string>; valeurs?: Record<string, string | string[]> };
 
@@ -90,6 +91,7 @@ export async function accepterContreProposition(formData: FormData) {
     // Le créneau proposé a été pris entre-temps : on revient à l'IFT.
     await db.demandeSalle.update({ where: { id: d.id }, data: { statut: "en_attente", motif: `${res.message} L'IFT va réexaminer la demande.` } });
   } else {
+    synchroniserApres();
     updateTag(TAG_EVENEMENTS);
   }
   revalidatePath(`/communaute/demandes/${numero}`);
@@ -113,6 +115,7 @@ export async function annulerEvenement(formData: FormData) {
   if (!d) return;
   const slug = await annulerEvenementPublie(d.id);
   if (slug) {
+    synchroniserApres();
     updateTag(TAG_EVENEMENTS);
     updateTag(tagEvenement(slug));
   }
