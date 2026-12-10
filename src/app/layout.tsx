@@ -23,9 +23,16 @@ export const metadata: Metadata = {
     "La place des communautés tech de Lomé : événements, communautés et impact, avec l'Institut français du Togo.",
 };
 
+// Applique le thème choisi (clair ou sombre) enregistré sur l'appareil, avant le premier affichage.
+const SCRIPT_THEME = `try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="fr" className={`${policeTexte.variable} ${policeTitre.variable} h-full antialiased`}>
+    // suppressHydrationWarning : le script ci-dessous pose data-theme avant l'affichage (pas de flash).
+    <html lang="fr" suppressHydrationWarning className={`${policeTexte.variable} ${policeTitre.variable} h-full antialiased`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_THEME }} />
+      </head>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );

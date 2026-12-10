@@ -9,6 +9,7 @@ import { LienCompte } from "@/components/entete-public";
 import { listerCommunautesPubliques, THEMES } from "@/lib/communautes";
 import { FormulaireCandidature } from "./candidature/formulaire";
 import { FilActivite } from "@/components/animation";
+import { BoutonTheme } from "@/components/theme";
 
 async function BoutonPasseport() {
   if (await lireSession()) return null;
@@ -53,6 +54,7 @@ export default function Accueil() {
             <Link href="/trophees" className="hidden rounded-full px-4 py-2.5 text-sur-bloc/80 hover:text-sur-bloc lg:inline-block">
               Trophées
             </Link>
+            <BoutonTheme className="text-sur-bloc/80 hover:text-sur-bloc" />
             <Link href="/recherche" aria-label="Rechercher" className="grid h-10 w-10 place-items-center rounded-full text-sur-bloc/80 hover:text-sur-bloc">
               <svg aria-hidden viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
             </Link>

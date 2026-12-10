@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { BoutonDeconnexion } from "@/components/espace";
+import { BoutonTheme } from "@/components/theme";
 import { LienActif } from "@/components/lien-actif";
 import { exigerRole } from "@/lib/session";
 
@@ -89,6 +90,7 @@ export default function MiseEnPageAdmin({ children }: LayoutProps<"/admin">) {
           <Suspense fallback={<span className="h-4 w-24 animate-pulse rounded bg-sur-bloc/10" />}>
             <CarteAdmin />
           </Suspense>
+          <BoutonTheme className="!h-9 !w-9 text-sur-bloc/80 hover:text-sur-bloc" />
           <BoutonDeconnexion className="!min-h-9 !px-3 text-xs text-sur-bloc/80" />
         </div>
       </aside>

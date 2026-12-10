@@ -13,6 +13,7 @@ import { evenementPublic, heure, jourLong, plage, maintenantMs } from "@/lib/eve
 import { rangAttente } from "@/lib/inscriptions";
 import { apresPublic, assurerAttestation, CRITERES, droitAvis, TYPES_MEDIA } from "@/lib/apres";
 import { lireSession } from "@/lib/session";
+import { Partage } from "@/components/partage";
 import { BoutonDesinscription, BoutonInscription } from "../boutons";
 
 export async function generateMetadata({ params }: PageProps<"/evenements/[slug]">): Promise<Metadata> {
@@ -49,6 +50,9 @@ async function Contenu({ params }: Pick<PageProps<"/evenements/[slug]">, "params
             {e.format} · {e.themes.join(" · ")}
           </p>
           <h1 className="titre mt-3 max-w-3xl text-4xl sm:text-6xl">{e.titre}</h1>
+          <div className="mt-5">
+            <Partage slug={e.slug} titre={e.titre} />
+          </div>
           {e.statut === "annule" && <p className="mt-4 inline-block rounded-full bg-danger px-3 py-1 text-sm font-bold">Événement annulé</p>}
           {termine && e.statut !== "annule" && <p className="mt-4 inline-block rounded-full bg-sur-bloc/15 px-3 py-1 font-mono text-xs font-semibold uppercase">Terminé</p>}
         </div>

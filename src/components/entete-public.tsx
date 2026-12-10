@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { Logo } from "@/components/ui";
 import { ACCUEIL_PAR_ROLE, estRole } from "@/lib/roles";
 import { lireSession } from "@/lib/session";
+import { BoutonTheme } from "@/components/theme";
 
 // Lien « Se connecter » ou « Mon espace » selon la session (lue à chaque requête, d'où le Suspense).
 export async function LienCompte({ surBloc = true }: { surBloc?: boolean }) {
@@ -38,6 +39,7 @@ export function EntetePublic() {
           <Link href="/trophees" className="hidden rounded-full px-4 py-2.5 text-encre-2 hover:text-encre lg:inline-block">
             Trophées
           </Link>
+          <BoutonTheme className="text-encre-2 hover:text-encre" />
           <Link href="/recherche" aria-label="Rechercher" className="grid h-10 w-10 place-items-center rounded-full text-encre-2 hover:text-encre">
             <svg aria-hidden viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
           </Link>

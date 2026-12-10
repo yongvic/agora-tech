@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { deconnecter } from "@/app/(auth)/actions";
 import { Carte, Logo } from "@/components/ui";
 import { LIBELLE_ROLE, type Role } from "@/lib/roles";
+import { BoutonTheme } from "@/components/theme";
 
 export function BoutonDeconnexion({ className = "" }: { className?: string }) {
   return (
@@ -31,7 +32,10 @@ export function CoquilleEspace({
     <div className="mx-auto w-full max-w-3xl flex-1 px-5 py-6 sm:px-8">
       <header className="flex items-center justify-between">
         <Logo />
-        <BoutonDeconnexion className="border-[1.5px] border-trait bg-surface" />
+        <span className="flex items-center gap-1">
+          <BoutonTheme className="text-encre-2 hover:text-encre" />
+          <BoutonDeconnexion className="border-[1.5px] border-trait bg-surface" />
+        </span>
       </header>
       <div className="mt-8 flex items-center justify-between gap-4">
         <div>

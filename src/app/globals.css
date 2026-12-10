@@ -25,8 +25,9 @@
   --lien: #c2410c;
 }
 
+/* Mode sombre : suit l'appareil (« Auto »), ou le choix fait avec le bouton (data-theme sur <html>). */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --laterite-doux: #3b2418;
     --ift-doux: #1c2742;
     --encre: #f3eee6;
@@ -39,6 +40,19 @@
     --danger-doux: #3a1616;
     --lien: #f2915f;
   }
+}
+:root[data-theme="dark"] {
+  --laterite-doux: #3b2418;
+  --ift-doux: #1c2742;
+  --encre: #f3eee6;
+  --encre-2: #aeb4c2;
+  --fond: #0d1422;
+  --surface: #172036;
+  --trait: #26304a;
+  --bloc: #1c2945;
+  --alerte-doux: #3a2a12;
+  --danger-doux: #3a1616;
+  --lien: #f2915f;
 }
 
 @theme inline {

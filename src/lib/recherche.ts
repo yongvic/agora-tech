@@ -1,5 +1,6 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
+import { THEMES } from "@/lib/communautes";
 import { db } from "@/lib/db";
 
 // Recherche globale (série 7) : communautés, événements et opportunités publics, sans service en plus.
@@ -14,7 +15,8 @@ export async function rechercher(requete: string) {
     .filter((m) => m.length >= 2)
     .slice(0, 5);
   if (mots.length === 0) return { communautes: [], evenements: [], opportunites: [] };
-  const theme = (m: string) => m.charAt(0).toUpperCase() + m.slice(1).toLowerCase();
+  // Un mot qui correspond à un thème (« ia » → « IA ») cherche aussi dans les thèmes.
+  const theme = (m: string) => THEMES.find((t) => t.toLowerCase() === m.toLowerCase()) ?? "";
 
   const [communautes, evenements, opportunites] = await Promise.all([
     db.communaute.findMany({
