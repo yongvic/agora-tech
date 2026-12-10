@@ -7,10 +7,9 @@ import { BadgeDemande } from "@/components/demandes";
 import { Carte, Monogramme } from "@/components/ui";
 import { db } from "@/lib/db";
 import { initiales } from "@/lib/communautes";
-import { conflitsSalle, heure, jourLong, numeroDemande, occupationJour, plage, versDateLocale } from "@/lib/evenements";
+import { conflitsSalle, heure, jourLong, maintenantMs, numeroDemande, occupationJour, plage, versDateLocale } from "@/lib/evenements";
 import { exigerRole } from "@/lib/session";
-import { annulerEvenementAdmin } from "../actions";
-import { Decisions } from "../decisions";
+import { AnnulationAdmin, Decisions } from "../decisions";
 
 export const metadata: Metadata = { title: "Demande de salle · Admin" };
 
@@ -39,7 +38,7 @@ async function Contenu({ params }: Pick<PageProps<"/admin/demandes/[numero]">, "
       salle: true,
       communaute: { select: { nom: true, slug: true, _count: { select: { evenements: true } } } },
       demandeur: { select: { name: true, email: true, telephone: true } },
-      evenement: { select: { slug: true } },
+      evenement: { select: { slug: true, debut: true } },
     },
   });
   if (!d) notFound();
@@ -166,14 +165,7 @@ async function Contenu({ params }: Pick<PageProps<"/admin/demandes/[numero]">, "
             <Link href={`/evenements/${d.evenement.slug}`} className="inline-flex min-h-11 items-center justify-center rounded-full bg-laterite px-5 text-sm font-bold text-white">
               Voir l&apos;événement
             </Link>
-            <details className="rounded-2xl border-[1.5px] border-trait px-4 py-3">
-              <summary className="cursor-pointer text-sm font-bold text-danger">Annuler l&apos;événement</summary>
-              <form action={annulerEvenementAdmin} className="mt-2 grid gap-2">
-                <input type="hidden" name="id" value={d.id} />
-                <p className="text-xs text-encre-2">L&apos;événement restera visible comme « annulé », les inscriptions seront fermées et la salle libérée.</p>
-                <button type="submit" className="min-h-10 rounded-full bg-danger px-4 text-sm font-bold text-white">Confirmer l&apos;annulation</button>
-              </form>
-            </details>
+            <AnnulationAdmin id={d.id} commence={d.debut.getTime() <= maintenantMs()} />
           </div>
         ) : d.statut === "contre_proposition" && d.contreDebut && d.contreFin ? (
           <p className="text-sm">

@@ -4,11 +4,13 @@ import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { annulerEvenementPublie, schemaDemande, validerEtPublier } from "@/lib/demandes";
+import { annulerEvenementPublie, changerStatutDemande, schemaDemande, validerEtPublier } from "@/lib/demandes";
 import { conflitsSalle, heure, jourCourt, tagEvenement, TAG_EVENEMENTS } from "@/lib/evenements";
 import { exigerRole } from "@/lib/session";
 import { synchroniserApres } from "@/lib/notion/sync";
 import { notifierAnnulationParSlug, notifierNouvelleDemande } from "@/lib/canaux/notifications";
+
+export type EtatAnnulation = { message?: string };
 
 export type EtatDemande = { message?: string; erreurs?: Record<string, string>; valeurs?: Record<string, string | string[]> };
 
@@ -88,11 +90,11 @@ export async function accepterContreProposition(formData: FormData) {
   const { numero } = schemaNumero.parse(Object.fromEntries(formData));
   const d = await demandeDuResponsable(user.id, numero);
   if (!d || d.statut !== "contre_proposition" || !d.contreDebut || !d.contreFin) return;
-  const res = await validerEtPublier(d.id, null, { debut: d.contreDebut, fin: d.contreFin });
-  if (!res.ok) {
-    // Le créneau proposé a été pris entre-temps : on revient à l'IFT.
-    await db.demandeSalle.update({ where: { id: d.id }, data: { statut: "en_attente", motif: `${res.message} L'IFT va réexaminer la demande.` } });
-  } else {
+  const res = await validerEtPublier(d.id, null, { statutsAttendus: ["contre_proposition"], creneau: { debut: d.contreDebut, fin: d.contreFin } });
+  if (!res.ok && !res.dejaTraitee) {
+    // Le créneau proposé a été pris entre-temps : on revient à l'IFT (seulement si personne n'a agi entre-temps).
+    await changerStatutDemande(d.id, ["contre_proposition"], { statut: "en_attente", motif: `${res.message} L'IFT va réexaminer la demande.` });
+  } else if (res.ok) {
     synchroniserApres();
     updateTag(TAG_EVENEMENTS);
   }
@@ -104,23 +106,25 @@ export async function annulerDemande(formData: FormData) {
   const { user } = await exigerRole("responsable", "admin_ift");
   const { numero } = schemaNumero.parse(Object.fromEntries(formData));
   const d = await demandeDuResponsable(user.id, numero);
-  if (!d || !["en_attente", "contre_proposition"].includes(d.statut)) return;
-  await db.demandeSalle.update({ where: { id: d.id }, data: { statut: "annulee" } });
+  if (!d) return;
+  // Conditionnel : si l'IFT vient de valider, l'annulation n'écrase pas la validation.
+  await changerStatutDemande(d.id, ["en_attente", "contre_proposition"], { statut: "annulee" });
   revalidatePath(`/communaute/demandes/${numero}`);
 }
 
 // Annuler un événement publié (responsable de la communauté).
-export async function annulerEvenement(formData: FormData) {
-  const { user } = await exigerRole("responsable", "admin_ift");
+// Possible jusqu'au début de l'événement ; ensuite, seul l'IFT peut annuler (décision du 10/12).
+export async function annulerEvenement(_e: EtatAnnulation, formData: FormData): Promise<EtatAnnulation> {
+  const { user, role } = await exigerRole("responsable", "admin_ift");
   const { numero } = schemaNumero.parse(Object.fromEntries(formData));
   const d = await demandeDuResponsable(user.id, numero);
-  if (!d) return;
-  const slug = await annulerEvenementPublie(d.id);
-  if (slug) {
-    await notifierAnnulationParSlug(slug, false);
-    synchroniserApres();
-    updateTag(TAG_EVENEMENTS);
-    updateTag(tagEvenement(slug));
-  }
+  if (!d) return { message: "Demande introuvable." };
+  const res = await annulerEvenementPublie(d.id, { admin: role === "admin_ift" });
   revalidatePath(`/communaute/demandes/${numero}`);
+  if (!res.ok) return { message: res.message };
+  await notifierAnnulationParSlug(res.slug, false);
+  synchroniserApres();
+  updateTag(TAG_EVENEMENTS);
+  updateTag(tagEvenement(res.slug));
+  return {};
 }

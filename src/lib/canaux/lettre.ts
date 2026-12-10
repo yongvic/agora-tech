@@ -2,7 +2,7 @@ import "server-only";
 import { db } from "@/lib/db";
 import { deposer, envoyerApres } from "@/lib/canaux/envoi";
 import { lienDesabonnement } from "@/lib/canaux/notifications";
-import { jourLong, plage } from "@/lib/evenements";
+import { jourLong, plage, STATUTS_ORGANISATRICE } from "@/lib/evenements";
 import { origineSite } from "@/lib/site";
 
 // Lettre d'info hebdomadaire (série 14) : le portail prépare le brouillon, l'IFT corrige et valide.
@@ -17,7 +17,7 @@ export async function contenuAuto(lundi: number) {
   const origine = origineSite();
   const [evenements, nouvelles, opportunites] = await Promise.all([
     db.evenement.findMany({
-      where: { statut: "publie", communaute: { statut: "validee" }, debut: { gte: new Date(lundi), lt: new Date(lundi + 14 * JOUR) } },
+      where: { statut: "publie", communaute: { statut: { in: STATUTS_ORGANISATRICE } }, debut: { gte: new Date(lundi), lt: new Date(lundi + 14 * JOUR) } },
       orderBy: { debut: "asc" },
       select: { titre: true, slug: true, debut: true, fin: true, communaute: { select: { nom: true } } },
     }),

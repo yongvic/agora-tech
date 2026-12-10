@@ -3,7 +3,7 @@
 import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { annulerEvenementPublie, validerEtPublier } from "@/lib/demandes";
+import { annulerEvenementPublie, changerStatutDemande, MESSAGE_DEJA_TRAITEE, validerEtPublier } from "@/lib/demandes";
 import { conflitsSalle, lireDateLocale, tagEvenement, TAG_EVENEMENTS } from "@/lib/evenements";
 import { exigerRole } from "@/lib/session";
 import { synchroniserApres } from "@/lib/notion/sync";
@@ -22,10 +22,13 @@ const schemaId = z.object({ id: z.string().min(1) });
 export async function validerDemande(_e: EtatDecision, formData: FormData): Promise<EtatDecision> {
   const { user } = await exigerRole("admin_ift");
   const { id } = schemaId.parse(Object.fromEntries(formData));
-  const d = await db.demandeSalle.findUnique({ where: { id }, select: { statut: true, numero: true } });
-  if (!d || d.statut !== "en_attente") return { message: "Cette demande n'est plus en attente." };
-  const res = await validerEtPublier(id, user.id);
-  if (!res.ok) return { message: `${res.message} Proposez un autre créneau.` };
+  const d = await db.demandeSalle.findUnique({ where: { id }, select: { numero: true } });
+  if (!d) return { message: "Demande introuvable." };
+  const res = await validerEtPublier(id, user.id, { statutsAttendus: ["en_attente"] });
+  if (!res.ok) {
+    rafraichir(d.numero);
+    return { message: res.dejaTraitee ? res.message : `${res.message} Proposez un autre créneau.` };
+  }
   await notifierDecisionDemande(id, "validee");
   synchroniserApres();
   updateTag(TAG_EVENEMENTS);
@@ -38,9 +41,8 @@ export async function validerGroupe(formData: FormData) {
   const { user } = await exigerRole("admin_ift");
   const ids = formData.getAll("ids").map(String).filter(Boolean);
   for (const id of ids) {
-    const d = await db.demandeSalle.findUnique({ where: { id }, select: { statut: true } });
-    // Une demande en conflit (ou déjà traitée) est simplement laissée en attente.
-    if (d?.statut === "en_attente" && (await validerEtPublier(id, user.id)).ok) await notifierDecisionDemande(id, "validee");
+    // Une demande en conflit (ou déjà traitée) est simplement laissée telle quelle.
+    if ((await validerEtPublier(id, user.id, { statutsAttendus: ["en_attente"] })).ok) await notifierDecisionDemande(id, "validee");
   }
   synchroniserApres();
   updateTag(TAG_EVENEMENTS);
@@ -53,14 +55,12 @@ export async function refuserDemande(_e: EtatDecision, formData: FormData): Prom
   const { user } = await exigerRole("admin_ift");
   const r = schemaRefus.safeParse(Object.fromEntries(formData));
   if (!r.success) return { message: r.error.issues[0]?.message };
-  const d = await db.demandeSalle.findUnique({ where: { id: r.data.id }, select: { statut: true, numero: true } });
-  if (!d || d.statut !== "en_attente") return { message: "Cette demande n'est plus en attente." };
-  await db.demandeSalle.update({
-    where: { id: r.data.id },
-    data: { statut: "refusee", motif: r.data.motif, traiteePar: user.id, traiteeLe: new Date() },
-  });
-  await notifierDecisionDemande(r.data.id, "refusee");
+  const d = await db.demandeSalle.findUnique({ where: { id: r.data.id }, select: { numero: true } });
+  if (!d) return { message: "Demande introuvable." };
+  const fait = await changerStatutDemande(r.data.id, ["en_attente"], { statut: "refusee", motif: r.data.motif, traiteePar: user.id, traiteeLe: new Date() });
   rafraichir(d.numero);
+  if (!fait) return { message: MESSAGE_DEJA_TRAITEE };
+  await notifierDecisionDemande(r.data.id, "refusee");
   return { ok: true };
 }
 
@@ -76,28 +76,34 @@ export async function proposerCreneau(_e: EtatDecision, formData: FormData): Pro
   if (!debut || !fin || fin <= debut) return { message: "Créneau invalide : la fin doit être après le début." };
   if (debut.getTime() < Date.now()) return { message: "Le créneau proposé est déjà passé." };
   if (fin.getTime() - debut.getTime() > 14 * 3600_000) return { message: "14 heures maximum par créneau." };
-  const d = await db.demandeSalle.findUnique({ where: { id: r.data.id }, select: { statut: true, numero: true, salleId: true } });
-  if (!d || d.statut !== "en_attente") return { message: "Cette demande n'est plus en attente." };
+  const d = await db.demandeSalle.findUnique({ where: { id: r.data.id }, select: { numero: true, salleId: true } });
+  if (!d) return { message: "Demande introuvable." };
   if ((await conflitsSalle(d.salleId, debut, fin, r.data.id)).length > 0) return { message: "Ce créneau est lui aussi déjà réservé." };
-  await db.demandeSalle.update({
-    where: { id: r.data.id },
-    data: { statut: "contre_proposition", contreDebut: debut, contreFin: fin, motif: r.data.message || null, traiteePar: user.id, traiteeLe: new Date() },
+  const fait = await changerStatutDemande(r.data.id, ["en_attente"], {
+    statut: "contre_proposition",
+    contreDebut: debut,
+    contreFin: fin,
+    motif: r.data.message || null,
+    traiteePar: user.id,
+    traiteeLe: new Date(),
   });
-  await notifierDecisionDemande(r.data.id, "contre_proposition");
   rafraichir(d.numero);
+  if (!fait) return { message: MESSAGE_DEJA_TRAITEE };
+  await notifierDecisionDemande(r.data.id, "contre_proposition");
   return { ok: true };
 }
 
-// Annuler un événement publié (admin).
-export async function annulerEvenementAdmin(formData: FormData) {
+// Annuler un événement publié (admin). Après le début, le motif est obligatoire.
+export async function annulerEvenementAdmin(_e: EtatDecision, formData: FormData): Promise<EtatDecision> {
   await exigerRole("admin_ift");
-  const { id } = schemaId.parse(Object.fromEntries(formData));
-  const slug = await annulerEvenementPublie(id);
-  if (slug) {
-    await notifierAnnulationParSlug(slug, true);
-    synchroniserApres();
-    updateTag(TAG_EVENEMENTS);
-    updateTag(tagEvenement(slug));
-  }
+  const r = z.object({ id: z.string().min(1), motif: z.string().trim().max(500).optional() }).safeParse(Object.fromEntries(formData));
+  if (!r.success) return { message: "Données invalides (motif : 500 caractères maximum)." };
+  const res = await annulerEvenementPublie(r.data.id, { admin: true, motif: r.data.motif });
+  if (!res.ok) return { message: res.message };
+  await notifierAnnulationParSlug(res.slug, true);
+  synchroniserApres();
+  updateTag(TAG_EVENEMENTS);
+  updateTag(tagEvenement(res.slug));
   rafraichir();
+  return { ok: true };
 }

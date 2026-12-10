@@ -44,7 +44,8 @@ async function emailTest() {
 async function relancerEchecs() {
   "use server";
   await exigerRole("admin_ift");
-  await db.fileMessage.updateMany({ where: { statut: "echec" }, data: { statut: "en_attente", tentatives: 0 } });
+  // Les envois directs (liens personnels) ne sont pas conservés : ils ne peuvent pas être relancés.
+  await db.fileMessage.updateMany({ where: { statut: "echec", canal: "email" }, data: { statut: "en_attente", tentatives: 0 } });
   await traiterFile();
   revalidatePath("/admin/canaux");
 }
@@ -70,8 +71,10 @@ export default function PageCanaux() {
 
 async function Contenu() {
   await exigerRole("admin_ift");
-  const [groupes, derniers] = await Promise.all([
+  const [groupes, echecsRelancables, derniers] = await Promise.all([
     db.fileMessage.groupBy({ by: ["statut"], _count: { _all: true } }),
+    // Les envois directs (liens personnels) ne sont pas conservés : seuls les échecs de la file se relancent.
+    db.fileMessage.count({ where: { statut: "echec", canal: "email" } }),
     db.fileMessage.findMany({ orderBy: { createdAt: "desc" }, take: 30, select: { id: true, sujet: true, destinataire: true, statut: true, erreur: true, createdAt: true, envoyeLe: true } }),
   ]);
   const compte = (s: string) => groupes.find((g) => g.statut === s)?._count._all ?? 0;
@@ -100,7 +103,7 @@ async function Contenu() {
             <span className="text-sm text-encre-2">{STATUTS[s]}</span>
           </Carte>
         ))}
-        {compte("echec") > 0 && (
+        {echecsRelancables > 0 && (
           <Carte className="flex items-center p-4">
             <form action={relancerEchecs}>
               <BoutonAction libelle="Relancer les échecs" enCours="…" secondaire />

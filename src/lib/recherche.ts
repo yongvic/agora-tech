@@ -2,6 +2,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { THEMES } from "@/lib/communautes";
 import { db } from "@/lib/db";
+import { STATUTS_ORGANISATRICE } from "@/lib/evenements";
 
 // Recherche globale (série 7) : communautés, événements et opportunités publics, sans service en plus.
 // Comparaison insensible à la casse ; chaque mot doit apparaître (dans le titre, le texte ou les thèmes).
@@ -32,7 +33,7 @@ export async function rechercher(requete: string) {
     db.evenement.findMany({
       where: {
         statut: "publie",
-        communaute: { statut: "validee" },
+        communaute: { statut: { in: STATUTS_ORGANISATRICE } },
         AND: mots.map((m) => ({
           OR: [
             { titre: { contains: m, mode: "insensitive" as const } },

@@ -39,8 +39,9 @@ export async function sInscrire(_e: EtatInscription, formData: FormData): Promis
 
 export async function seDesinscrire(_e: EtatInscription, formData: FormData): Promise<EtatInscription> {
   const { ev, userId } = await contexte(formData);
-  const { promu } = await desinscrire(userId, ev.id);
-  if (promu) await notifierPromotion(promu, ev.id);
+  const r = await desinscrire(userId, ev.id);
+  if (!r.ok) return { message: r.message };
+  if (r.promu) await notifierPromotion(r.promu, ev.id);
   rafraichir(ev.slug);
   return {};
 }

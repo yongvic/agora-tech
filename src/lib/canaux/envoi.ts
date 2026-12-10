@@ -55,6 +55,36 @@ export function envoyerApres() {
   });
 }
 
+// Envoi immédiat, hors file, des messages qui contiennent un lien personnel (mot de passe, vérification d'email) :
+// ils n'attendent pas derrière la file, et leur contenu n'est jamais conservé en base (le lien donnerait accès
+// au compte). Seule une trace (destinataire, sujet, résultat) est gardée, avec le canal « email_direct ».
+export async function envoyerDirect(destinataire: string, contenu: Contenu, cle: string) {
+  const { sujet, html, texte } = rendre(contenu);
+  const trace = { canal: "email_direct", destinataire: destinataire.toLowerCase(), sujet, texte: "(contenu non conservé : lien personnel)", cle };
+  // La trace ne doit jamais faire échouer la demande (ni la faire croire échouée après un envoi réussi).
+  const tracer = async (data: { statut: string; erreur?: string; envoyeLe?: Date }) => {
+    try {
+      await db.fileMessage.create({ data: { ...trace, ...data, tentatives: emailActif ? 1 : 0 } });
+    } catch (e) {
+      console.error("Trace d'envoi direct :", e);
+    }
+  };
+  if (!emailActif) {
+    await tracer({ statut: "echec", erreur: "Envoi des emails non configuré." });
+    return false;
+  }
+  try {
+    await transporteur().sendMail({ from: { name: "Agora Tech", address: process.env.GMAIL_USER! }, to: destinataire, subject: sujet, text: texte, html });
+  } catch (e) {
+    const erreur = e instanceof Error ? e.message.slice(0, 500) : "Erreur inconnue";
+    console.error("Envoi direct :", erreur);
+    await tracer({ statut: "echec", erreur });
+    return false;
+  }
+  await tracer({ statut: "envoye", envoyeLe: new Date() });
+  return true;
+}
+
 // Envoie les messages en attente. Chaque message est « réservé » avant l'envoi : deux traitements
 // lancés en même temps ne l'envoient jamais deux fois.
 export async function traiterFile(limite = PAR_TOUR) {

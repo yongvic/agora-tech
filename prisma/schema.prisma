@@ -150,6 +150,27 @@ model Verification {
   @@map("verification")
 }
 
+// Limiteur de Better Auth pour les appels HTTP à /api/auth (en base : partagé entre les instances serverless).
+model RateLimit {
+  id          String @id
+  key         String @unique
+  count       Int
+  lastRequest BigInt
+
+  @@map("rate_limit")
+}
+
+// Limiteur des actions serveur (connexion, inscription, mot de passe oublié) : Better Auth ne limite pas
+// les appels faits directement depuis le serveur avec auth.api.
+model LimiteDebit {
+  cle    String   @id
+  compte Int
+  debut  DateTime
+
+  @@index([debut])
+  @@map("limite_debit")
+}
+
 // ---------- Étape 3 : salles, demandes de salle, événements, inscriptions ----------
 // Les dates sont stockées en UTC. Lomé est à l'heure UTC toute l'année (pas d'heure d'été).
 
@@ -405,11 +426,13 @@ model Avis {
 
 // Attestation de participation, vérifiable en ligne par son code (QR sur le PDF).
 model Attestation {
-  id          String   @id @default(cuid())
-  code        String   @unique
-  evenementId String
-  userId      String
-  emiseLe     DateTime @default(now())
+  id           String   @id @default(cuid())
+  code         String   @unique
+  evenementId  String
+  userId       String
+  // Nom figé à l'émission : un changement de nom du compte ne modifie jamais une attestation déjà délivrée.
+  nomTitulaire String
+  emiseLe      DateTime @default(now())
 
   evenement Evenement @relation(fields: [evenementId], references: [id], onDelete: Cascade)
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)

@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { MessageErreur } from "@/components/ui";
-import { proposerCreneau, refuserDemande, validerDemande, type EtatDecision } from "./actions";
+import { annulerEvenementAdmin, proposerCreneau, refuserDemande, validerDemande, type EtatDecision } from "./actions";
 
 const init: EtatDecision = {};
 
@@ -66,5 +66,31 @@ export function Decisions({ id, debutDefaut, finDefaut, conflit }: { id: string;
         </form>
       </details>
     </div>
+  );
+}
+
+// Annulation d'un événement publié par l'IFT. Une fois l'événement commencé, le motif est obligatoire.
+export function AnnulationAdmin({ id, commence }: { id: string; commence: boolean }) {
+  const [etat, action, enCours] = useActionState(annulerEvenementAdmin, init);
+  return (
+    <details className="rounded-2xl border-[1.5px] border-trait px-4 py-3" open={Boolean(etat.message) || undefined}>
+      <summary className="cursor-pointer text-sm font-bold text-danger">Annuler l&apos;événement</summary>
+      <form action={action} className="mt-2 grid gap-2">
+        <input type="hidden" name="id" value={id} />
+        {etat.message && <MessageErreur>{etat.message}</MessageErreur>}
+        <p className="text-xs text-encre-2">
+          {commence
+            ? "L'événement a commencé : les attestations des présents ne seront plus valables et les présences sortiront des chiffres d'impact."
+            : "L'événement restera visible comme « annulé », les inscriptions seront fermées et la salle libérée."}
+        </p>
+        <label className="grid gap-1">
+          <span className="etiquette">Motif{commence ? " (obligatoire)" : " (facultatif)"}</span>
+          <textarea name="motif" rows={2} maxLength={500} required={commence} className="rounded-xl border-[1.5px] border-trait bg-surface p-2 text-sm" />
+        </label>
+        <button type="submit" disabled={enCours} className="min-h-11 rounded-full bg-danger px-4 text-sm font-bold text-white disabled:opacity-60">
+          {enCours ? "Annulation…" : "Confirmer l'annulation"}
+        </button>
+      </form>
+    </details>
   );
 }

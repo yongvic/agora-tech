@@ -18,9 +18,12 @@ export default defineConfig({
     include: ["tests/**/*.test.ts"],
     globalSetup: ["tests/setup/global.ts"],
     setupFiles: ["tests/setup/env.ts"],
-    // Une seule base partagée : les fichiers de test passent l'un après l'autre.
+    // Une seule base partagée : les fichiers passent l'un après l'autre, dans un seul processus qui garde
+    // le même client Prisma (la base de test PGlite supporte mal les connexions coupées par un processus qui s'arrête).
     fileParallelism: false,
     pool: "forks",
+    poolOptions: { forks: { singleFork: true } },
+    isolate: false,
     testTimeout: 30_000,
     hookTimeout: 120_000,
   },

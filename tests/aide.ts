@@ -73,7 +73,7 @@ export async function scenarioEvenement(o: { dansHeures?: number; capacite?: num
   const communaute = await creerCommunaute(responsable.id);
   const salle = await creerSalle();
   const demande = await creerDemande({ communauteId: communaute.id, salleId: salle.id, demandeurId: responsable.id, dansHeures: o.dansHeures, capacite: o.capacite });
-  const r = await validerEtPublier(demande.id, admin.id);
+  const r = await validerEtPublier(demande.id, admin.id, { statutsAttendus: ["en_attente"] });
   if (!r.ok) throw new Error(`Scénario impossible : ${r.message}`);
   const evenement = await db.evenement.findUniqueOrThrow({ where: { slug: r.slug } });
   return { responsable, admin, communaute, salle, demande, evenement };

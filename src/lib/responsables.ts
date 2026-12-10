@@ -28,6 +28,12 @@ export async function rattacherContactExistant(communauteId: string, contactEmai
   return Boolean(user?.emailVerified);
 }
 
+// L'email est prouvé (lien de mot de passe reçu) : le compte devient vérifié et récupère ses communautés.
+export async function emailVerifie(userId: string, email: string) {
+  await db.user.updateMany({ where: { id: userId, emailVerified: false }, data: { emailVerified: true } });
+  return rattacherCommunautesEnAttente(userId, email, true);
+}
+
 // À la création d'un compte (email vérifié uniquement) : rattache les communautés validées dont il est le contact.
 export async function rattacherCommunautesEnAttente(userId: string, email: string, emailVerifie: boolean) {
   if (!emailVerifie) return 0;

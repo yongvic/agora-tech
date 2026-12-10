@@ -5,7 +5,7 @@ import { Chargement } from "@/components/chargement";
 import { lireSession } from "@/lib/session";
 import { ACCUEIL_PAR_ROLE, estRole } from "@/lib/roles";
 import { googleActif } from "@/lib/auth";
-import { MessageErreur } from "@/components/ui";
+import { MessageErreur, MessageSucces } from "@/components/ui";
 import { connexionGoogle } from "../actions";
 import { BoutonGoogle, FormulaireConnexion, Separateur } from "../formulaires";
 
@@ -31,10 +31,15 @@ async function Formulaire({ searchParams }: Pick<PageProps<"/connexion">, "searc
     const role = session.user.role;
     redirect(estRole(role) ? ACCUEIL_PAR_ROLE[role] : "/");
   }
-  const { suite, error } = await searchParams;
+  const { suite, error, motdepasse } = await searchParams;
   const s = typeof suite === "string" ? suite : undefined;
   return (
     <>
+      {motdepasse === "change" && (
+        <div className="mb-4">
+          <MessageSucces>Mot de passe enregistré. Connecte-toi avec ton nouveau mot de passe.</MessageSucces>
+        </div>
+      )}
       {error && (
         <div className="mb-4">
           <MessageErreur>

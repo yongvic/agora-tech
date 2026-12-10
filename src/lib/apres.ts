@@ -88,9 +88,11 @@ export async function assurerAttestation(evenementId: string, userId: string) {
     db.evenement.findUnique({ where: { id: evenementId }, select: { fin: true, statut: true } }),
   ]);
   if (!presence || !ev || ev.statut !== "publie" || ev.fin.getTime() > Date.now()) return null;
+  // Le nom est figé à l'émission : un changement de nom ultérieur ne touche pas l'attestation.
+  const { name } = await db.user.findUniqueOrThrow({ where: { id: userId }, select: { name: true } });
   return db.attestation.upsert({
     where: { evenementId_userId: { evenementId, userId } },
-    create: { evenementId, userId, code: codeAttestation() },
+    create: { evenementId, userId, code: codeAttestation(), nomTitulaire: name },
     update: {},
   });
 }
@@ -101,7 +103,7 @@ export async function attestationParCode(code: string) {
     select: {
       code: true,
       emiseLe: true,
-      user: { select: { name: true } },
+      nomTitulaire: true,
       evenement: { select: { titre: true, format: true, statut: true, debut: true, fin: true, salle: { select: { nom: true } }, communaute: { select: { nom: true } } } },
     },
   });
@@ -124,7 +126,7 @@ export async function pdfAttestation(a: NonNullable<Awaited<ReturnType<typeof at
 
   page.drawText("ATTESTATION DE PARTICIPATION", { x: 60, y: height - 170, size: 26, font: gras, color: laterite });
   page.drawText("Nous attestons que", { x: 60, y: height - 215, size: 13, font: normal, color: gris });
-  page.drawText(pourPdf(a.user.name.toUpperCase(), gras), { x: 60, y: height - 255, size: 30, font: gras, color: encre });
+  page.drawText(pourPdf(a.nomTitulaire.toUpperCase(), gras), { x: 60, y: height - 255, size: 30, font: gras, color: encre });
   page.drawText("a participé à l'événement", { x: 60, y: height - 290, size: 13, font: normal, color: gris });
   const titre = a.evenement.titre.length > 60 ? `${a.evenement.titre.slice(0, 57)}...` : a.evenement.titre;
   page.drawText(pourPdf(titre, gras), { x: 60, y: height - 322, size: 19, font: gras, color: encre });

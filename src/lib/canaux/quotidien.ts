@@ -6,6 +6,7 @@ import { lienConfirmation, messagesAdmins, notifierPromotion } from "@/lib/canau
 import { PREAVIS_JOURS } from "@/lib/conventions";
 import { jourLong, plage } from "@/lib/evenements";
 import { libererPlace } from "@/lib/inscriptions";
+import { nettoyerLimites } from "@/lib/limite";
 import { origineSite } from "@/lib/site";
 
 // Tâche quotidienne (cron Vercel, 8 h à Lomé). Chaque message a une clé unique :
@@ -123,6 +124,7 @@ export async function tacheQuotidienne(maintenant = Date.now()) {
   }
 
   await deposer(messages);
+  await nettoyerLimites(maintenant);
 
   // 6. Le lundi : brouillon de la lettre d'info de la semaine.
   if (new Date(aujourdhui).getUTCDay() === 1) bilan.lettre = await preparerLettre(aujourdhui);

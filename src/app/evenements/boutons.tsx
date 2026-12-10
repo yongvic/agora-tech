@@ -18,11 +18,12 @@ export function BoutonInscription({ evenementId, complet }: { evenementId: strin
 }
 
 export function BoutonDesinscription({ evenementId, libelle }: { evenementId: string; libelle: string }) {
-  const [, action, enCours] = useActionState(seDesinscrire, {} as EtatInscription);
+  const [etat, action, enCours] = useActionState(seDesinscrire, {} as EtatInscription);
   return (
     <form action={action}>
       <input type="hidden" name="evenementId" value={evenementId} />
-      <button type="submit" disabled={enCours} className="min-h-10 text-sm font-bold text-encre-2 underline-offset-4 hover:underline">
+      {etat.message && <MessageErreur>{etat.message}</MessageErreur>}
+      <button type="submit" disabled={enCours} className="min-h-11 text-sm font-bold text-encre-2 underline-offset-4 hover:underline">
         {enCours ? "…" : libelle}
       </button>
     </form>

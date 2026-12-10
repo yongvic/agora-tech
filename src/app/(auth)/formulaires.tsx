@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
-import { BoutonPilule, Champ, MessageErreur } from "@/components/ui";
-import { connecter, inscrire, type EtatFormulaire } from "./actions";
+import { BoutonPilule, Champ, MessageErreur, MessageSucces } from "@/components/ui";
+import { connecter, demanderReinitialisation, inscrire, reinitialiser, type EtatFormulaire } from "./actions";
 
 const etatInitial: EtatFormulaire = {};
 
@@ -62,7 +62,10 @@ export function FormulaireConnexion({ suite }: { suite?: string }) {
       {suite && <input type="hidden" name="suite" value={suite} />}
       <Champ label="Email" name="email" type="email" autoComplete="email" required defaultValue={etat.valeurs?.email} erreur={etat.erreurs?.email} />
       <Champ label="Mot de passe" name="motDePasse" type="password" autoComplete="current-password" required erreur={etat.erreurs?.motDePasse} />
-      <BoutonPilule type="submit" disabled={enCours} className="mt-2 w-full">
+      <Link href="/mot-de-passe-oublie" className="-mt-2 inline-flex min-h-11 items-center justify-self-end text-sm font-bold text-lien">
+        Mot de passe oublié ?
+      </Link>
+      <BoutonPilule type="submit" disabled={enCours} className="w-full">
         {enCours ? "Connexion…" : "Se connecter"}
       </BoutonPilule>
       <p className="text-center text-sm text-encre-2">
@@ -71,6 +74,57 @@ export function FormulaireConnexion({ suite }: { suite?: string }) {
           Créer mon passeport
         </Link>
       </p>
+    </form>
+  );
+}
+
+export function FormulaireMotDePasseOublie() {
+  const [etat, action, enCours] = useActionState(demanderReinitialisation, etatInitial);
+  if (etat.ok) {
+    return (
+      <MessageSucces>
+        <b className="block">Regarde tes emails</b>
+        <span className="mt-1 block text-sm text-encre-2">
+          Si un passeport existe pour {etat.valeurs?.email}, un lien vient de partir. Il est valable une heure. Pense à vérifier tes
+          courriers indésirables.
+        </span>
+      </MessageSucces>
+    );
+  }
+  return (
+    <form action={action} className="grid gap-4" noValidate>
+      {etat.message && <MessageErreur>{etat.message}</MessageErreur>}
+      <Champ label="Email du passeport" name="email" type="email" autoComplete="email" required defaultValue={etat.valeurs?.email} erreur={etat.erreurs?.email} />
+      <BoutonPilule type="submit" disabled={enCours} className="mt-2 w-full">
+        {enCours ? "Envoi…" : "Recevoir un lien"}
+      </BoutonPilule>
+      <p className="text-center text-sm text-encre-2">
+        <Link href="/connexion" className="font-bold text-lien">
+          Retour à la connexion
+        </Link>
+      </p>
+    </form>
+  );
+}
+
+export function FormulaireNouveauMotDePasse({ jeton }: { jeton: string }) {
+  const [etat, action, enCours] = useActionState(reinitialiser, etatInitial);
+  return (
+    <form action={action} className="grid gap-4" noValidate>
+      {(etat.message || etat.erreurs?.jeton) && (
+        <MessageErreur>
+          {etat.message ?? etat.erreurs?.jeton}{" "}
+          <Link href="/mot-de-passe-oublie" className="font-bold underline">
+            Nouveau lien
+          </Link>
+        </MessageErreur>
+      )}
+      <input type="hidden" name="jeton" value={jeton} />
+      <Champ label="Nouveau mot de passe" name="motDePasse" type="password" autoComplete="new-password" required erreur={etat.erreurs?.motDePasse} aide="8 caractères minimum." />
+      <Champ label="Le même, une seconde fois" name="confirmation" type="password" autoComplete="new-password" required erreur={etat.erreurs?.confirmation} />
+      <BoutonPilule type="submit" disabled={enCours} className="mt-2 w-full">
+        {enCours ? "Enregistrement…" : "Enregistrer mon mot de passe"}
+      </BoutonPilule>
     </form>
   );
 }

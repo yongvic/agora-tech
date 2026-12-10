@@ -23,7 +23,7 @@ describe("inscriptions et liste d'attente", () => {
     await inscrire(c.id, evenement.id);
     expect(await rangAttente(evenement.id, c.id)).toBe(2);
     const r = await desinscrire(a.id, evenement.id);
-    expect(r.promu).toBe(b.id);
+    expect(r.ok && r.promu).toBe(b.id);
     expect(await rangAttente(evenement.id, c.id)).toBe(1);
   });
 

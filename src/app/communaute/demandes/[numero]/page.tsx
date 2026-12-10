@@ -6,9 +6,10 @@ import { Chargement } from "@/components/chargement";
 import { BadgeDemande, EtapesDemande } from "@/components/demandes";
 import { Carte, Logo } from "@/components/ui";
 import { db } from "@/lib/db";
-import { heure, jourLong, numeroDemande, plage } from "@/lib/evenements";
+import { heure, jourLong, maintenantMs, numeroDemande, plage } from "@/lib/evenements";
 import { exigerRole } from "@/lib/session";
-import { accepterContreProposition, annulerDemande, annulerEvenement } from "../actions";
+import { accepterContreProposition, annulerDemande } from "../actions";
+import { AnnulationResponsable } from "./annulation";
 
 export const metadata: Metadata = { title: "Suivi de la demande" };
 
@@ -36,7 +37,7 @@ async function Contenu({ params }: Pick<PageProps<"/communaute/demandes/[numero]
     include: {
       salle: { select: { nom: true, capacite: true } },
       communaute: { select: { nom: true } },
-      evenement: { select: { slug: true, _count: { select: { inscriptions: { where: { statut: "inscrit" } } } } } },
+      evenement: { select: { slug: true, debut: true, _count: { select: { inscriptions: { where: { statut: "inscrit" } } } } } },
     },
   });
   if (!d) notFound();
@@ -104,16 +105,12 @@ async function Contenu({ params }: Pick<PageProps<"/communaute/demandes/[numero]
             </span>
           </div>
         )}
-        {d.statut === "validee" && d.evenement && (
-          <details className="mt-3 rounded-2xl border-[1.5px] border-trait px-4 py-3">
-            <summary className="cursor-pointer text-sm font-bold text-danger">Annuler l&apos;événement</summary>
-            <form action={annulerEvenement} className="mt-2 grid gap-2">
-              <input type="hidden" name="numero" value={d.numero} />
-              <p className="text-xs text-encre-2">L&apos;événement restera visible comme « annulé », les inscriptions seront fermées et la salle libérée.</p>
-              <button type="submit" className="min-h-10 justify-self-start rounded-full bg-danger px-4 text-sm font-bold text-white">Confirmer l&apos;annulation</button>
-            </form>
-          </details>
-        )}
+        {d.statut === "validee" && d.evenement &&
+          (d.evenement.debut.getTime() > maintenantMs() ? (
+            <AnnulationResponsable numero={d.numero} />
+          ) : (
+            <p className="mt-3 text-xs text-encre-2">L&apos;événement a commencé : pour l&apos;annuler, contacte l&apos;IFT.</p>
+          ))}
       </Carte>
 
       <Carte className="mt-4 p-5">

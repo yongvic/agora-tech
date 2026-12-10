@@ -46,7 +46,7 @@ async function Contenu({ params }: Pick<PageProps<"/attestations/[code]">, "para
   return (
     <Carte className="border-l-[6px] border-succes p-6">
       <p className="etiquette">Attestation authentique · code {a.code}</p>
-      <h1 className="titre mt-2 text-3xl">{a.user.name}</h1>
+      <h1 className="titre mt-2 text-3xl">{a.nomTitulaire}</h1>
       <p className="mt-3">
         a participé à <b>{a.evenement.titre}</b> ({a.evenement.format.toLowerCase()} organisé par {a.evenement.communaute.nom}), le{" "}
         {jourLong(a.evenement.debut)}, {plage(a.evenement.debut, a.evenement.fin)}, à l&apos;Institut français du Togo.

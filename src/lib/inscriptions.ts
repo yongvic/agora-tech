@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "@/lib/db";
+import { STATUTS_ORGANISATRICE } from "@/lib/evenements";
 import type { Prisma } from "@/generated/prisma/client";
 
 type Tx = Prisma.TransactionClient;
@@ -34,7 +35,7 @@ export async function inscrire(userId: string, evenementId: string): Promise<Res
       where: { id: evenementId },
       select: { statut: true, debut: true, fin: true, capacite: true, communaute: { select: { statut: true } } },
     });
-    if (!ev || ev.statut !== "publie" || ev.communaute.statut !== "validee") return { ok: false, message: "Cet événement n'est pas ouvert aux inscriptions." };
+    if (!ev || ev.statut !== "publie" || !STATUTS_ORGANISATRICE.includes(ev.communaute.statut)) return { ok: false, message: "Cet événement n'est pas ouvert aux inscriptions." };
     if (ev.fin.getTime() < Date.now()) return { ok: false, message: "Cet événement est terminé." };
 
     const existante = await tx.inscription.findUnique({ where: { evenementId_userId: { evenementId, userId } } });
@@ -54,15 +55,20 @@ export async function inscrire(userId: string, evenementId: string): Promise<Res
 }
 
 // Désinscription : si une place se libère, la première personne de la liste d'attente la récupère.
-export async function desinscrire(userId: string, evenementId: string) {
+// Impossible une fois l'événement commencé (une place « libérée » ne servirait plus à personne).
+export type ResultatDesinscription = { ok: true; promu: string | null } | { ok: false; message: string };
+
+export async function desinscrire(userId: string, evenementId: string): Promise<ResultatDesinscription> {
   return db.$transaction(async (tx) => {
     await tx.$executeRaw`SELECT id FROM evenement WHERE id = ${evenementId} FOR UPDATE`;
+    const ev = await tx.evenement.findUnique({ where: { id: evenementId }, select: { debut: true } });
+    if (!ev) return { ok: false as const, message: "Événement introuvable." };
+    if (ev.debut.getTime() <= Date.now()) return { ok: false as const, message: "L'événement a commencé : l'inscription ne peut plus être annulée." };
     const ins = await tx.inscription.findUnique({ where: { evenementId_userId: { evenementId, userId } } });
-    if (!ins || ins.statut === "annulee") return { promu: null };
+    if (!ins || ins.statut === "annulee") return { ok: true as const, promu: null };
     await tx.inscription.update({ where: { id: ins.id }, data: { statut: "annulee" } });
-    if (ins.statut !== "inscrit") return { promu: null };
-    const ev = await tx.evenement.findUniqueOrThrow({ where: { id: evenementId }, select: { debut: true } });
-    return { promu: await promouvoirSuivant(tx, evenementId, ev.debut) };
+    if (ins.statut !== "inscrit") return { ok: true as const, promu: null };
+    return { ok: true as const, promu: await promouvoirSuivant(tx, evenementId, ev.debut) };
   });
 }
 

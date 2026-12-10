@@ -9,7 +9,7 @@ import { libellePlaces } from "@/components/evenements";
 import { Carte, Monogramme } from "@/components/ui";
 import { db } from "@/lib/db";
 import { initiales } from "@/lib/communautes";
-import { evenementPublic, heure, jourLong, plage, maintenantMs } from "@/lib/evenements";
+import { evenementPublic, heure, jourLong, plage, maintenantMs, STATUTS_ORGANISATRICE } from "@/lib/evenements";
 import { rangAttente } from "@/lib/inscriptions";
 import { apresPublic, assurerAttestation, CRITERES, droitAvis, TYPES_MEDIA } from "@/lib/apres";
 import { lireSession } from "@/lib/session";
@@ -35,7 +35,7 @@ export default function PageEvenement({ params }: PageProps<"/evenements/[slug]"
 
 async function Contenu({ params }: Pick<PageProps<"/evenements/[slug]">, "params">) {
   const e = await evenementPublic((await params).slug);
-  if (!e || e.communaute.statut !== "validee") notFound();
+  if (!e || !STATUTS_ORGANISATRICE.includes(e.communaute.statut)) notFound();
   await io(); // « terminé » dépend de l'heure actuelle : calculé à chaque requête
   const inscrits = e._count?.inscriptions ?? 0;
   const termine = e.fin.getTime() < maintenantMs();
@@ -65,13 +65,16 @@ async function Contenu({ params }: Pick<PageProps<"/evenements/[slug]">, "params
             <Info titre={plage(e.debut, e.fin)} sous="Horaires (heure de Lomé)" />
             <Info titre={e.salle?.nom ?? "Institut français du Togo"} sous="Institut français du Togo, Lomé" />
           </Carte>
-          <Link href={`/communautes/${e.communaute.slug}`} className="flex items-center gap-3 rounded-carte bg-surface p-4 shadow-carte hover:ring-2 hover:ring-laterite/40">
-            <Monogramme texte={initiales(e.communaute.nom)} />
-            <span>
-              <span className="etiquette">Organisé par</span>
-              <b className="block">{e.communaute.nom}</b>
-            </span>
-          </Link>
+          {e.communaute.statut === "validee" ? (
+            <Link href={`/communautes/${e.communaute.slug}`} className="flex items-center gap-3 rounded-carte bg-surface p-4 shadow-carte hover:ring-2 hover:ring-laterite/40">
+              <Organisateur nom={e.communaute.nom} />
+            </Link>
+          ) : (
+            // Communauté suspendue : sa page n'est plus publique, l'événement maintenu reste affiché.
+            <div className="flex items-center gap-3 rounded-carte bg-surface p-4 shadow-carte">
+              <Organisateur nom={e.communaute.nom} />
+            </div>
+          )}
           <section aria-labelledby="titre-programme">
             <h2 id="titre-programme" className="titre text-xl">
               Au <em>programme</em>
@@ -96,7 +99,7 @@ async function Contenu({ params }: Pick<PageProps<"/evenements/[slug]">, "params
           </div>
           {e.statut === "publie" && !termine ? (
             <Suspense fallback={<div className="h-12 animate-pulse rounded-full bg-trait" />}>
-              <EtatInscription evenementId={e.id} slug={e.slug} complet={inscrits >= e.capacite} />
+              <EtatInscription evenementId={e.id} slug={e.slug} complet={inscrits >= e.capacite} commence={e.debut.getTime() <= maintenantMs()} />
             </Suspense>
           ) : termine && e.statut === "publie" ? (
             <Suspense fallback={<div className="h-12 animate-pulse rounded-full bg-trait" />}>
@@ -218,6 +221,18 @@ async function ActionsParticipant({ evenementId, slug }: { evenementId: string; 
   );
 }
 
+function Organisateur({ nom }: { nom: string }) {
+  return (
+    <>
+      <Monogramme texte={initiales(nom)} />
+      <span>
+        <span className="etiquette">Organisé par</span>
+        <b className="block">{nom}</b>
+      </span>
+    </>
+  );
+}
+
 function Info({ titre, sous }: { titre: string; sous: string }) {
   return (
     <div>
@@ -228,7 +243,7 @@ function Info({ titre, sous }: { titre: string; sous: string }) {
 }
 
 // Bloc d'inscription : dépend de la personne connectée, donc lu à chaque requête.
-async function EtatInscription({ evenementId, slug, complet }: { evenementId: string; slug: string; complet: boolean }) {
+async function EtatInscription({ evenementId, slug, complet, commence }: { evenementId: string; slug: string; complet: boolean; commence: boolean }) {
   const session = await lireSession();
   if (!session) {
     return (
@@ -248,7 +263,7 @@ async function EtatInscription({ evenementId, slug, complet }: { evenementId: st
     return (
       <div className="grid gap-1">
         <p className="rounded-xl bg-ift-doux px-3.5 py-3 text-sm font-semibold">Tu es inscrit·e. À bientôt à l&apos;IFT !</p>
-        <BoutonDesinscription evenementId={evenementId} libelle="Je ne pourrai pas venir : libérer ma place" />
+        {!commence && <BoutonDesinscription evenementId={evenementId} libelle="Je ne pourrai pas venir : libérer ma place" />}
       </div>
     );
   }
@@ -259,7 +274,7 @@ async function EtatInscription({ evenementId, slug, complet }: { evenementId: st
         <p className="rounded-xl bg-alerte-doux px-3.5 py-3 text-sm font-semibold">
           Tu es sur la liste d&apos;attente{rang ? ` (position ${rang})` : ""}. Tu passes inscrit·e dès qu&apos;une place se libère.
         </p>
-        <BoutonDesinscription evenementId={evenementId} libelle="Quitter la liste d'attente" />
+        {!commence && <BoutonDesinscription evenementId={evenementId} libelle="Quitter la liste d'attente" />}
       </div>
     );
   }

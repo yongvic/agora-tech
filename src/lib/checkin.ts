@@ -4,6 +4,7 @@ import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { assurerPasseport, PREFIXE_QR } from "@/lib/passeports";
+import { notifierPasseportExpress } from "@/lib/canaux/notifications";
 import { REGEX_TELEPHONE } from "@/lib/validation";
 
 // Empreinte d'un jeton de QR : le téléphone du responsable ne reçoit que des empreintes,
@@ -161,7 +162,7 @@ export async function synchroniser(
             telephone: el.telephone,
             consentementLe: new Date(), // accord recueilli de vive voix à l'entrée (case cochée par le responsable)
           }, { method: "admin" });
-          // Mot de passe aléatoire : la personne choisira le sien avec « mot de passe oublié » (emails, étape 8).
+          // Mot de passe aléatoire : la personne choisit le sien avec « mot de passe oublié » (lien envoyé ci-dessous).
           await ctx.internalAdapter.linkAccount({
             userId: user.id,
             providerId: "credential",
@@ -172,7 +173,10 @@ export async function synchroniser(
           nom = el.nom;
           await assurerPasseport(userId, "express_sur_place");
           await db.passeport.update({ where: { userId }, data: { origine: "express_sur_place" } });
-        } catch {
+          // Sans mot de passe, la personne doit savoir comment retrouver son passeport.
+          await notifierPasseportExpress(userId);
+        } catch (e) {
+          console.error("Passeport express :", e);
           userId = null;
         }
       }

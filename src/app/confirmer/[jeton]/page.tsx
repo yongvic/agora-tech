@@ -25,7 +25,7 @@ async function repondre(formData: FormData) {
     await confirmerVenue(id);
   } else {
     const r = await desinscrire(ins.userId, ins.evenementId);
-    if (r.promu) await notifierPromotion(r.promu, ins.evenementId);
+    if (r.ok && r.promu) await notifierPromotion(r.promu, ins.evenementId);
     updateTag(TAG_EVENEMENTS);
     updateTag(tagEvenement(ins.evenement.slug));
   }

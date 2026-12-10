@@ -2,11 +2,15 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/lib/db";
 import { slugifier } from "@/lib/communautes";
-import type { Prisma } from "@/generated/prisma/client";
+import type { Prisma, StatutCommunaute } from "@/generated/prisma/client";
 
 export const FORMATS = ["Atelier", "Conférence", "Meetup", "Hackathon", "Formation", "Table ronde", "Projection", "Autre"] as const;
 
 export const TAG_EVENEMENTS = "evenements";
+
+// Communautés dont les événements publiés restent visibles et ouverts : une communauté suspendue garde
+// les événements que l'IFT n'a pas annulés à la suspension (décision du 10/12).
+export const STATUTS_ORGANISATRICE: StatutCommunaute[] = ["validee", "suspendue"];
 export const tagEvenement = (slug: string) => `evenement:${slug}`;
 
 // ---------- Dates : Lomé est à UTC+0 toute l'année ----------
@@ -93,7 +97,7 @@ export async function evenementsAVenir(depuisHeure: string, limite = 50) {
   cacheTag(TAG_EVENEMENTS);
   cacheLife("minutes");
   return db.evenement.findMany({
-    where: { statut: "publie", fin: { gte: new Date(depuisHeure) }, communaute: { statut: "validee" } },
+    where: { statut: "publie", fin: { gte: new Date(depuisHeure) }, communaute: { statut: { in: STATUTS_ORGANISATRICE } } },
     orderBy: { debut: "asc" },
     take: limite,
     select: { ...champsCarte, _count: { select: { inscriptions: { where: { statut: "inscrit" } } } } },
@@ -105,7 +109,7 @@ export async function evenementsDuMois(annee: number, mois: number) {
   "use cache";
   cacheTag(TAG_EVENEMENTS);
   return db.evenement.findMany({
-    where: { statut: "publie", communaute: { statut: "validee" }, debut: { gte: new Date(Date.UTC(annee, mois, 1)), lt: new Date(Date.UTC(annee, mois + 1, 1)) } },
+    where: { statut: "publie", communaute: { statut: { in: STATUTS_ORGANISATRICE } }, debut: { gte: new Date(Date.UTC(annee, mois, 1)), lt: new Date(Date.UTC(annee, mois + 1, 1)) } },
     orderBy: { debut: "asc" },
     select: { slug: true, titre: true, debut: true, communaute: { select: { nom: true } } },
   });

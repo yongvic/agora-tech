@@ -5,11 +5,12 @@ import { Suspense } from "react";
 import { Chargement } from "@/components/chargement";
 import { CoquilleEspace, EtatVide } from "@/components/espace";
 import { db } from "@/lib/db";
-import { heure, jourCourt, maintenantMs } from "@/lib/evenements";
+import { heure, jourCourt, maintenantMs, STATUTS_ORGANISATRICE } from "@/lib/evenements";
 import { assurerAttestation, DELAI_AVIS_JOURS } from "@/lib/apres";
 import { exigerRole } from "@/lib/session";
 import { Badges } from "@/components/animation";
 import { badgesDe } from "@/lib/animation";
+import { BandeauVerification } from "./verification";
 
 export const metadata: Metadata = { title: "Mon espace" };
 
@@ -26,7 +27,7 @@ async function Contenu() {
   const { user, role } = await exigerRole("participant", "responsable", "partenaire", "admin_ift");
   await io();
   const inscriptions = await db.inscription.findMany({
-    where: { userId: user.id, statut: { in: ["inscrit", "en_attente"] }, evenement: { fin: { gte: new Date() }, statut: "publie", communaute: { statut: "validee" } } },
+    where: { userId: user.id, statut: { in: ["inscrit", "en_attente"] }, evenement: { fin: { gte: new Date() }, statut: "publie", communaute: { statut: { in: STATUTS_ORGANISATRICE } } } },
     orderBy: { evenement: { debut: "asc" } },
     select: { statut: true, evenement: { select: { slug: true, titre: true, debut: true, salle: { select: { nom: true } }, communaute: { select: { nom: true } } } } },
   });
@@ -52,6 +53,7 @@ async function Contenu() {
 
   return (
     <CoquilleEspace nom={user.name} role={role} titre={<>Mes <em>événements</em></>}>
+      {!user.emailVerified && <BandeauVerification email={user.email} />}
       <Badges badges={await badgesDe(user.id, maintenantMs())} />
       {inscriptions.length === 0 ? (
         <EtatVide etiquette="Rien pour l'instant">

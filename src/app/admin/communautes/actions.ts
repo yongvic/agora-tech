@@ -4,7 +4,10 @@ import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { TAG_COMMUNAUTES, tagCommunaute } from "@/lib/communautes";
-import { rattacherContactExistant, rattacherResponsable } from "@/lib/responsables";
+import { rattacherResponsable } from "@/lib/responsables";
+import { deciderCommunaute } from "@/lib/decisions-communaute";
+import { notifierAnnulationParSlug } from "@/lib/canaux/notifications";
+import { tagEvenement, TAG_EVENEMENTS } from "@/lib/evenements";
 import { exigerRole } from "@/lib/session";
 import { synchroniserApres } from "@/lib/notion/sync";
 
@@ -14,43 +17,32 @@ const schemaDecision = z.object({
   motif: z.string().trim().max(500).optional(),
 });
 
+export type EtatDecisionCommunaute = { ok?: boolean; message?: string };
+
 // Décision de l'IFT sur une communauté. Réservé à l'admin, vérifié ici.
-export async function deciderCommunaute(formData: FormData) {
+export async function decider(_e: EtatDecisionCommunaute, formData: FormData): Promise<EtatDecisionCommunaute> {
   const { user: admin } = await exigerRole("admin_ift");
-  const { id, decision, motif } = schemaDecision.parse(Object.fromEntries(formData));
+  const r = schemaDecision.safeParse(Object.fromEntries(formData));
+  if (!r.success) return { message: "Données invalides (motif : 500 caractères maximum)." };
+  const { id, decision, motif } = r.data;
+  const evenementsAAnnuler = formData.getAll("annuler").map(String).filter(Boolean);
+  const res = await deciderCommunaute(id, decision, admin.id, { motif, evenementsAAnnuler });
+  revalidatePath("/admin/communautes");
+  if (!res.ok) return { message: res.message };
 
-  const communaute = await db.communaute.findUnique({ where: { id }, select: { id: true, slug: true, statut: true, contactEmail: true } });
-  if (!communaute) return;
-
-  // Transitions autorisées uniquement (une candidature refusée ne peut pas être suspendue, etc.).
-  const transitions: Record<typeof decision, string[]> = {
-    valider: ["candidature"],
-    refuser: ["candidature"],
-    suspendre: ["validee"],
-    reactiver: ["suspendue", "refusee"],
-  };
-  if (!transitions[decision].includes(communaute.statut)) return;
-  // Le motif est obligatoire (champ requis dans le formulaire) : sans motif, on ne fait rien.
-  if (decision === "refuser" && !motif) return;
-
-  const statut = { valider: "validee", refuser: "refusee", suspendre: "suspendue", reactiver: "validee" } as const;
-  await db.communaute.update({
-    where: { id },
-    data: {
-      statut: statut[decision],
-      motifRefus: decision === "refuser" ? motif : decision === "reactiver" ? null : undefined,
-      traiteeLe: new Date(),
-      traiteePar: admin.id,
-    },
-  });
-  if (statut[decision] === "validee") {
-    await rattacherContactExistant(id, communaute.contactEmail);
+  for (const slug of res.evenementsAnnules) {
+    await notifierAnnulationParSlug(slug, true);
+    updateTag(tagEvenement(slug));
   }
-
   synchroniserApres();
   updateTag(TAG_COMMUNAUTES);
-  updateTag(tagCommunaute(communaute.slug));
-  revalidatePath("/admin/communautes");
+  updateTag(tagCommunaute(res.slug));
+  // L'agenda filtre sur le statut de la communauté : il doit être recalculé.
+  updateTag(TAG_EVENEMENTS);
+  if (res.nonAnnules > 0) {
+    return { message: `Communauté suspendue. ${res.nonAnnules} événement(s) coché(s) n'ont pas été annulés : déjà annulés ou déjà commencés entre-temps.` };
+  }
+  return { ok: true };
 }
 
 // Rattachement confirmé par l'admin : le compte dont l'email est celui du contact devient responsable.

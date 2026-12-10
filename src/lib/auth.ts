@@ -5,7 +5,8 @@ import { APIError } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { db } from "@/lib/db";
 import { assurerPasseport } from "@/lib/passeports";
-import { rattacherCommunautesEnAttente } from "@/lib/responsables";
+import { emailVerifie, rattacherCommunautesEnAttente } from "@/lib/responsables";
+import { DUREE_LIEN_MOT_DE_PASSE_H, envoyerLienMotDePasse, envoyerLienVerification } from "@/lib/canaux/notifications";
 import { REGEX_TELEPHONE } from "@/lib/validation";
 
 // Adresses fournies automatiquement par Vercel : domaine de production, URL de la branche, URL du déploiement.
@@ -28,6 +29,46 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 8,
+    maxPasswordLength: 128,
+    // Mot de passe oublié : lien valable 1 heure, envoyé directement (jamais conservé dans la file).
+    resetPasswordTokenExpiresIn: DUREE_LIEN_MOT_DE_PASSE_H * 3600,
+    revokeSessionsOnPasswordReset: true,
+    sendResetPassword: async ({ user, token }) => {
+      await envoyerLienMotDePasse(user, token);
+    },
+    // Recevoir le lien prouve que l'email est bien celui de la personne : il devient vérifié.
+    onPasswordReset: async ({ user }) => {
+      await emailVerifie(user.id, user.email);
+    },
+  },
+  // Vérification d'email facultative (décision du 10/12) : la connexion reste possible sans elle ;
+  // l'email vérifié permet le rattachement automatique à sa communauté et la liaison avec Google.
+  emailVerification: {
+    sendOnSignUp: true,
+    autoSignInAfterVerification: true,
+    expiresIn: 3 * 24 * 3600,
+    sendVerificationEmail: async ({ user, url }) => {
+      await envoyerLienVerification(user, url);
+    },
+    afterEmailVerification: async (user) => {
+      await rattacherCommunautesEnAttente(user.id, user.email, true);
+    },
+  },
+  // Personne ne modifie son compte par l'API brute : nom, téléphone et accord passent par nos propres formulaires.
+  disabledPaths: ["/update-user"],
+  // Limiteur des appels HTTP à /api/auth, stocké en base pour tenir entre les instances serverless.
+  rateLimit: {
+    enabled: true,
+    storage: "database",
+    window: 60,
+    max: 100,
+    customRules: {
+      // Par adresse IP : limites larges, tout le Wi-Fi de l'IFT partage la même adresse pendant un événement.
+      "/sign-in/email": { window: 900, max: 300 },
+      "/sign-up/email": { window: 3600, max: 200 },
+      "/request-password-reset": { window: 3600, max: 60 },
+      "/send-verification-email": { window: 3600, max: 60 },
+    },
   },
   // Connexion Google, active seulement si les identifiants Google sont configurés.
   // Un compte « mot de passe » existant n'est relié à Google que si son email a été vérifié (protection de Better Auth).

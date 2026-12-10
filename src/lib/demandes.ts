@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { db } from "@/lib/db";
+import type { Prisma, StatutDemande } from "@/generated/prisma/client";
 import { THEMES } from "@/lib/communautes";
 import { conflitsSalle, FORMATS, heure, jourCourt, lireDateLocale, slugEvenementLibre } from "@/lib/evenements";
 
@@ -40,13 +41,31 @@ export const schemaDemande = z
       ctx.addIssue({ code: "custom", path: ["montageDebut"], message: "Le montage commence avant le début, 4 h maximum." });
   });
 
-// Valide la demande et publie l'événement (même transaction), si le créneau est toujours libre.
-// Renvoie la liste des conflits si la salle est déjà prise.
-export async function validerEtPublier(demandeId: string, adminId: string | null, creneau?: { debut: Date; fin: Date }) {
+// Transitions de statut : chaque écriture est conditionnée au statut attendu, dans la même opération.
+// Deux personnes qui agissent en même temps (admin qui valide, responsable qui annule) ne peuvent donc
+// jamais laisser un événement publié derrière une demande refusée ou annulée.
+export const MESSAGE_DEJA_TRAITEE = "Cette demande vient d'être traitée par quelqu'un d'autre : recharge la page.";
+
+type ResultatPublication =
+  | { ok: true; slug: string }
+  | { ok: false; conflits: Awaited<ReturnType<typeof conflitsSalle>>; message: string; dejaTraitee?: boolean };
+
+// Valide la demande et publie l'événement (même transaction), si elle est toujours dans un des statuts attendus
+// (« en_attente » pour l'IFT, « contre_proposition » quand le responsable accepte) et si le créneau est libre.
+export async function validerEtPublier(
+  demandeId: string,
+  adminId: string | null,
+  options: { statutsAttendus: StatutDemande[]; creneau?: { debut: Date; fin: Date } },
+): Promise<ResultatPublication> {
   return db.$transaction(async (tx) => {
+    // Verrou sur la demande d'abord (même ordre partout : demande, puis salle).
+    const [verrou] = await tx.$queryRaw<{ statut: StatutDemande }[]>`SELECT statut FROM demande_salle WHERE id = ${demandeId} FOR UPDATE`;
+    if (!verrou || !options.statutsAttendus.includes(verrou.statut)) {
+      return { ok: false as const, conflits: [], message: MESSAGE_DEJA_TRAITEE, dejaTraitee: true };
+    }
     const d = await tx.demandeSalle.findUniqueOrThrow({ where: { id: demandeId } });
-    const debut = creneau?.debut ?? d.debut;
-    const fin = creneau?.fin ?? d.fin;
+    const debut = options.creneau?.debut ?? d.debut;
+    const fin = options.creneau?.fin ?? d.fin;
     // Le montage garde le même écart avant le début quand le créneau change.
     const montageDebut = d.montageDebut ? new Date(debut.getTime() - (d.debut.getTime() - d.montageDebut.getTime())) : null;
     // Un créneau déjà passé ne peut plus être publié (validation tardive, proposition acceptée trop tard).
@@ -86,14 +105,38 @@ export async function validerEtPublier(demandeId: string, adminId: string | null
   });
 }
 
-// Annulation d'un événement déjà publié : il reste visible comme « annulé », les inscriptions sont fermées
-// et la salle est libérée (la demande passe en « annulée », elle ne bloque plus le créneau).
-export async function annulerEvenementPublie(demandeId: string) {
+// Changement de statut simple (refus, contre-proposition, annulation d'une demande non validée) :
+// n'a lieu que si la demande est encore dans un des statuts attendus. Renvoie false sinon.
+export async function changerStatutDemande(
+  demandeId: string,
+  statutsAttendus: StatutDemande[],
+  data: Prisma.DemandeSalleUncheckedUpdateManyInput,
+  filtre: Prisma.DemandeSalleWhereInput = {},
+) {
+  const r = await db.demandeSalle.updateMany({ where: { ...filtre, id: demandeId, statut: { in: statutsAttendus } }, data });
+  return r.count === 1;
+}
+
+// Annulation d'un événement publié (décision du 10/12) : le responsable peut annuler jusqu'au début ;
+// après le début, seul l'IFT le peut, avec un motif. L'événement reste visible comme « annulé », les
+// inscriptions sont fermées et la salle est libérée (la demande passe en « annulée »).
+export type ResultatAnnulation = { ok: true; slug: string } | { ok: false; message: string };
+
+export async function annulerEvenementPublie(demandeId: string, par: { admin: boolean; motif?: string | null }): Promise<ResultatAnnulation> {
   return db.$transaction(async (tx) => {
-    const d = await tx.demandeSalle.findUnique({ where: { id: demandeId }, select: { statut: true, evenement: { select: { id: true, slug: true } } } });
-    if (!d || d.statut !== "validee" || !d.evenement) return null;
-    await tx.demandeSalle.update({ where: { id: demandeId }, data: { statut: "annulee" } });
+    const [verrou] = await tx.$queryRaw<{ statut: StatutDemande }[]>`SELECT statut FROM demande_salle WHERE id = ${demandeId} FOR UPDATE`;
+    const d = await tx.demandeSalle.findUnique({ where: { id: demandeId }, select: { evenement: { select: { id: true, slug: true, debut: true } } } });
+    if (!verrou || verrou.statut !== "validee" || !d?.evenement) return { ok: false as const, message: "Cet événement n'est plus publié." };
+    const commence = d.evenement.debut.getTime() <= Date.now();
+    const motif = par.motif?.trim() || null;
+    if (commence && !par.admin) {
+      return { ok: false as const, message: "L'événement a commencé : seul l'IFT peut encore l'annuler." };
+    }
+    if (commence && !motif) {
+      return { ok: false as const, message: "L'événement a commencé : indiquez le motif de l'annulation." };
+    }
+    await tx.demandeSalle.update({ where: { id: demandeId }, data: { statut: "annulee", ...(motif ? { motif } : {}) } });
     await tx.evenement.update({ where: { id: d.evenement.id }, data: { statut: "annule" } });
-    return d.evenement.slug;
+    return { ok: true as const, slug: d.evenement.slug };
   });
 }

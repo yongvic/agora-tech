@@ -7,7 +7,9 @@ import { db } from "@/lib/db";
 import { initiales, RESEAUX, type Reseaux } from "@/lib/communautes";
 import { exigerRole } from "@/lib/session";
 import type { StatutCommunaute } from "@/generated/prisma/client";
-import { confirmerRattachement, deciderCommunaute } from "./actions";
+import { confirmerRattachement } from "./actions";
+import { FormulaireDecision } from "./decision";
+import { jourCourt, heure } from "@/lib/evenements";
 
 export const metadata: Metadata = { title: "Communautés · Admin" };
 
@@ -88,6 +90,17 @@ async function Contenu({ searchParams }: Pick<PageProps<"/admin/communautes">, "
     }),
   ]);
   const compte = (s: StatutCommunaute) => compteurs.find((c) => c.statut === s)?._count._all ?? 0;
+  // Événements à venir des communautés validées : l'admin choisit lesquels annuler s'il suspend.
+  const evenementsAVenir =
+    statut === "validee"
+      ? await db.evenement.findMany({
+          where: { communauteId: { in: communautes.map((c) => c.id) }, statut: "publie", debut: { gt: new Date() } },
+          orderBy: { debut: "asc" },
+          select: { id: true, titre: true, debut: true, communauteId: true },
+        })
+      : [];
+  const aVenir = new Map<string, typeof evenementsAVenir>();
+  for (const e of evenementsAVenir) aVenir.set(e.communauteId, [...(aVenir.get(e.communauteId) ?? []), e]);
   // Comptes existants portant l'email d'un contact (pour le rattachement confirmé par l'admin).
   const comptesContacts = await db.user.findMany({
     where: { email: { in: communautes.filter((c) => c.responsables.length === 0).map((c) => c.contactEmail.toLowerCase()) } },
@@ -182,26 +195,26 @@ async function Contenu({ searchParams }: Pick<PageProps<"/admin/communautes">, "
               <div className="grid content-start gap-2">
                 {c.statut === "candidature" && (
                   <>
-                    <form action={deciderCommunaute}>
+                    <FormulaireDecision>
                       <input type="hidden" name="id" value={c.id} />
                       <input type="hidden" name="decision" value="valider" />
                       <button type="submit" className="min-h-11 w-full rounded-full bg-laterite px-4 text-sm font-bold text-white">
                         Valider et publier
                       </button>
-                    </form>
+                    </FormulaireDecision>
                     <details className="rounded-2xl border-[1.5px] border-trait px-3 py-2">
                       <summary className="cursor-pointer text-sm font-bold text-danger">Refuser avec motif</summary>
-                      <form action={deciderCommunaute} className="mt-2 grid gap-2">
+                      <FormulaireDecision className="mt-2 grid gap-2">
                         <input type="hidden" name="id" value={c.id} />
                         <input type="hidden" name="decision" value="refuser" />
                         <label htmlFor={`motif-${c.id}`} className="etiquette">
-                          Motif (gardé dans la fiche ; envoyé au demandeur quand les emails seront branchés)
+                          Motif (gardé dans la fiche)
                         </label>
                         <textarea id={`motif-${c.id}`} name="motif" required rows={3} maxLength={500} className="rounded-xl border-[1.5px] border-trait bg-surface p-2 text-sm" />
                         <button type="submit" className="min-h-10 rounded-full bg-danger px-4 text-sm font-bold text-white">
                           Confirmer le refus
                         </button>
-                      </form>
+                      </FormulaireDecision>
                     </details>
                   </>
                 )}
@@ -210,23 +223,42 @@ async function Contenu({ searchParams }: Pick<PageProps<"/admin/communautes">, "
                     <Link href={`/communautes/${c.slug}`} className="inline-flex min-h-11 items-center justify-center rounded-full border-[1.5px] border-trait px-4 text-sm font-bold">
                       Voir la page publique
                     </Link>
-                    <form action={deciderCommunaute}>
-                      <input type="hidden" name="id" value={c.id} />
-                      <input type="hidden" name="decision" value="suspendre" />
-                      <button type="submit" className="min-h-11 w-full rounded-full px-4 text-sm font-bold text-danger">
-                        Suspendre
-                      </button>
-                    </form>
+                    <details className="rounded-2xl border-[1.5px] border-trait px-3 py-2">
+                      <summary className="cursor-pointer text-sm font-bold text-danger">Suspendre</summary>
+                      <FormulaireDecision className="mt-2 grid gap-2">
+                        <input type="hidden" name="id" value={c.id} />
+                        <input type="hidden" name="decision" value="suspendre" />
+                        {(aVenir.get(c.id) ?? []).length === 0 ? (
+                          <p className="text-xs text-encre-2">Aucun événement à venir.</p>
+                        ) : (
+                          <fieldset className="grid gap-1.5">
+                            <legend className="etiquette mb-1">Événements à venir à annuler (les inscrits sont prévenus)</legend>
+                            {(aVenir.get(c.id) ?? []).map((e) => (
+                              <label key={e.id} className="flex min-h-11 items-center gap-2 text-sm">
+                                <input type="checkbox" name="annuler" value={e.id} className="h-5 w-5 shrink-0 accent-danger" />
+                                <span>
+                                  {e.titre} <span className="font-mono text-xs text-encre-2">· {jourCourt(e.debut)} {heure(e.debut)}</span>
+                                </span>
+                              </label>
+                            ))}
+                            <p className="text-xs text-encre-2">Les événements non cochés restent publiés et ont lieu normalement.</p>
+                          </fieldset>
+                        )}
+                        <button type="submit" className="min-h-11 rounded-full bg-danger px-4 text-sm font-bold text-white">
+                          Confirmer la suspension
+                        </button>
+                      </FormulaireDecision>
+                    </details>
                   </>
                 )}
                 {(c.statut === "suspendue" || c.statut === "refusee") && (
-                  <form action={deciderCommunaute}>
+                  <FormulaireDecision>
                     <input type="hidden" name="id" value={c.id} />
                     <input type="hidden" name="decision" value="reactiver" />
                     <button type="submit" className="min-h-11 w-full rounded-full bg-bloc px-4 text-sm font-bold text-sur-bloc">
                       {c.statut === "refusee" ? "Revenir sur le refus et valider" : "Réactiver"}
                     </button>
-                  </form>
+                  </FormulaireDecision>
                 )}
               </div>
             </Carte>

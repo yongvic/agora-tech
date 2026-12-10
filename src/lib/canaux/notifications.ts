@@ -1,6 +1,6 @@
 import "server-only";
 import { db } from "@/lib/db";
-import { deposerEtEnvoyer, type Message } from "@/lib/canaux/envoi";
+import { deposerEtEnvoyer, envoyerDirect, type Message } from "@/lib/canaux/envoi";
 import { creerJeton } from "@/lib/canaux/jetons";
 import { jourLong, numeroDemande, plage } from "@/lib/evenements";
 import { origineSite } from "@/lib/site";
@@ -212,6 +212,66 @@ export function notifierNouvelleDemande(demandeId: string) {
         bouton: { texte: "Traiter la demande", url: `${origineSite()}/admin/demandes/${d.numero}` },
       }),
     );
+  });
+}
+
+// ─── Compte : liens personnels (envoi direct, jamais conservés) ─────────────
+export const DUREE_LIEN_MOT_DE_PASSE_H = 1;
+
+export function envoyerLienMotDePasse(u: { id: string; name: string; email: string }, jeton: string) {
+  return envoyerDirect(
+    u.email,
+    {
+      sujet: "Agora Tech : choisis ton mot de passe",
+      titre: "Choisis ton mot de passe",
+      paragraphes: [
+        `Bonjour ${prenom(u.name)},`,
+        `Quelqu'un (sans doute toi) a demandé à choisir un nouveau mot de passe pour ton passeport Agora Tech. Le lien est valable ${DUREE_LIEN_MOT_DE_PASSE_H} heure.`,
+        "Si ce n'est pas toi, ignore cet email : ton mot de passe actuel reste valable.",
+      ],
+      bouton: { texte: "Choisir mon mot de passe", url: `${origineSite()}/nouveau-mot-de-passe?jeton=${encodeURIComponent(jeton)}` },
+    },
+    `mot-de-passe:${u.id}:${Date.now()}`,
+  );
+}
+
+export function envoyerLienVerification(u: { id: string; name: string; email: string }, url: string) {
+  return envoyerDirect(
+    u.email,
+    {
+      sujet: "Agora Tech : confirme ton adresse email",
+      titre: "Confirme ton adresse email",
+      paragraphes: [
+        `Bonjour ${prenom(u.name)},`,
+        "Un clic suffit pour confirmer que cette adresse est bien la tienne. Ton passeport fonctionne déjà ; la confirmation permet en plus de te relier à ta communauté et de te connecter avec Google.",
+      ],
+      bouton: { texte: "Confirmer mon email", url },
+    },
+    `verification:${u.id}:${Date.now()}`,
+  );
+}
+
+// Passeport express créé à l'entrée : la personne n'a pas de mot de passe, on lui dit comment en choisir un.
+export function notifierPasseportExpress(userId: string) {
+  return sansErreur(async () => {
+    const u = await db.user.findUnique({ where: { id: userId }, select: { id: true, name: true, email: true } });
+    if (!u) return;
+    await deposerEtEnvoyer([
+      {
+        cle: `passeport-express:${u.id}`,
+        destinataire: u.email,
+        contenu: {
+          sujet: "Ton passeport Agora Tech est créé",
+          titre: "Bienvenue sur Agora Tech",
+          paragraphes: [
+            `Bonjour ${prenom(u.name)},`,
+            "Ton passeport a été créé à l'entrée de l'événement et ta présence est enregistrée.",
+            "Pour retrouver ton QR code, tes attestations et donner ton avis, choisis ton mot de passe avec cette adresse email.",
+          ],
+          bouton: { texte: "Choisir mon mot de passe", url: `${origineSite()}/mot-de-passe-oublie` },
+        },
+      },
+    ]);
   });
 }
 
