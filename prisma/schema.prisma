@@ -28,6 +28,7 @@ model User {
   telephone      String?
   langue         String    @default("fr") // fr | en
   consentementLe DateTime?
+  lettreInfo     Boolean   @default(false) // accord pour recevoir la lettre d'info
 
   sessions         Session[]
   accounts         Account[]
@@ -265,6 +266,8 @@ model Inscription {
   evenementId String
   userId      String
   statut      StatutInscription @default(inscrit)
+  confirmeLe  DateTime? // venue confirmée (demande envoyée à J-2)
+  libereeLe   DateTime? // place libérée faute de confirmation (statut annulee)
   createdAt   DateTime          @default(now())
   updatedAt   DateTime          @updatedAt
 
@@ -513,4 +516,39 @@ model Historique {
 
   @@index([table, ligneId])
   @@map("historique")
+}
+
+// ─── Canaux (étape 8) ───────────────────────────────────────────────────────
+// File d'envoi : le site y dépose les messages, ils partent ensuite (email maintenant, WhatsApp plus tard).
+// La clé rend chaque message unique : un même rappel n'est jamais envoyé deux fois.
+model FileMessage {
+  id           String    @id @default(cuid())
+  canal        String    @default("email") // email | whatsapp
+  destinataire String
+  sujet        String
+  texte        String
+  html         String?
+  cle          String    @unique
+  statut       String    @default("en_attente") // en_attente | envoye | echec
+  tentatives   Int       @default(0)
+  erreur       String?
+  envoyeLe     DateTime?
+  createdAt    DateTime  @default(now())
+
+  @@index([statut, createdAt])
+  @@map("file_message")
+}
+
+model LettreInfo {
+  id         String    @id @default(cuid())
+  semaine    DateTime  @unique // lundi de la semaine, 0 h (Lomé = UTC)
+  sujet      String
+  contenu    String
+  statut     String    @default("brouillon") // brouillon | validee | envoyee
+  valideePar String?
+  envoyeeLe  DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@map("lettre_info")
 }

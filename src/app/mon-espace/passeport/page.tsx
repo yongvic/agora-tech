@@ -8,7 +8,7 @@ import { db } from "@/lib/db";
 import { heure, jourCourt } from "@/lib/evenements";
 import { assurerPasseport, GENRES, numeroPasseport, qrSvg, STATUTS, TRANCHES_AGE } from "@/lib/passeports";
 import { exigerRole } from "@/lib/session";
-import { nouveauQr } from "./actions";
+import { changerLettre, nouveauQr } from "./actions";
 import { FormulaireProfil } from "./formulaire-profil";
 
 export const metadata: Metadata = { title: "Mon passeport" };
@@ -34,7 +34,7 @@ async function Contenu() {
   const { user } = await exigerRole("participant", "responsable", "partenaire", "admin_ift");
   const passeport = await assurerPasseport(user.id);
   await io();
-  const [svg, presences, prochaine] = await Promise.all([
+  const [svg, presences, prochaine, abonnement] = await Promise.all([
     qrSvg(passeport.qrToken),
     db.presence.count({ where: { userId: user.id } }),
     db.inscription.findFirst({
@@ -42,6 +42,7 @@ async function Contenu() {
       orderBy: { evenement: { debut: "asc" } },
       select: { evenement: { select: { titre: true, debut: true, salle: { select: { nom: true } } } } },
     }),
+    db.user.findUnique({ where: { id: user.id }, select: { lettreInfo: true } }),
   ]);
   const profilComplet = Boolean(passeport.genre && passeport.trancheAge && passeport.statut);
 
@@ -86,6 +87,17 @@ async function Contenu() {
         <div className="mt-3">
           <FormulaireProfil genres={GENRES} tranches={TRANCHES_AGE} statuts={STATUTS} valeurs={passeport} />
         </div>
+      </Carte>
+
+      <Carte className="p-5">
+        <h2 className="titre text-xl">Lettre d&apos;info</h2>
+        <p className="mt-1 text-sm text-encre-2">Chaque semaine, les rendez-vous tech de l&apos;IFT par email. Désinscription en un clic.</p>
+        <form action={changerLettre} className="mt-3">
+          <input type="hidden" name="lettre" value={abonnement?.lettreInfo ? "non" : "oui"} />
+          <button type="submit" className={`min-h-11 rounded-full px-5 text-sm font-bold ${abonnement?.lettreInfo ? "border-[1.5px] border-trait" : "bg-laterite text-white"}`}>
+            {abonnement?.lettreInfo ? "Abonné·e : me désabonner" : "Recevoir la lettre d'info"}
+          </button>
+        </form>
       </Carte>
 
       <form action={nouveauQr} className="text-center">

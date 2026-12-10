@@ -28,6 +28,14 @@ export async function enregistrerProfil(_e: EtatProfil, formData: FormData): Pro
   return { ok: true };
 }
 
+// Abonnement à la lettre d'info hebdomadaire (accord explicite, retirable à tout moment).
+export async function changerLettre(formData: FormData) {
+  const session = await lireSession();
+  if (!session) return;
+  await db.user.update({ where: { id: session.user.id }, data: { lettreInfo: formData.get("lettre") === "oui" } });
+  revalidatePath("/mon-espace/passeport");
+}
+
 export async function nouveauQr() {
   const session = await lireSession();
   if (!session) return;

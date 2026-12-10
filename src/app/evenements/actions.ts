@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { tagEvenement, TAG_EVENEMENTS } from "@/lib/evenements";
 import { desinscrire, inscrire } from "@/lib/inscriptions";
 import { lireSession, profilComplet } from "@/lib/session";
+import { notifierInscription, notifierPromotion } from "@/lib/canaux/notifications";
 
 export type EtatInscription = { message?: string };
 
@@ -31,13 +32,15 @@ export async function sInscrire(_e: EtatInscription, formData: FormData): Promis
   const { ev, userId } = await contexte(formData);
   const r = await inscrire(userId, ev.id);
   if (!r.ok) return { message: r.message };
+  await notifierInscription(userId, ev.id, r.statut);
   rafraichir(ev.slug);
   return {};
 }
 
 export async function seDesinscrire(_e: EtatInscription, formData: FormData): Promise<EtatInscription> {
   const { ev, userId } = await contexte(formData);
-  await desinscrire(userId, ev.id);
+  const { promu } = await desinscrire(userId, ev.id);
+  if (promu) await notifierPromotion(promu, ev.id);
   rafraichir(ev.slug);
   return {};
 }

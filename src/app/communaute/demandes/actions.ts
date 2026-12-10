@@ -8,6 +8,7 @@ import { annulerEvenementPublie, schemaDemande, validerEtPublier } from "@/lib/d
 import { conflitsSalle, heure, jourCourt, tagEvenement, TAG_EVENEMENTS } from "@/lib/evenements";
 import { exigerRole } from "@/lib/session";
 import { synchroniserApres } from "@/lib/notion/sync";
+import { notifierAnnulationParSlug, notifierNouvelleDemande } from "@/lib/canaux/notifications";
 
 export type EtatDemande = { message?: string; erreurs?: Record<string, string>; valeurs?: Record<string, string | string[]> };
 
@@ -65,9 +66,10 @@ export async function creerDemande(_etat: EtatDemande, formData: FormData): Prom
       capacite: d.capacite,
       besoins: d.besoins || null,
     },
-    select: { numero: true },
+    select: { id: true, numero: true },
   });
   revalidatePath("/communaute");
+  await notifierNouvelleDemande(demande.id);
   redirect(`/communaute/demandes/${demande.numero}`);
 }
 
@@ -115,6 +117,7 @@ export async function annulerEvenement(formData: FormData) {
   if (!d) return;
   const slug = await annulerEvenementPublie(d.id);
   if (slug) {
+    await notifierAnnulationParSlug(slug, false);
     synchroniserApres();
     updateTag(TAG_EVENEMENTS);
     updateTag(tagEvenement(slug));

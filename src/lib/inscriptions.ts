@@ -1,5 +1,27 @@
 import "server-only";
 import { db } from "@/lib/db";
+import type { Prisma } from "@/generated/prisma/client";
+
+type Tx = Prisma.TransactionClient;
+const JOUR = 86_400_000;
+const debutDuJour = (ms: number) => Math.floor(ms / JOUR) * JOUR; // Lomé = UTC
+
+// La demande de confirmation part 2 jours avant. Une place prise plus tard (inscription ou sortie de liste
+// d'attente) est confirmée d'office : la personne vient de dire qu'elle viendra.
+export const confirmeeDOffice = (debut: Date, maintenant = Date.now()) => debut.getTime() < debutDuJour(maintenant) + 3 * JOUR;
+
+// Donne la place libérée à la première personne de la liste d'attente.
+async function promouvoirSuivant(tx: Tx, evenementId: string, debut: Date) {
+  const suivant = await tx.inscription.findFirst({
+    where: { evenementId, statut: "en_attente" },
+    orderBy: { createdAt: "asc" },
+    select: { id: true, userId: true },
+  });
+  if (suivant) {
+    await tx.inscription.update({ where: { id: suivant.id }, data: { statut: "inscrit", confirmeLe: confirmeeDOffice(debut) ? new Date() : null } });
+  }
+  return suivant?.userId ?? null;
+}
 
 export type ResultatInscription = { ok: true; statut: "inscrit" | "en_attente" } | { ok: false; message: string };
 
@@ -10,7 +32,7 @@ export async function inscrire(userId: string, evenementId: string): Promise<Res
     await tx.$executeRaw`SELECT id FROM evenement WHERE id = ${evenementId} FOR UPDATE`;
     const ev = await tx.evenement.findUnique({
       where: { id: evenementId },
-      select: { statut: true, fin: true, capacite: true, communaute: { select: { statut: true } } },
+      select: { statut: true, debut: true, fin: true, capacite: true, communaute: { select: { statut: true } } },
     });
     if (!ev || ev.statut !== "publie" || ev.communaute.statut !== "validee") return { ok: false, message: "Cet événement n'est pas ouvert aux inscriptions." };
     if (ev.fin.getTime() < Date.now()) return { ok: false, message: "Cet événement est terminé." };
@@ -21,10 +43,11 @@ export async function inscrire(userId: string, evenementId: string): Promise<Res
     const inscrits = await tx.inscription.count({ where: { evenementId, statut: "inscrit" } });
     const statut = inscrits < ev.capacite ? "inscrit" : "en_attente";
     // createdAt remis à maintenant : c'est l'ordre d'arrivée dans la liste d'attente.
+    const confirmeLe = statut === "inscrit" && confirmeeDOffice(ev.debut) ? new Date() : null;
     await tx.inscription.upsert({
       where: { evenementId_userId: { evenementId, userId } },
-      create: { evenementId, userId, statut },
-      update: { statut, createdAt: new Date() },
+      create: { evenementId, userId, statut, confirmeLe },
+      update: { statut, createdAt: new Date(), confirmeLe, libereeLe: null },
     });
     return { ok: true, statut };
   });
@@ -38,13 +61,8 @@ export async function desinscrire(userId: string, evenementId: string) {
     if (!ins || ins.statut === "annulee") return { promu: null };
     await tx.inscription.update({ where: { id: ins.id }, data: { statut: "annulee" } });
     if (ins.statut !== "inscrit") return { promu: null };
-    const suivant = await tx.inscription.findFirst({
-      where: { evenementId, statut: "en_attente" },
-      orderBy: { createdAt: "asc" },
-      select: { id: true, userId: true },
-    });
-    if (suivant) await tx.inscription.update({ where: { id: suivant.id }, data: { statut: "inscrit" } });
-    return { promu: suivant?.userId ?? null };
+    const ev = await tx.evenement.findUniqueOrThrow({ where: { id: evenementId }, select: { debut: true } });
+    return { promu: await promouvoirSuivant(tx, evenementId, ev.debut) };
   });
 }
 
@@ -53,4 +71,26 @@ export async function rangAttente(evenementId: string, userId: string) {
   const ins = await db.inscription.findUnique({ where: { evenementId_userId: { evenementId, userId } }, select: { statut: true, createdAt: true } });
   if (ins?.statut !== "en_attente") return null;
   return (await db.inscription.count({ where: { evenementId, statut: "en_attente", createdAt: { lt: ins.createdAt } } })) + 1;
+}
+
+// Confirmation de venue (lien reçu à J-2).
+export async function confirmerVenue(inscriptionId: string) {
+  const r = await db.inscription.updateMany({ where: { id: inscriptionId, statut: "inscrit", confirmeLe: null }, data: { confirmeLe: new Date() } });
+  return r.count === 1;
+}
+
+// La veille : une place non confirmée est libérée et passe à la liste d'attente.
+export async function libererPlace(inscriptionId: string) {
+  return db.$transaction(async (tx) => {
+    const ins = await tx.inscription.findUnique({ where: { id: inscriptionId }, select: { evenementId: true } });
+    if (!ins) return { liberee: false, promu: null };
+    await tx.$executeRaw`SELECT id FROM evenement WHERE id = ${ins.evenementId} FOR UPDATE`;
+    const r = await tx.inscription.updateMany({
+      where: { id: inscriptionId, statut: "inscrit", confirmeLe: null },
+      data: { statut: "annulee", libereeLe: new Date() },
+    });
+    if (r.count === 0) return { liberee: false, promu: null };
+    const ev = await tx.evenement.findUniqueOrThrow({ where: { id: ins.evenementId }, select: { debut: true } });
+    return { liberee: true, promu: await promouvoirSuivant(tx, ins.evenementId, ev.debut) };
+  });
 }

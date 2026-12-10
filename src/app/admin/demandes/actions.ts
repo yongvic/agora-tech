@@ -7,6 +7,7 @@ import { annulerEvenementPublie, validerEtPublier } from "@/lib/demandes";
 import { conflitsSalle, lireDateLocale, tagEvenement, TAG_EVENEMENTS } from "@/lib/evenements";
 import { exigerRole } from "@/lib/session";
 import { synchroniserApres } from "@/lib/notion/sync";
+import { notifierAnnulationParSlug, notifierDecisionDemande } from "@/lib/canaux/notifications";
 
 export type EtatDecision = { ok?: boolean; message?: string };
 
@@ -25,6 +26,7 @@ export async function validerDemande(_e: EtatDecision, formData: FormData): Prom
   if (!d || d.statut !== "en_attente") return { message: "Cette demande n'est plus en attente." };
   const res = await validerEtPublier(id, user.id);
   if (!res.ok) return { message: `${res.message} Proposez un autre créneau.` };
+  await notifierDecisionDemande(id, "validee");
   synchroniserApres();
   updateTag(TAG_EVENEMENTS);
   rafraichir(d.numero);
@@ -38,7 +40,7 @@ export async function validerGroupe(formData: FormData) {
   for (const id of ids) {
     const d = await db.demandeSalle.findUnique({ where: { id }, select: { statut: true } });
     // Une demande en conflit (ou déjà traitée) est simplement laissée en attente.
-    if (d?.statut === "en_attente") await validerEtPublier(id, user.id);
+    if (d?.statut === "en_attente" && (await validerEtPublier(id, user.id)).ok) await notifierDecisionDemande(id, "validee");
   }
   synchroniserApres();
   updateTag(TAG_EVENEMENTS);
@@ -57,6 +59,7 @@ export async function refuserDemande(_e: EtatDecision, formData: FormData): Prom
     where: { id: r.data.id },
     data: { statut: "refusee", motif: r.data.motif, traiteePar: user.id, traiteeLe: new Date() },
   });
+  await notifierDecisionDemande(r.data.id, "refusee");
   rafraichir(d.numero);
   return { ok: true };
 }
@@ -80,6 +83,7 @@ export async function proposerCreneau(_e: EtatDecision, formData: FormData): Pro
     where: { id: r.data.id },
     data: { statut: "contre_proposition", contreDebut: debut, contreFin: fin, motif: r.data.message || null, traiteePar: user.id, traiteeLe: new Date() },
   });
+  await notifierDecisionDemande(r.data.id, "contre_proposition");
   rafraichir(d.numero);
   return { ok: true };
 }
@@ -90,6 +94,7 @@ export async function annulerEvenementAdmin(formData: FormData) {
   const { id } = schemaId.parse(Object.fromEntries(formData));
   const slug = await annulerEvenementPublie(id);
   if (slug) {
+    await notifierAnnulationParSlug(slug, true);
     synchroniserApres();
     updateTag(TAG_EVENEMENTS);
     updateTag(tagEvenement(slug));

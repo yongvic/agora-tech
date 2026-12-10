@@ -4,6 +4,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { extraireReseaux, schemaCandidature, slugifier, slugLibre } from "@/lib/communautes";
 import { synchroniserApres } from "@/lib/notion/sync";
+import { notifierCandidature } from "@/lib/canaux/notifications";
 
 export type EtatCandidature = {
   ok?: boolean;
@@ -81,5 +82,6 @@ export async function candidater(_etat: EtatCandidature, formData: FormData): Pr
     },
   });
   synchroniserApres();
+  await notifierCandidature(d.nom);
   return { ok: true };
 }

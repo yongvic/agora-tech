@@ -19,11 +19,8 @@ export function idPageParente(v = process.env.NOTION_PAGE_ID ?? "") {
   return brut ?? null;
 }
 
-export function origineSite() {
-  if (process.env.BETTER_AUTH_URL) return process.env.BETTER_AUTH_URL;
-  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
-  return "http://localhost:3000";
-}
+export { origineSite } from "@/lib/site";
+import { origineSite } from "@/lib/site";
 
 const empreinte = (v: unknown) => createHash("sha256").update(JSON.stringify(v)).digest("hex");
 

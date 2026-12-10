@@ -16,7 +16,8 @@ const NAV: { libelle: string; href?: string; section?: string }[] = [
   { libelle: "Animation", section: "Animation" },
   { libelle: "Trophées" },
   { libelle: "Opportunités" },
-  { libelle: "Lettre d'info" },
+  { libelle: "Lettre d'info", href: "/admin/lettre" },
+  { libelle: "Canaux", href: "/admin/canaux" },
   { libelle: "Modération", href: "/admin/moderation" },
 ];
 
