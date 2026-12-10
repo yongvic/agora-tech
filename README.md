@@ -66,3 +66,7 @@ src/lib/             base de données, authentification, session, rôles, valida
 ```
 
 Ne jamais publier le fichier `.env` ni de police sous licence fermée dans ce dépôt.
+
+## Licence
+
+Code open source sous licence MIT (voir `LICENSE`).
