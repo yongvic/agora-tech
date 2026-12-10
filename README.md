@@ -2,6 +2,8 @@
 
 La place des communautés tech de Lomé, avec l'Institut français du Togo : événements accueillis à l'IFT, communautés, passeport participant et mesure d'impact.
 
+**Démo en ligne : https://agora-tech-umber.vercel.app**
+
 Projet open source. Documents de conception dans le dossier parent : `PASSATION.md`, `PLAN_TECHNIQUE.md`, `MODELE_DONNEES.md`, `PARCOURS.md`, `ECRANS.md`.
 
 ## Pile technique
