@@ -1,0 +1,36 @@
+"use client";
+
+import { useActionState } from "react";
+import { BoutonPilule, Champ, MessageErreur } from "@/components/ui";
+import { enregistrerSalle, type EtatSalle } from "./actions";
+
+type Salle = { id: string; nom: string; capacite: number; equipements: string[]; description: string | null };
+
+export function FormulaireSalle({ salle }: { salle?: Salle }) {
+  const [etat, action, enCours] = useActionState(enregistrerSalle, {} as EtatSalle);
+  return (
+    <form action={action} className="grid gap-3">
+      {salle && <input type="hidden" name="id" value={salle.id} />}
+      {etat.message && <MessageErreur>{etat.message}</MessageErreur>}
+      {etat.ok && !salle && (
+        <p role="status" className="rounded-xl bg-ift-doux px-3.5 py-2.5 text-sm font-semibold">
+          Salle ajoutée.
+        </p>
+      )}
+      <div className="grid gap-3 sm:grid-cols-[1fr_130px]">
+        <Champ label="Nom" name="nom" required defaultValue={salle?.nom} id={salle ? `nom-${salle.id}` : "nom"} />
+        <Champ label="Capacité" name="capacite" type="number" min={1} required defaultValue={salle?.capacite} id={salle ? `cap-${salle.id}` : "capacite"} />
+      </div>
+      <Champ
+        label="Équipements (séparés par des virgules)"
+        name="equipements"
+        placeholder="Projecteur, Sono, Wifi"
+        defaultValue={salle?.equipements.join(", ")}
+        id={salle ? `eq-${salle.id}` : "equipements"}
+      />
+      <BoutonPilule type="submit" disabled={enCours} className="justify-self-start">
+        {enCours ? "Enregistrement…" : salle ? "Enregistrer" : "Ajouter la salle"}
+      </BoutonPilule>
+    </form>
+  );
+}

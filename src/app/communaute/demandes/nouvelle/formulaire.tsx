@@ -1,0 +1,136 @@
+"use client";
+
+import { useActionState, useState } from "react";
+import { BoutonPilule, Champ, ChoixThemes, MessageErreur, ZoneTexte } from "@/components/ui";
+import { creerDemande, type EtatDemande } from "../actions";
+
+type Option = { id: string; libelle: string };
+type SalleOption = { id: string; nom: string; capacite: number; equipements: string[] };
+
+const classeSelect = "min-h-12 rounded-xl border-[1.5px] border-trait bg-surface px-3 text-[15px] aria-invalid:border-danger";
+
+function Etape({ numero, titre, children }: { numero: number; titre: string; children: React.ReactNode }) {
+  return (
+    <fieldset className="grid gap-4 rounded-carte bg-surface p-5 shadow-carte">
+      <legend className="sr-only">{titre}</legend>
+      <p className="flex items-center gap-3">
+        <span className="grid h-8 w-8 place-items-center rounded-full bg-laterite font-mono text-sm font-bold text-white">{numero}</span>
+        <span className="font-titre text-xl font-bold uppercase">{titre}</span>
+      </p>
+      {children}
+    </fieldset>
+  );
+}
+
+export function FormulaireDemande({
+  communautes,
+  salles,
+  formats,
+  themes,
+}: {
+  communautes: Option[];
+  salles: SalleOption[];
+  formats: readonly string[];
+  themes: readonly string[];
+}) {
+  const [etat, action, enCours] = useActionState(creerDemande, {} as EtatDemande);
+  // Après une erreur, React remet le formulaire à zéro : les listes déroulantes sont recréées (clé)
+  // avec la valeur envoyée, pour que la saisie ne soit pas perdue.
+  const v = (k: string) => (typeof etat.valeurs?.[k] === "string" ? (etat.valeurs[k] as string) : undefined);
+  const [salleId, setSalleId] = useState(v("salleId") ?? "");
+  const salle = salles.find((s) => s.id === salleId);
+
+  return (
+    <form action={action} className="grid gap-4" noValidate>
+      {etat.message && <MessageErreur>{etat.message}</MessageErreur>}
+
+      <Etape numero={1} titre="Date et salle">
+        {communautes.length > 1 ? (
+          <div className="grid gap-1.5">
+            <label htmlFor="communauteId" className="etiquette">Communauté</label>
+            <select key={`c-${v("communauteId") ?? ""}`} id="communauteId" name="communauteId" defaultValue={v("communauteId")} className={classeSelect}>
+              {communautes.map((c) => (
+                <option key={c.id} value={c.id}>{c.libelle}</option>
+              ))}
+            </select>
+          </div>
+        ) : (
+          <input type="hidden" name="communauteId" value={communautes[0]?.id ?? ""} />
+        )}
+        <div className="grid gap-1.5">
+          <label htmlFor="salleId" className="etiquette">Salle</label>
+          <select
+            key={`s-${v("salleId") ?? ""}`}
+            id="salleId"
+            name="salleId"
+            defaultValue={v("salleId") ?? ""}
+            onChange={(e) => setSalleId(e.target.value)}
+            aria-invalid={etat.erreurs?.salleId ? true : undefined}
+            className={classeSelect}
+          >
+            <option value="">Choisir une salle…</option>
+            {salles.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.nom} · {s.capacite} places
+              </option>
+            ))}
+          </select>
+          {salle && salle.equipements.length > 0 && <p className="text-xs text-encre-2">Équipements : {salle.equipements.join(", ")}</p>}
+          {etat.erreurs?.salleId && <p className="text-xs font-semibold text-danger">{etat.erreurs.salleId}</p>}
+        </div>
+        <div className="grid gap-3 sm:grid-cols-3">
+          <Champ label="Début" name="debut" type="datetime-local" required defaultValue={v("debut")} erreur={etat.erreurs?.debut} />
+          <Champ label="Fin" name="fin" type="datetime-local" required defaultValue={v("fin")} erreur={etat.erreurs?.fin} />
+          <Champ label="Montage (facultatif)" name="montageDebut" type="datetime-local" defaultValue={v("montageDebut")} erreur={etat.erreurs?.montageDebut} aide="Arrivée pour installer la salle." />
+        </div>
+        <p className="text-xs text-encre-2">Heures de Lomé. Demande au moins 24 h à l&apos;avance.</p>
+      </Etape>
+
+      <Etape numero={2} titre="L'événement">
+        <Champ label="Titre" name="titre" required defaultValue={v("titre")} erreur={etat.erreurs?.titre} />
+        <div className="grid gap-3 sm:grid-cols-[1fr_160px]">
+          <div className="grid gap-1.5">
+            <label htmlFor="format" className="etiquette">Format</label>
+            <select key={`f-${v("format") ?? ""}`} id="format" name="format" defaultValue={v("format") ?? ""} aria-invalid={etat.erreurs?.format ? true : undefined} className={classeSelect}>
+              <option value="">Choisir…</option>
+              {formats.map((f) => (
+                <option key={f} value={f}>{f}</option>
+              ))}
+            </select>
+            {etat.erreurs?.format && <p className="text-xs font-semibold text-danger">{etat.erreurs.format}</p>}
+          </div>
+          <Champ
+            label="Places"
+            name="capacite"
+            type="number"
+            min={1}
+            max={salle?.capacite}
+            required
+            defaultValue={v("capacite")}
+            erreur={etat.erreurs?.capacite}
+            aide={salle ? `${salle.capacite} au maximum` : undefined}
+          />
+        </div>
+        <ChoixThemes themes={themes} coches={Array.isArray(etat.valeurs?.themes) ? etat.valeurs.themes : []} erreur={etat.erreurs?.themes} />
+        <ZoneTexte
+          label="Description publique"
+          name="description"
+          rows={6}
+          defaultValue={v("description")}
+          erreur={etat.erreurs?.description}
+          aide="Programme, public visé, intervenants, ce qu'il faut apporter. Elle sera publiée telle quelle."
+        />
+      </Etape>
+
+      <Etape numero={3} titre="Besoins et envoi">
+        <ZoneTexte label="Besoins (facultatif, visible par l'IFT seulement)" name="besoins" rows={3} defaultValue={v("besoins")} erreur={etat.erreurs?.besoins} />
+        <p className="text-sm text-encre-2">
+          L&apos;IFT examine la demande. Une fois la salle validée, l&apos;événement est publié automatiquement sur Agora Tech.
+        </p>
+        <BoutonPilule type="submit" disabled={enCours} className="justify-self-start">
+          {enCours ? "Envoi…" : "Envoyer la demande"}
+        </BoutonPilule>
+      </Etape>
+    </form>
+  );
+}

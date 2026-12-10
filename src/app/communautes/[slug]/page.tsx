@@ -1,0 +1,147 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import Link from "next/link";
+import { io } from "next/cache";
+import { Suspense } from "react";
+import { ListeEvenements } from "@/components/evenements";
+import { evenementsCommunaute, jourCourt, maintenantMs } from "@/lib/evenements";
+import { Chargement } from "@/components/chargement";
+import { EntetePublic } from "@/components/entete-public";
+import { Carte, Monogramme } from "@/components/ui";
+import { communautePublique, initiales, RESEAUX, type Reseaux } from "@/lib/communautes";
+
+const LIBELLE_RESEAU: Record<(typeof RESEAUX)[number] | "site", string> = {
+  site: "Site web",
+  linkedin: "LinkedIn",
+  facebook: "Facebook",
+  x: "X",
+  instagram: "Instagram",
+  github: "GitHub",
+  whatsapp: "WhatsApp",
+};
+
+export async function generateMetadata({ params }: PageProps<"/communautes/[slug]">): Promise<Metadata> {
+  const { slug } = await params;
+  const c = await communautePublique(slug);
+  return c ? { title: c.nom, description: c.description.slice(0, 160) } : { title: "Communauté introuvable" };
+}
+
+// P-04 Page vitrine d'une communauté.
+export default function PageCommunaute({ params }: PageProps<"/communautes/[slug]">) {
+  return (
+    <>
+      <EntetePublic />
+      <Suspense fallback={<div className="mx-auto w-full max-w-5xl px-5 py-10"><Chargement /></div>}>
+        <Vitrine params={params} />
+      </Suspense>
+    </>
+  );
+}
+
+async function Vitrine({ params }: Pick<PageProps<"/communautes/[slug]">, "params">) {
+  const { slug } = await params;
+  const c = await communautePublique(slug);
+  if (!c) notFound();
+  const reseaux = (c.reseaux ?? {}) as Reseaux;
+  await io(); // séparation « à venir / passés » selon l'heure actuelle
+  const evenements = await evenementsCommunaute(c.id);
+  const maintenant = maintenantMs();
+  const aVenir = evenements.filter((e) => e.fin.getTime() >= maintenant).reverse();
+  const passes = evenements.filter((e) => e.fin.getTime() < maintenant);
+  const inscriptionsTotal = evenements.reduce((n, e) => n + e._count.inscriptions, 0);
+  const parAnnee = new Map<number, typeof passes>();
+  for (const e of passes) parAnnee.set(e.debut.getUTCFullYear(), [...(parAnnee.get(e.debut.getUTCFullYear()) ?? []), e]);
+  const liens = [["site", c.siteWeb] as const, ...RESEAUX.map((r) => [r, reseaux[r]] as const)].filter(
+    (l): l is readonly [keyof typeof LIBELLE_RESEAU, string] => Boolean(l[1]),
+  );
+
+  return (
+    <main className="flex-1">
+      <div
+        aria-hidden
+        className="h-44 rounded-b-[34px] bg-bloc bg-[radial-gradient(260px_180px_at_80%_30%,rgb(226_87_43/.5),transparent_70%),radial-gradient(240px_200px_at_15%_90%,rgb(58_91_165/.6),transparent_70%)] sm:h-56"
+      />
+      <div className="mx-auto w-full max-w-5xl px-5 sm:px-10">
+        <div className="-mt-12 rounded-[30px] border-4 border-fond inline-block">
+          <Monogramme texte={initiales(c.nom)} taille="lg" />
+        </div>
+        <h1 className="titre mt-3 text-4xl sm:text-5xl">{c.nom}</h1>
+        <p className="etiquette mt-2">{c.themes.join(" · ")}</p>
+
+        <div className="mt-8 grid gap-6 lg:grid-cols-[1.6fr_1fr]">
+          <div className="grid content-start gap-6">
+            <section aria-labelledby="titre-apropos">
+              <h2 id="titre-apropos" className="titre text-xl">
+                À <em>propos</em>
+              </h2>
+              <p className="mt-3 whitespace-pre-line leading-relaxed">{c.description}</p>
+            </section>
+            {aVenir.length > 0 && (
+              <section aria-labelledby="titre-avenir">
+                <h2 id="titre-avenir" className="titre text-xl">
+                  À <em>venir</em>
+                </h2>
+                <div className="mt-3">
+                  <ListeEvenements evenements={aVenir} />
+                </div>
+              </section>
+            )}
+            <section aria-labelledby="titre-historique">
+              <h2 id="titre-historique" className="titre text-xl">
+                <em>Historique</em>
+              </h2>
+              {passes.length === 0 ? (
+                <Carte className="mt-3 p-5">
+                  <p className="text-sm text-encre-2">Les événements passés de la communauté à l&apos;IFT apparaîtront ici, année par année.</p>
+                </Carte>
+              ) : (
+                [...parAnnee.entries()].map(([annee, liste]) => (
+                  <div key={annee} className="mt-3">
+                    <p className="mb-2 font-mono text-sm font-semibold text-lien">{annee}</p>
+                    <ul className="grid gap-2">
+                      {liste.map((e) => (
+                        <li key={e.slug}>
+                          <Link href={`/evenements/${e.slug}`} className="block rounded-carte bg-surface p-3.5 shadow-carte hover:text-lien">
+                            <span className="etiquette">{jourCourt(e.debut)} · {e._count.inscriptions} inscrits</span>
+                            <b className="block font-titre text-base font-bold uppercase">{e.titre}</b>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))
+              )}
+            </section>
+          </div>
+
+          <aside className="grid content-start gap-3">
+            <div className="grid grid-cols-2 gap-3">
+              <Carte className="p-4">
+                <b className="block font-titre text-3xl font-extrabold">{evenements.length}</b>
+                <span className="text-xs font-semibold text-encre-2">événements à l&apos;IFT</span>
+              </Carte>
+              <Carte className="p-4">
+                <b className="block font-titre text-3xl font-extrabold">{inscriptionsTotal}</b>
+                <span className="text-xs font-semibold text-encre-2">inscriptions</span>
+              </Carte>
+            </div>
+            {liens.length > 0 && (
+              <Carte className="p-4">
+                <p className="etiquette mb-2">Retrouver la communauté</p>
+                <ul className="grid gap-1">
+                  {liens.map(([nom, url]) => (
+                    <li key={nom}>
+                      <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center font-semibold text-lien">
+                        {LIBELLE_RESEAU[nom]} ↗
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </Carte>
+            )}
+          </aside>
+        </div>
+      </div>
+    </main>
+  );
+}

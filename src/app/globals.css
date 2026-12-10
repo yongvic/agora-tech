@@ -1,0 +1,111 @@
+@import "tailwindcss";
+
+/* Système visuel Agora Tech (voir ECRANS.md, sections 5.2 à 5.5).
+   Couleurs : latérite (Agora Tech), bleu IFT, encre, crème.
+   Polices : Barlow Condensed (titres, grands chiffres), Barlow (texte), monospace système (étiquettes, données). */
+
+:root {
+  --laterite: #c2410c;
+  --laterite-vif: #e2572b;
+  --laterite-doux: #fbe9df;
+  --ift: #3a5ba5;
+  --ift-doux: #e6ecf7;
+  --encre: #14213d;
+  --encre-2: #5b6476;
+  --fond: #f7f3ec;
+  --surface: #ffffff;
+  --trait: #ece5da;
+  --bloc: #14213d;
+  --sur-bloc: #f7f3ec;
+  --succes: #15803d;
+  --alerte: #b45309;
+  --alerte-doux: #fdf0dc;
+  --danger: #b91c1c;
+  --danger-doux: #fbe7e7;
+  --lien: #c2410c;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --laterite-doux: #3b2418;
+    --ift-doux: #1c2742;
+    --encre: #f3eee6;
+    --encre-2: #aeb4c2;
+    --fond: #0d1422;
+    --surface: #172036;
+    --trait: #26304a;
+    --bloc: #1c2945;
+    --alerte-doux: #3a2a12;
+    --danger-doux: #3a1616;
+    --lien: #f2915f;
+  }
+}
+
+@theme inline {
+  --color-laterite: var(--laterite);
+  --color-laterite-vif: var(--laterite-vif);
+  --color-laterite-doux: var(--laterite-doux);
+  --color-ift: var(--ift);
+  --color-ift-doux: var(--ift-doux);
+  --color-encre: var(--encre);
+  --color-encre-2: var(--encre-2);
+  --color-fond: var(--fond);
+  --color-surface: var(--surface);
+  --color-trait: var(--trait);
+  --color-bloc: var(--bloc);
+  --color-sur-bloc: var(--sur-bloc);
+  --color-succes: var(--succes);
+  --color-alerte: var(--alerte);
+  --color-alerte-doux: var(--alerte-doux);
+  --color-danger: var(--danger);
+  --color-danger-doux: var(--danger-doux);
+  --color-lien: var(--lien);
+
+  --font-sans: var(--police-texte), system-ui, sans-serif;
+  --font-titre: var(--police-titre), "Arial Narrow", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+  --radius-carte: 18px;
+  --shadow-carte: 0 1px 2px rgb(20 33 61 / 0.05), 0 6px 18px rgb(20 33 61 / 0.06);
+  --shadow-haute: 0 2px 6px rgb(20 33 61 / 0.08), 0 18px 40px rgb(20 33 61 / 0.12);
+}
+
+body {
+  background: var(--fond);
+  color: var(--encre);
+  font-family: var(--font-sans);
+}
+
+/* Titres : Barlow Condensed en capitales ; un mot peut être mis en valeur avec <em>. */
+.titre {
+  font-family: var(--font-titre);
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 0.95;
+}
+.titre em {
+  font-style: normal;
+  color: var(--laterite-vif);
+}
+
+/* Étiquettes et données : monospace en petites capitales espacées. */
+.etiquette {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--encre-2);
+}
+
+:focus-visible {
+  outline: 3px solid var(--ift);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

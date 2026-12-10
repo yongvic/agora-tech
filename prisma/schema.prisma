@@ -1,0 +1,411 @@
+// Agora Tech : schéma de la base (Neon / Postgres).
+// Étape 1 (socle) : comptes et sessions, gérés par Better Auth.
+// Les tables métier (communautés, salles, événements...) arrivent aux étapes suivantes,
+// voir MODELE_DONNEES.md à la racine du dossier de conception.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// Tables attendues par Better Auth (noms de modèles imposés : user, session, account, verification).
+
+model User {
+  id            String    @id
+  name          String
+  email         String    @unique
+  emailVerified Boolean   @default(false)
+  image         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  // Champs propres à Agora Tech
+  role          String    @default("participant") // admin_ift | responsable | partenaire | participant
+  telephone     String?
+  langue        String    @default("fr") // fr | en
+  consentementLe DateTime?
+
+  sessions      Session[]
+  accounts      Account[]
+  responsabilites ResponsableCommunaute[]
+  validations   Communaute[] @relation("ValidateurCommunaute")
+  demandesSalle DemandeSalle[] @relation("Demandeur")
+  demandesTraitees DemandeSalle[] @relation("TraiteurDemande")
+  inscriptions  Inscription[]
+  passeport     Passeport?
+  presences     Presence[] @relation("Present")
+  avis          Avis[]
+  attestations  Attestation[]
+  scans         Presence[] @relation("Scanneur")
+
+  @@map("user")
+}
+
+// ---------- Étape 2 : communautés ----------
+
+enum StatutCommunaute {
+  candidature
+  validee
+  refusee
+  suspendue
+}
+
+model Communaute {
+  id            String           @id @default(cuid())
+  slug          String           @unique
+  nom           String
+  description   String
+  themes        String[]
+  siteWeb       String?
+  reseaux       Json?            // { linkedin, facebook, x, instagram, whatsapp, github }
+  statut        StatutCommunaute @default(candidature)
+  motifRefus    String?
+
+  // Contact du responsable déclaré dans la candidature (le compte peut ne pas exister encore).
+  contactNom       String
+  contactEmail     String
+  contactTelephone String
+
+  candidatureLe DateTime  @default(now())
+  traiteeLe     DateTime?
+  traiteePar    String?
+  validateur    User?     @relation("ValidateurCommunaute", fields: [traiteePar], references: [id], onDelete: SetNull)
+  updatedAt     DateTime  @updatedAt
+
+  responsables  ResponsableCommunaute[]
+  demandesSalle DemandeSalle[]
+  evenements    Evenement[]
+
+  @@index([statut])
+  @@index([contactEmail])
+  @@map("communaute")
+}
+
+model ResponsableCommunaute {
+  communauteId String
+  userId       String
+  principal    Boolean    @default(false)
+  ajouteLe     DateTime   @default(now())
+  communaute   Communaute @relation(fields: [communauteId], references: [id], onDelete: Cascade)
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([communauteId, userId])
+  @@index([userId])
+  @@map("responsable_communaute")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+// ---------- Étape 3 : salles, demandes de salle, événements, inscriptions ----------
+// Les dates sont stockées en UTC. Lomé est à l'heure UTC toute l'année (pas d'heure d'été).
+
+model Salle {
+  id          String   @id @default(cuid())
+  nom         String   @unique
+  capacite    Int
+  equipements String[]
+  description String?
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  demandes    DemandeSalle[]
+  evenements  Evenement[]
+
+  @@map("salle")
+}
+
+enum StatutDemande {
+  en_attente
+  validee
+  refusee
+  contre_proposition
+  annulee
+}
+
+// Point d'entrée de tout événement (série 2) : la communauté réserve, l'IFT valide, l'événement est publié.
+model DemandeSalle {
+  id            String        @id @default(cuid())
+  numero        Int           @unique @default(autoincrement()) // affiché « #AT-0142 »
+  communauteId  String
+  salleId       String
+  demandeurId   String
+  debut         DateTime
+  fin           DateTime
+  montageDebut  DateTime?
+  // Fiche de l'événement, publiée telle quelle à la validation.
+  titre         String
+  description   String
+  format        String
+  themes        String[]
+  capacite      Int
+  besoins       String?
+  statut        StatutDemande @default(en_attente)
+  contreDebut   DateTime?
+  contreFin     DateTime?
+  motif         String?
+  traiteePar    String?
+  traiteeLe     DateTime?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  communaute    Communaute    @relation(fields: [communauteId], references: [id], onDelete: Cascade)
+  salle         Salle         @relation(fields: [salleId], references: [id])
+  demandeur     User          @relation("Demandeur", fields: [demandeurId], references: [id])
+  traiteur      User?         @relation("TraiteurDemande", fields: [traiteePar], references: [id], onDelete: SetNull)
+  evenement     Evenement?
+
+  @@index([statut])
+  @@index([salleId, debut])
+  @@map("demande_salle")
+}
+
+enum StatutEvenement {
+  publie
+  annule
+}
+
+enum OrigineEvenement {
+  reservation
+  archive
+}
+
+model Evenement {
+  id             String           @id @default(cuid())
+  slug           String           @unique
+  demandeId      String?          @unique
+  communauteId   String
+  salleId        String?
+  titre          String
+  description    String
+  format         String
+  themes         String[]
+  debut          DateTime
+  fin            DateTime
+  capacite       Int
+  statut         StatutEvenement  @default(publie)
+  origine        OrigineEvenement @default(reservation)
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  demande        DemandeSalle?    @relation(fields: [demandeId], references: [id], onDelete: SetNull)
+  communaute     Communaute       @relation(fields: [communauteId], references: [id], onDelete: Cascade)
+  salle          Salle?           @relation(fields: [salleId], references: [id])
+  inscriptions   Inscription[]
+  presences      Presence[]
+  bilan          Bilan?
+  compteRendu    CompteRendu?
+  medias         Media[]
+  avis           Avis[]
+  attestations   Attestation[]
+
+  @@index([debut])
+  @@index([communauteId])
+  @@map("evenement")
+}
+
+enum StatutInscription {
+  inscrit
+  en_attente
+  annulee
+}
+
+model Inscription {
+  id           String            @id @default(cuid())
+  evenementId  String
+  userId       String
+  statut       StatutInscription @default(inscrit)
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  evenement    Evenement         @relation(fields: [evenementId], references: [id], onDelete: Cascade)
+  user         User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([evenementId, userId])
+  @@index([evenementId, statut, createdAt])
+  @@map("inscription")
+}
+
+// ---------- Étape 4 : passeport et check-in ----------
+
+enum OriginePasseport {
+  en_ligne
+  express_sur_place
+}
+
+// Profil participant (série 6) : email et téléphone sont sur le compte ; ici les données d'impact.
+model Passeport {
+  id             String           @id @default(cuid())
+  userId         String           @unique
+  qrToken        String           @unique // secret aléatoire encodé dans le QR, renouvelable
+  origine        OriginePasseport @default(en_ligne)
+  genre          String?          // femme | homme | autre | non_precise
+  trancheAge     String?          // moins_18 | 18_24 | 25_30 | plus_30
+  statut         String?          // eleve | etudiant | emploi | recherche | entrepreneur
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  user           User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("passeport")
+}
+
+enum ModePresence {
+  qr
+  express
+  manuel
+}
+
+// Présence vérifiée à l'entrée : la donnée la plus précieuse (impact, avis, attestations, vote).
+model Presence {
+  id             String       @id @default(cuid())
+  evenementId    String
+  userId         String
+  mode           ModePresence
+  scanneeLe      DateTime     // heure du scan sur le téléphone (même hors ligne)
+  scanneePar     String?
+  appareilId     String?
+  synchroniseeLe DateTime     @default(now())
+
+  evenement      Evenement    @relation(fields: [evenementId], references: [id], onDelete: Cascade)
+  user           User         @relation("Present", fields: [userId], references: [id], onDelete: Cascade)
+  scanneur       User?        @relation("Scanneur", fields: [scanneePar], references: [id], onDelete: SetNull)
+
+  @@unique([evenementId, userId])
+  @@index([evenementId])
+  @@map("presence")
+}
+
+// ---------- Étape 5 : après l'événement ----------
+
+// Bilan rempli par le responsable (privé : IFT et communauté).
+model Bilan {
+  id            String    @id @default(cuid())
+  evenementId   String    @unique
+  pointsForts   String?
+  difficultes   String?
+  besoins       String?
+  remplitPar    String?
+  updatedAt     DateTime  @updatedAt
+
+  evenement     Evenement @relation(fields: [evenementId], references: [id], onDelete: Cascade)
+
+  @@map("bilan")
+}
+
+// Compte rendu public (rédigé à la main ; l'aide de l'IA viendra avec Gemini).
+model CompteRendu {
+  id            String    @id @default(cuid())
+  evenementId   String    @unique
+  contenu       String
+  publie        Boolean   @default(false)
+  publieLe      DateTime?
+  updatedAt     DateTime  @updatedAt
+
+  evenement     Evenement @relation(fields: [evenementId], references: [id], onDelete: Cascade)
+
+  @@map("compte_rendu")
+}
+
+// Médias : liens (album photos, slides, replay, dépôt de code). Les fichiers hébergés viendront avec Vercel Blob.
+model Media {
+  id            String    @id @default(cuid())
+  evenementId   String
+  type          String    // photos | slides | replay | code | autre
+  titre         String
+  url           String
+  ajouteLe      DateTime  @default(now())
+
+  evenement     Evenement @relation(fields: [evenementId], references: [id], onDelete: Cascade)
+
+  @@index([evenementId])
+  @@map("media")
+}
+
+// Avis vérifié (série 5) : seules les personnes présentes (check-in) peuvent noter.
+model Avis {
+  id            String    @id @default(cuid())
+  evenementId   String
+  userId        String
+  note          Int       // 1 à 5, note globale
+  noteContenu   Int?
+  noteOrganisation Int?
+  noteIntervenants Int?
+  noteLieu      Int?
+  commentaire   String?
+  recommande    Boolean?
+  retourPrive   String?   // visible par la communauté et l'IFT seulement
+  masque        Boolean   @default(false) // modération IFT
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  evenement     Evenement @relation(fields: [evenementId], references: [id], onDelete: Cascade)
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([evenementId, userId])
+  @@index([evenementId, masque])
+  @@map("avis")
+}
+
+// Attestation de participation, vérifiable en ligne par son code (QR sur le PDF).
+model Attestation {
+  id            String    @id @default(cuid())
+  code          String    @unique
+  evenementId   String
+  userId        String
+  emiseLe       DateTime  @default(now())
+
+  evenement     Evenement @relation(fields: [evenementId], references: [id], onDelete: Cascade)
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([evenementId, userId])
+  @@map("attestation")
+}

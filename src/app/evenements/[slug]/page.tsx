@@ -1,0 +1,263 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { io } from "next/cache";
+import { Chargement } from "@/components/chargement";
+import { EntetePublic } from "@/components/entete-public";
+import { libellePlaces } from "@/components/evenements";
+import { Carte, Monogramme } from "@/components/ui";
+import { db } from "@/lib/db";
+import { initiales } from "@/lib/communautes";
+import { evenementPublic, heure, jourLong, plage, maintenantMs } from "@/lib/evenements";
+import { rangAttente } from "@/lib/inscriptions";
+import { apresPublic, assurerAttestation, CRITERES, droitAvis, TYPES_MEDIA } from "@/lib/apres";
+import { lireSession } from "@/lib/session";
+import { BoutonDesinscription, BoutonInscription } from "../boutons";
+
+export async function generateMetadata({ params }: PageProps<"/evenements/[slug]">): Promise<Metadata> {
+  const e = await evenementPublic((await params).slug);
+  return e ? { title: e.titre, description: e.description.slice(0, 160) } : { title: "Événement introuvable" };
+}
+
+// P-05 / P-06 Page d'un événement.
+export default function PageEvenement({ params }: PageProps<"/evenements/[slug]">) {
+  return (
+    <>
+      <EntetePublic />
+      <Suspense fallback={<div className="mx-auto w-full max-w-5xl px-5 py-10"><Chargement /></div>}>
+        <Contenu params={params} />
+      </Suspense>
+    </>
+  );
+}
+
+async function Contenu({ params }: Pick<PageProps<"/evenements/[slug]">, "params">) {
+  const e = await evenementPublic((await params).slug);
+  if (!e || e.communaute.statut !== "validee") notFound();
+  await io(); // « terminé » dépend de l'heure actuelle : calculé à chaque requête
+  const inscrits = e._count?.inscriptions ?? 0;
+  const termine = e.fin.getTime() < maintenantMs();
+  const remplissage = Math.min(100, Math.round((inscrits / e.capacite) * 100));
+  const apres = termine && e.statut === "publie" ? await apresPublic(e.id, e.slug) : null;
+
+  return (
+    <main className="flex-1">
+      <div className="rounded-b-[34px] bg-bloc bg-[radial-gradient(300px_200px_at_80%_20%,rgb(226_87_43/.5),transparent_70%),radial-gradient(260px_220px_at_10%_100%,rgb(58_91_165/.6),transparent_70%)] px-5 pt-10 pb-24 text-sur-bloc sm:px-10">
+        <div className="mx-auto max-w-5xl">
+          <p className="etiquette !text-sur-bloc/70">
+            {e.format} · {e.themes.join(" · ")}
+          </p>
+          <h1 className="titre mt-3 max-w-3xl text-4xl sm:text-6xl">{e.titre}</h1>
+          {e.statut === "annule" && <p className="mt-4 inline-block rounded-full bg-danger px-3 py-1 text-sm font-bold">Événement annulé</p>}
+          {termine && e.statut !== "annule" && <p className="mt-4 inline-block rounded-full bg-sur-bloc/15 px-3 py-1 font-mono text-xs font-semibold uppercase">Terminé</p>}
+        </div>
+      </div>
+
+      <div className="mx-auto -mt-16 grid w-full max-w-5xl gap-5 px-5 pb-12 sm:px-10 lg:grid-cols-[1.5fr_1fr] lg:items-start">
+        <div className="grid gap-5">
+          <Carte className="grid gap-4 p-5 sm:grid-cols-3">
+            <Info titre={jourLong(e.debut)} sous="Date" />
+            <Info titre={plage(e.debut, e.fin)} sous="Horaires (heure de Lomé)" />
+            <Info titre={e.salle?.nom ?? "Institut français du Togo"} sous="Institut français du Togo, Lomé" />
+          </Carte>
+          <Link href={`/communautes/${e.communaute.slug}`} className="flex items-center gap-3 rounded-carte bg-surface p-4 shadow-carte hover:ring-2 hover:ring-laterite/40">
+            <Monogramme texte={initiales(e.communaute.nom)} />
+            <span>
+              <span className="etiquette">Organisé par</span>
+              <b className="block">{e.communaute.nom}</b>
+            </span>
+          </Link>
+          <section aria-labelledby="titre-programme">
+            <h2 id="titre-programme" className="titre text-xl">
+              Au <em>programme</em>
+            </h2>
+            <p className="mt-3 whitespace-pre-line leading-relaxed">{e.description}</p>
+          </section>
+          {apres && <Apres apres={apres} />}
+        </div>
+
+        <Carte className="grid gap-4 p-5 lg:sticky lg:top-6">
+          <div>
+            <div className="flex items-baseline justify-between">
+              <b className="font-titre text-3xl font-extrabold">
+                {inscrits}
+                <span className="text-lg text-encre-2"> / {e.capacite}</span>
+              </b>
+              <span className="font-mono text-[11px] font-semibold uppercase">{libellePlaces(e.capacite, inscrits)}</span>
+            </div>
+            <div className="mt-2 h-2 overflow-hidden rounded-full bg-trait">
+              <div className="h-full rounded-full bg-laterite" style={{ width: `${remplissage}%` }} />
+            </div>
+          </div>
+          {e.statut === "publie" && !termine ? (
+            <Suspense fallback={<div className="h-12 animate-pulse rounded-full bg-trait" />}>
+              <EtatInscription evenementId={e.id} slug={e.slug} complet={inscrits >= e.capacite} />
+            </Suspense>
+          ) : termine && e.statut === "publie" ? (
+            <Suspense fallback={<div className="h-12 animate-pulse rounded-full bg-trait" />}>
+              <ActionsParticipant evenementId={e.id} slug={e.slug} />
+            </Suspense>
+          ) : (
+            <p className="text-sm text-encre-2">Les inscriptions sont fermées.</p>
+          )}
+          {apres && apres.presents > 0 && <p className="font-mono text-[11px] uppercase text-encre-2">{apres.presents} présent{apres.presents > 1 ? "s" : ""} vérifié{apres.presents > 1 ? "s" : ""} à l&apos;entrée</p>}
+          <p className="text-xs text-encre-2">Inscription gratuite. Accueil 30 minutes avant, à partir de {heure(new Date(e.debut.getTime() - 30 * 60_000))}.</p>
+        </Carte>
+      </div>
+    </main>
+  );
+}
+
+type DonneesApres = Awaited<ReturnType<typeof apresPublic>>;
+
+// P-06 Après l'événement : compte rendu, médias, avis vérifiés.
+function Apres({ apres }: { apres: DonneesApres }) {
+  return (
+    <>
+      {apres.compteRendu && (
+        <section aria-labelledby="titre-cr">
+          <h2 id="titre-cr" className="titre text-xl">
+            Compte <em>rendu</em>
+          </h2>
+          <p className="mt-3 whitespace-pre-line leading-relaxed">{apres.compteRendu.contenu}</p>
+        </section>
+      )}
+      {apres.medias.length > 0 && (
+        <section aria-labelledby="titre-medias">
+          <h2 id="titre-medias" className="titre text-xl">
+            Photos <em>&amp; supports</em>
+          </h2>
+          <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+            {apres.medias.map((m) => (
+              <li key={m.id}>
+                <a href={m.url} target="_blank" rel="noopener noreferrer" className="block rounded-carte bg-surface p-4 shadow-carte hover:ring-2 hover:ring-laterite/40">
+                  <span className="etiquette">{TYPES_MEDIA[m.type as keyof typeof TYPES_MEDIA] ?? m.type}</span>
+                  <b className="block">{m.titre} ↗</b>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <section aria-labelledby="titre-avis">
+        <h2 id="titre-avis" className="titre text-xl">
+          Avis <em>vérifiés</em>
+        </h2>
+        {apres.avis.length === 0 ? (
+          <p className="mt-3 text-sm text-encre-2">Pas encore d&apos;avis. Seules les personnes présentes peuvent en donner.</p>
+        ) : (
+          <Carte className="mt-3 p-5">
+            <div className="flex items-center gap-4">
+              <b className="font-titre text-5xl font-extrabold">{String(apres.note).replace(".", ",")}</b>
+              <span>
+                <span className="block font-semibold">sur 5 · {apres.avis.length} avis</span>
+                <span className="text-sm text-encre-2">{apres.recommandent} recommande{apres.recommandent > 1 ? "nt" : ""} l&apos;événement</span>
+              </span>
+            </div>
+            <div className="mt-4 grid gap-1.5">
+              {Object.entries(CRITERES).map(([cle, libelle]) => {
+                const v = apres.criteres[cle as keyof typeof CRITERES];
+                return v === null ? null : (
+                  <div key={cle} className="grid grid-cols-[110px_1fr_32px] items-center gap-2 text-sm">
+                    <span>{libelle}</span>
+                    <span className="h-1.5 overflow-hidden rounded-full bg-trait">
+                      <span className="block h-full rounded-full bg-encre" style={{ width: `${(v / 5) * 100}%` }} />
+                    </span>
+                    <b className="font-mono text-xs">{String(v).replace(".", ",")}</b>
+                  </div>
+                );
+              })}
+            </div>
+            <ul className="mt-4 grid gap-3">
+              {apres.avis
+                .filter((a) => a.commentaire)
+                .slice(0, 20)
+                .map((a) => (
+                  <li key={a.id} className="border-t border-trait pt-3">
+                    <p className="flex justify-between text-sm">
+                      <b>{a.auteur}</b>
+                      <span className="font-mono text-xs text-lien">{a.note}/5</span>
+                    </p>
+                    <p className="mt-1 text-sm">{a.commentaire}</p>
+                  </li>
+                ))}
+            </ul>
+          </Carte>
+        )}
+      </section>
+    </>
+  );
+}
+
+// Après l'événement, pour une personne présente : donner son avis, télécharger son attestation.
+async function ActionsParticipant({ evenementId, slug }: { evenementId: string; slug: string }) {
+  const session = await lireSession();
+  if (!session) return <p className="text-sm text-encre-2">Événement terminé.</p>;
+  const [peutNoter, attestation, dejaNote] = await Promise.all([
+    droitAvis(session.user.id, evenementId),
+    assurerAttestation(evenementId, session.user.id),
+    db.avis.count({ where: { evenementId, userId: session.user.id } }),
+  ]);
+  if (!attestation) return <p className="text-sm text-encre-2">Événement terminé.</p>;
+  return (
+    <div className="grid gap-2">
+      {peutNoter && (
+        <Link href={`/evenements/${slug}/avis`} className="inline-flex min-h-12 items-center justify-center rounded-full bg-laterite px-5 font-bold text-white">
+          {dejaNote ? "Modifier mon avis" : "Donner mon avis"}
+        </Link>
+      )}
+      <a href={`/attestations/${attestation.code}/pdf`} className="inline-flex min-h-11 items-center justify-center rounded-full border-[1.5px] border-trait px-5 text-sm font-bold">
+        Télécharger mon attestation
+      </a>
+    </div>
+  );
+}
+
+function Info({ titre, sous }: { titre: string; sous: string }) {
+  return (
+    <div>
+      <b className="block text-[15px] leading-tight first-letter:uppercase">{titre}</b>
+      <span className="etiquette">{sous}</span>
+    </div>
+  );
+}
+
+// Bloc d'inscription : dépend de la personne connectée, donc lu à chaque requête.
+async function EtatInscription({ evenementId, slug, complet }: { evenementId: string; slug: string; complet: boolean }) {
+  const session = await lireSession();
+  if (!session) {
+    return (
+      <Link
+        href={`/connexion?suite=/evenements/${slug}`}
+        className="inline-flex min-h-12 items-center justify-center rounded-full bg-laterite px-5 font-bold text-white"
+      >
+        Se connecter pour s&apos;inscrire
+      </Link>
+    );
+  }
+  const ins = await db.inscription.findUnique({
+    where: { evenementId_userId: { evenementId, userId: session.user.id } },
+    select: { statut: true },
+  });
+  if (ins?.statut === "inscrit") {
+    return (
+      <div className="grid gap-1">
+        <p className="rounded-xl bg-ift-doux px-3.5 py-3 text-sm font-semibold">Tu es inscrit·e. À bientôt à l&apos;IFT !</p>
+        <BoutonDesinscription evenementId={evenementId} libelle="Je ne pourrai pas venir : libérer ma place" />
+      </div>
+    );
+  }
+  if (ins?.statut === "en_attente") {
+    const rang = await rangAttente(evenementId, session.user.id);
+    return (
+      <div className="grid gap-1">
+        <p className="rounded-xl bg-alerte-doux px-3.5 py-3 text-sm font-semibold">
+          Tu es sur la liste d&apos;attente{rang ? ` (position ${rang})` : ""}. Tu passes inscrit·e dès qu&apos;une place se libère.
+        </p>
+        <BoutonDesinscription evenementId={evenementId} libelle="Quitter la liste d'attente" />
+      </div>
+    );
+  }
+  return <BoutonInscription evenementId={evenementId} complet={complet} />;
+}
