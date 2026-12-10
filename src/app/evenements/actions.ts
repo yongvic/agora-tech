@@ -6,7 +6,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { tagEvenement, TAG_EVENEMENTS } from "@/lib/evenements";
 import { desinscrire, inscrire } from "@/lib/inscriptions";
-import { lireSession } from "@/lib/session";
+import { lireSession, profilComplet } from "@/lib/session";
 
 export type EtatInscription = { message?: string };
 
@@ -18,6 +18,7 @@ async function contexte(formData: FormData) {
   if (!ev) throw new Error("Événement introuvable.");
   const session = await lireSession();
   if (!session) redirect(`/connexion?suite=/evenements/${ev.slug}`);
+  if (!profilComplet(session.user)) redirect("/completer-profil");
   return { ev, userId: session.user.id };
 }
 

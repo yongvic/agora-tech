@@ -4,7 +4,10 @@ import { Suspense } from "react";
 import { Chargement } from "@/components/chargement";
 import { lireSession } from "@/lib/session";
 import { ACCUEIL_PAR_ROLE, estRole } from "@/lib/roles";
-import { FormulaireConnexion } from "../formulaires";
+import { googleActif } from "@/lib/auth";
+import { MessageErreur } from "@/components/ui";
+import { connexionGoogle } from "../actions";
+import { BoutonGoogle, FormulaireConnexion, Separateur } from "../formulaires";
 
 export const metadata: Metadata = { title: "Se connecter" };
 
@@ -28,6 +31,26 @@ async function Formulaire({ searchParams }: Pick<PageProps<"/connexion">, "searc
     const role = session.user.role;
     redirect(estRole(role) ? ACCUEIL_PAR_ROLE[role] : "/");
   }
-  const { suite } = await searchParams;
-  return <FormulaireConnexion suite={typeof suite === "string" ? suite : undefined} />;
+  const { suite, error } = await searchParams;
+  const s = typeof suite === "string" ? suite : undefined;
+  return (
+    <>
+      {error && (
+        <div className="mb-4">
+          <MessageErreur>
+            {error === "account_not_linked"
+              ? "Un compte existe déjà avec cet email : connecte-toi avec ton mot de passe."
+              : "La connexion avec Google n'a pas abouti. Réessaie ou utilise ton mot de passe."}
+          </MessageErreur>
+        </div>
+      )}
+      {googleActif && (
+        <>
+          <BoutonGoogle suite={s} action={connexionGoogle} />
+          <Separateur />
+        </>
+      )}
+      <FormulaireConnexion suite={s} />
+    </>
+  );
 }

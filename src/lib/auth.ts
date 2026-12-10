@@ -19,6 +19,8 @@ const originesAutorisees = [
   https(process.env.VERCEL_URL),
 ].filter((o): o is string => Boolean(o));
 
+export const googleActif = Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
+
 export const auth = betterAuth({
   ...(adresseProduction ? { baseURL: adresseProduction } : {}),
   trustedOrigins: originesAutorisees,
@@ -27,6 +29,11 @@ export const auth = betterAuth({
     enabled: true,
     minPasswordLength: 8,
   },
+  // Connexion Google, active seulement si les identifiants Google sont configurés.
+  // Un compte « mot de passe » existant n'est relié à Google que si son email a été vérifié (protection de Better Auth).
+  ...(googleActif
+    ? { socialProviders: { google: { clientId: process.env.GOOGLE_CLIENT_ID!, clientSecret: process.env.GOOGLE_CLIENT_SECRET!, prompt: "select_account" as const } } }
+    : {}),
   user: {
     additionalFields: {
       // Le rôle ne peut jamais être choisi à l'inscription : tout le monde commence « participant ».
@@ -42,7 +49,13 @@ export const auth = betterAuth({
       create: {
         // Règles valables pour toute création de compte, y compris par un appel direct à l'API :
         // téléphone valide et consentement obligatoires, rôle toujours « participant ».
-        before: async (user) => {
+        before: async (user, context) => {
+          const name = typeof user.name === "string" ? user.name.trim().replace(/\s+/g, " ") : user.name;
+          // Compte créé par Google : pas de téléphone ni d'accord à ce stade.
+          // La personne les donne juste après, sur « compléter mon profil » (exigé par exigerRole).
+          if (context?.path?.startsWith("/callback")) {
+            return { data: { ...user, name, telephone: null, role: "participant", consentementLe: null } };
+          }
           const telephone = typeof user.telephone === "string" ? user.telephone.trim() : "";
           if (!REGEX_TELEPHONE.test(telephone)) {
             throw new APIError("BAD_REQUEST", { message: "Numéro de téléphone invalide." });
@@ -51,7 +64,6 @@ export const auth = betterAuth({
             throw new APIError("BAD_REQUEST", { message: "Le consentement est obligatoire." });
           }
           // La date de consentement est fixée par le serveur, jamais reprise du client.
-          const name = typeof user.name === "string" ? user.name.trim().replace(/\s+/g, " ") : user.name;
           return { data: { ...user, name, telephone, role: "participant", consentementLe: new Date() } };
         },
         // Le responsable déclaré d'une communauté validée récupère sa vitrine à la création du passeport,

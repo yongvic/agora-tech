@@ -3,7 +3,9 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Chargement } from "@/components/chargement";
 import { lireSession } from "@/lib/session";
-import { FormulaireInscription } from "../formulaires";
+import { googleActif } from "@/lib/auth";
+import { connexionGoogle } from "../actions";
+import { BoutonGoogle, FormulaireInscription, Separateur } from "../formulaires";
 
 export const metadata: Metadata = { title: "Créer mon passeport" };
 
@@ -24,5 +26,15 @@ export default function PageInscription() {
 
 async function Formulaire() {
   if (await lireSession()) redirect("/mon-espace");
-  return <FormulaireInscription />;
+  return (
+    <>
+      {googleActif && (
+        <>
+          <BoutonGoogle action={connexionGoogle} />
+          <Separateur />
+        </>
+      )}
+      <FormulaireInscription />
+    </>
+  );
 }

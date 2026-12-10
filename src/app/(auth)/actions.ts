@@ -98,3 +98,15 @@ export async function deconnecter() {
   await auth.api.signOut({ headers: await headers() });
   redirect("/");
 }
+
+// Connexion ou inscription avec Google. Au retour, /connexion renvoie vers l'espace du rôle,
+// et un nouveau compte passe d'abord par « compléter mon profil ».
+export async function connexionGoogle(formData: FormData) {
+  const suite = cheminSur(formData.get("suite"));
+  const res = await auth.api.signInSocial({
+    body: { provider: "google", callbackURL: suite ?? "/connexion", newUserCallbackURL: "/completer-profil", errorCallbackURL: "/connexion" },
+    headers: await headers(),
+  });
+  if (!res.url) redirect("/connexion?error=google");
+  redirect(res.url);
+}

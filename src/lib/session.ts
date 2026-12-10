@@ -15,12 +15,20 @@ export const lireSession = cache(async () => {
   return auth.api.getSession({ headers: entetes });
 });
 
+export function profilComplet(user: { telephone?: string | null; consentementLe?: Date | string | null }) {
+  return Boolean(user.telephone && user.consentementLe);
+}
+
 // Vérification d'accès côté serveur : à appeler dans chaque page et action protégée.
 // Le proxy ne fait qu'une vérification rapide ; la vraie décision se prend ici.
 export async function exigerRole(...autorises: Role[]) {
   const session = await lireSession();
   if (!session) {
     redirect("/connexion");
+  }
+  // Compte créé avec Google : téléphone et accord manquent encore, on les demande avant tout espace.
+  if (!profilComplet(session.user)) {
+    redirect("/completer-profil");
   }
   const role = session.user.role;
   if (!estRole(role) || !autorises.includes(role)) {
