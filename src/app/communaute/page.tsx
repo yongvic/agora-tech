@@ -10,6 +10,8 @@ import { exigerRole } from "@/lib/session";
 import { FormulaireVitrine } from "./formulaire-vitrine";
 import { BadgeDemande } from "@/components/demandes";
 import { jourCourt, numeroDemande } from "@/lib/evenements";
+import { TYPES_SOUTIEN, type TypeSoutien } from "@/lib/partenaires";
+import { repondreProposition } from "../partenaire/actions";
 
 export const metadata: Metadata = { title: "Ma communauté" };
 
@@ -34,6 +36,13 @@ async function Contenu() {
     orderBy: { createdAt: "desc" },
     take: 20,
     select: { id: true, numero: true, titre: true, statut: true, debut: true, salle: { select: { nom: true } } },
+  });
+  // Propositions de soutien des partenaires (l'IFT n'en est pas informé).
+  const propositions = await db.propositionSoutien.findMany({
+    where: { communauteId: { in: communautes.map((c) => c.id) } },
+    orderBy: { createdAt: "desc" },
+    take: 20,
+    select: { id: true, type: true, message: true, statut: true, communaute: { select: { nom: true } }, partenaire: { select: { nom: true, secteur: true, user: { select: { name: true, email: true } } } } },
   });
 
   return (
@@ -94,7 +103,46 @@ async function Contenu() {
           />
         </Carte>
       ))}
-      <EtatVide etiquette="Bientôt">Le check-in et l&apos;après-événement arrivent aux étapes 4 et 5.</EtatVide>
+      {propositions.length > 0 && (
+        <Carte className="p-5">
+          <h3 className="titre text-lg">
+            Propositions de <em>soutien</em>
+          </h3>
+          <ul className="mt-3 grid gap-3">
+            {propositions.map((x) => (
+              <li key={x.id} className="rounded-xl border-[1.5px] border-trait p-3.5 text-sm">
+                <b>{x.partenaire.nom}</b> <span className="text-encre-2">· {x.partenaire.secteur} · pour {x.communaute.nom}</span>
+                <span className="etiquette block">{TYPES_SOUTIEN[x.type as TypeSoutien] ?? x.type}</span>
+                <p className="mt-1.5 whitespace-pre-line">{x.message}</p>
+                {x.statut === "envoyee" ? (
+                  <div className="mt-3 flex gap-2">
+                    <form action={repondreProposition}>
+                      <input type="hidden" name="id" value={x.id} />
+                      <input type="hidden" name="reponse" value="accepter" />
+                      <button type="submit" className="min-h-10 rounded-full bg-laterite px-4 font-bold text-white">
+                        Accepter et échanger nos emails
+                      </button>
+                    </form>
+                    <form action={repondreProposition}>
+                      <input type="hidden" name="id" value={x.id} />
+                      <input type="hidden" name="reponse" value="decliner" />
+                      <button type="submit" className="min-h-10 rounded-full border-[1.5px] border-trait px-4 font-bold">
+                        Décliner
+                      </button>
+                    </form>
+                  </div>
+                ) : x.statut === "acceptee" ? (
+                  <p className="mt-2 text-encre-2">
+                    Acceptée · contact : {x.partenaire.user.name}, {x.partenaire.user.email}
+                  </p>
+                ) : (
+                  <p className="mt-2 text-encre-2">Déclinée</p>
+                )}
+              </li>
+            ))}
+          </ul>
+        </Carte>
+      )}
     </CoquilleEspace>
   );
 }

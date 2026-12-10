@@ -42,6 +42,8 @@ model User {
   avis             Avis[]
   attestations     Attestation[]
   scans            Presence[]              @relation("Scanneur")
+  partenaire       Partenaire?
+  votes            Vote[]
 
   @@map("user")
 }
@@ -81,6 +83,7 @@ model Communaute {
   demandesSalle DemandeSalle[]
   evenements    Evenement[]
   conventions   Convention[]
+  propositions  PropositionSoutien[]
 
   @@index([statut])
   @@index([contactEmail])
@@ -551,4 +554,114 @@ model LettreInfo {
   updatedAt  DateTime  @updatedAt
 
   @@map("lettre_info")
+}
+
+// ─── Animation (étape 9) ────────────────────────────────────────────────────
+// Partenaire / sponsor : organisation liée à un compte, validée par l'IFT (série 6).
+model Partenaire {
+  id          String    @id @default(cuid())
+  userId      String    @unique
+  nom         String
+  secteur     String
+  siteWeb     String?
+  description String
+  statut      String    @default("candidature") // candidature | valide | refuse
+  traiteLe    DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  user         User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  propositions PropositionSoutien[]
+  opportunites Opportunite[]
+
+  @@map("partenaire")
+}
+
+// Mise en relation directe partenaire → communauté ; l'IFT n'en est pas informé (série 6).
+model PropositionSoutien {
+  id           String    @id @default(cuid())
+  partenaireId String
+  communauteId String
+  type         String // financement | salle | materiel | intervenants | autre
+  message      String
+  statut       String    @default("envoyee") // envoyee | acceptee | declinee
+  reponduLe    DateTime?
+  createdAt    DateTime  @default(now())
+
+  partenaire Partenaire @relation(fields: [partenaireId], references: [id], onDelete: Cascade)
+  communaute Communaute @relation(fields: [communauteId], references: [id], onDelete: Cascade)
+
+  @@index([communauteId])
+  @@index([partenaireId])
+  @@map("proposition_soutien")
+}
+
+model Opportunite {
+  id           String    @id @default(cuid())
+  slug         String    @unique
+  titre        String
+  type         String // appel_projets | bourse | residence | concours | formation | autre
+  description  String
+  themes       String[]
+  lien         String?
+  dateLimite   DateTime?
+  statut       String    @default("publiee") // publiee | retiree
+  publieePar   String?
+  partenaireId String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  partenaire Partenaire? @relation(fields: [partenaireId], references: [id], onDelete: SetNull)
+
+  @@index([statut, dateLimite])
+  @@map("opportunite")
+}
+
+// Trophées : présélection calculée sur les données, puis vote (un vote par passeport et par catégorie).
+model EditionTrophees {
+  id        String    @id @default(cuid())
+  annee     Int       @unique
+  statut    String    @default("preparation") // preparation | vote_ouvert | close | publiee
+  voteFin   DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  nomines Nomine[]
+  votes   Vote[]
+
+  @@map("edition_trophees")
+}
+
+model Nomine {
+  id        String @id @default(cuid())
+  editionId String
+  categorie String // evenement | communaute | revelation | impact
+  cibleType String // evenement | communaute
+  cibleId   String
+  libelle   String
+  detail    String // chiffres clés affichés sur la carte
+  score     Float
+  rang      Int
+
+  edition EditionTrophees @relation(fields: [editionId], references: [id], onDelete: Cascade)
+  votes   Vote[]
+
+  @@unique([editionId, categorie, cibleId])
+  @@map("nomine")
+}
+
+model Vote {
+  id        String   @id @default(cuid())
+  editionId String
+  categorie String
+  nomineId  String
+  userId    String
+  createdAt DateTime @default(now())
+
+  edition EditionTrophees @relation(fields: [editionId], references: [id], onDelete: Cascade)
+  nomine  Nomine          @relation(fields: [nomineId], references: [id], onDelete: Cascade)
+  user    User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([editionId, categorie, userId])
+  @@map("vote")
 }

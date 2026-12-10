@@ -8,6 +8,8 @@ import { db } from "@/lib/db";
 import { heure, jourCourt, maintenantMs } from "@/lib/evenements";
 import { assurerAttestation, DELAI_AVIS_JOURS } from "@/lib/apres";
 import { exigerRole } from "@/lib/session";
+import { Badges } from "@/components/animation";
+import { badgesDe } from "@/lib/animation";
 
 export const metadata: Metadata = { title: "Mon espace" };
 
@@ -50,6 +52,7 @@ async function Contenu() {
 
   return (
     <CoquilleEspace nom={user.name} role={role} titre={<>Mes <em>événements</em></>}>
+      <Badges badges={await badgesDe(user.id, maintenantMs())} />
       {inscriptions.length === 0 ? (
         <EtatVide etiquette="Rien pour l'instant">
           Inscris-toi à un événement depuis{" "}

@@ -8,6 +8,7 @@ import { Chargement } from "@/components/chargement";
 import { LienCompte } from "@/components/entete-public";
 import { listerCommunautesPubliques, THEMES } from "@/lib/communautes";
 import { FormulaireCandidature } from "./candidature/formulaire";
+import { FilActivite } from "@/components/animation";
 
 async function BoutonPasseport() {
   if (await lireSession()) return null;
@@ -45,6 +46,12 @@ export default function Accueil() {
             </Link>
             <Link href="/communautes" className="hidden rounded-full px-4 py-2.5 text-sur-bloc/80 hover:text-sur-bloc sm:inline-block">
               Communautés
+            </Link>
+            <Link href="/opportunites" className="hidden rounded-full px-4 py-2.5 text-sur-bloc/80 hover:text-sur-bloc md:inline-block">
+              Opportunités
+            </Link>
+            <Link href="/trophees" className="hidden rounded-full px-4 py-2.5 text-sur-bloc/80 hover:text-sur-bloc md:inline-block">
+              Trophées
             </Link>
             <Suspense fallback={<span className="inline-block h-10 w-28 rounded-full bg-sur-bloc/10" />}>
               <LienCompte />
@@ -87,6 +94,10 @@ export default function Accueil() {
           </div>
         </section>
 
+        <Suspense fallback={null}>
+          <FilActivite />
+        </Suspense>
+
         <section id="communautes" aria-labelledby="titre-communautes" className="mt-10 scroll-mt-6">
           <div className="flex items-baseline justify-between gap-3">
             <h2 id="titre-communautes" className="titre text-2xl">
@@ -122,6 +133,7 @@ export default function Accueil() {
           <span className="flex gap-4">
             <Link href="/confidentialite">Confidentialité</Link>
             <Link href="/conditions">Conditions</Link>
+            <Link href="/partenaire/devenir">Devenir partenaire</Link>
             <a href="https://github.com/yongvic/agora-tech" className="etiquette">
               Code open source
             </a>

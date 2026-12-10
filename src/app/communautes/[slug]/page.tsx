@@ -9,6 +9,7 @@ import { Chargement } from "@/components/chargement";
 import { EntetePublic } from "@/components/entete-public";
 import { Carte, Monogramme } from "@/components/ui";
 import { communautePublique, initiales, RESEAUX, type Reseaux } from "@/lib/communautes";
+import { estConventionnee } from "@/lib/animation";
 
 const LIBELLE_RESEAU: Record<(typeof RESEAUX)[number] | "site", string> = {
   site: "Site web",
@@ -46,6 +47,7 @@ async function Vitrine({ params }: Pick<PageProps<"/communautes/[slug]">, "param
   await io(); // séparation « à venir / passés » selon l'heure actuelle
   const evenements = await evenementsCommunaute(c.id);
   const maintenant = maintenantMs();
+  const conventionnee = await estConventionnee(c.id, maintenant);
   const aVenir = evenements.filter((e) => e.fin.getTime() >= maintenant).reverse();
   const passes = evenements.filter((e) => e.fin.getTime() < maintenant);
   const inscriptionsTotal = evenements.reduce((n, e) => n + e._count.inscriptions, 0);
@@ -67,6 +69,9 @@ async function Vitrine({ params }: Pick<PageProps<"/communautes/[slug]">, "param
         </div>
         <h1 className="titre mt-3 text-4xl sm:text-5xl">{c.nom}</h1>
         <p className="etiquette mt-2">{c.themes.join(" · ")}</p>
+        {conventionnee && (
+          <p className="mt-3 inline-flex rounded-full bg-ift px-3 py-1.5 font-mono text-[11px] font-semibold text-white uppercase">Partenaire conventionné IFT</p>
+        )}
 
         <div className="mt-8 grid gap-6 lg:grid-cols-[1.6fr_1fr]">
           <div className="grid content-start gap-6">

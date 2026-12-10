@@ -24,7 +24,8 @@ export type Message = { cle: string; destinataire: string; contenu: Contenu };
 
 // Dépose des messages dans la file. Une clé déjà connue est ignorée : jamais deux fois le même message.
 export async function deposer(messages: Message[]) {
-  const valides = messages.filter((m) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m.destinataire));
+  // Les domaines réservés (.test, .example, .invalid, .localhost) ne reçoivent jamais d'email : comptes de test.
+  const valides = messages.filter((m) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m.destinataire) && !/\.(test|example|invalid|localhost)$/i.test(m.destinataire));
   if (valides.length === 0) return 0;
   const r = await db.fileMessage.createMany({
     data: valides.map((m) => {

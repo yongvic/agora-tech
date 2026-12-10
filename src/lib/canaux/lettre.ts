@@ -15,13 +15,19 @@ export const lundiDe = (ms: number) => {
 
 export async function contenuAuto(lundi: number) {
   const origine = origineSite();
-  const [evenements, nouvelles] = await Promise.all([
+  const [evenements, nouvelles, opportunites] = await Promise.all([
     db.evenement.findMany({
       where: { statut: "publie", communaute: { statut: "validee" }, debut: { gte: new Date(lundi), lt: new Date(lundi + 14 * JOUR) } },
       orderBy: { debut: "asc" },
       select: { titre: true, slug: true, debut: true, fin: true, communaute: { select: { nom: true } } },
     }),
     db.communaute.findMany({ where: { statut: "validee", traiteeLe: { gte: new Date(lundi - 7 * JOUR) } }, select: { nom: true, slug: true } }),
+    // Opportunités publiées depuis la dernière lettre et encore ouvertes.
+    db.opportunite.findMany({
+      where: { statut: "publiee", createdAt: { gte: new Date(lundi - 7 * JOUR) }, OR: [{ dateLimite: null }, { dateLimite: { gte: new Date(lundi) } }] },
+      orderBy: { dateLimite: { sort: "asc", nulls: "last" } },
+      select: { titre: true, slug: true, dateLimite: true },
+    }),
   ]);
   const lignes = ["Bonjour,", "", "Voici les rendez-vous tech des deux prochaines semaines à l'Institut français du Togo."];
   if (evenements.length) {
@@ -33,6 +39,10 @@ export async function contenuAuto(lundi: number) {
   if (nouvelles.length) {
     lignes.push("", "NOUVELLES COMMUNAUTÉS");
     for (const c of nouvelles) lignes.push(`• ${c.nom} : ${origine}/communautes/${c.slug}`);
+  }
+  if (opportunites.length) {
+    lignes.push("", "OPPORTUNITÉS");
+    for (const o of opportunites) lignes.push(`• ${o.titre}${o.dateLimite ? ` (jusqu'au ${jourLong(o.dateLimite)})` : ""} : ${origine}/opportunites/${o.slug}`);
   }
   lignes.push("", `Tout l'agenda : ${origine}/agenda`, "", "À bientôt à l'IFT !");
   return { sujet: `Agora Tech : les rendez-vous de la semaine du ${jourLong(new Date(lundi))}`, contenu: lignes.join("\n") };

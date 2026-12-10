@@ -32,6 +32,12 @@ export function EntetePublic() {
           <Link href="/communautes" className="hidden rounded-full px-4 py-2.5 text-encre-2 hover:text-encre sm:inline-block">
             Communautés
           </Link>
+          <Link href="/opportunites" className="hidden rounded-full px-4 py-2.5 text-encre-2 hover:text-encre md:inline-block">
+            Opportunités
+          </Link>
+          <Link href="/trophees" className="hidden rounded-full px-4 py-2.5 text-encre-2 hover:text-encre md:inline-block">
+            Trophées
+          </Link>
           <Suspense fallback={<span className="inline-block h-10 w-28 rounded-full bg-surface" />}>
             <LienCompte surBloc={false} />
           </Suspense>
