@@ -32,11 +32,14 @@ export function EntetePublic() {
           <Link href="/communautes" className="hidden rounded-full px-4 py-2.5 text-encre-2 hover:text-encre sm:inline-block">
             Communautés
           </Link>
-          <Link href="/opportunites" className="hidden rounded-full px-4 py-2.5 text-encre-2 hover:text-encre md:inline-block">
+          <Link href="/opportunites" className="hidden rounded-full px-4 py-2.5 text-encre-2 hover:text-encre lg:inline-block">
             Opportunités
           </Link>
-          <Link href="/trophees" className="hidden rounded-full px-4 py-2.5 text-encre-2 hover:text-encre md:inline-block">
+          <Link href="/trophees" className="hidden rounded-full px-4 py-2.5 text-encre-2 hover:text-encre lg:inline-block">
             Trophées
+          </Link>
+          <Link href="/recherche" aria-label="Rechercher" className="grid h-10 w-10 place-items-center rounded-full text-encre-2 hover:text-encre">
+            <svg aria-hidden viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
           </Link>
           <Suspense fallback={<span className="inline-block h-10 w-28 rounded-full bg-surface" />}>
             <LienCompte surBloc={false} />

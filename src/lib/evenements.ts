@@ -100,6 +100,17 @@ export async function evenementsAVenir(depuisHeure: string, limite = 50) {
   });
 }
 
+// Événements publiés d'un mois (vue calendrier), passés compris.
+export async function evenementsDuMois(annee: number, mois: number) {
+  "use cache";
+  cacheTag(TAG_EVENEMENTS);
+  return db.evenement.findMany({
+    where: { statut: "publie", communaute: { statut: "validee" }, debut: { gte: new Date(Date.UTC(annee, mois, 1)), lt: new Date(Date.UTC(annee, mois + 1, 1)) } },
+    orderBy: { debut: "asc" },
+    select: { slug: true, titre: true, debut: true, communaute: { select: { nom: true } } },
+  });
+}
+
 export async function evenementsCommunaute(communauteId: string) {
   "use cache";
   cacheTag(TAG_EVENEMENTS);
