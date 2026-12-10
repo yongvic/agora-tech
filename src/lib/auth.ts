@@ -8,13 +8,19 @@ import { assurerPasseport } from "@/lib/passeports";
 import { rattacherCommunautesEnAttente } from "@/lib/responsables";
 import { REGEX_TELEPHONE } from "@/lib/validation";
 
-// Adresses autorisées à envoyer les formulaires : l'adresse principale, plus l'URL de chaque
-// déploiement de prévisualisation Vercel (fournie automatiquement par Vercel dans VERCEL_URL).
-const originesAutorisees = [process.env.BETTER_AUTH_URL, process.env.VERCEL_URL && `https://${process.env.VERCEL_URL}`].filter(
-  (o): o is string => Boolean(o),
-);
+// Adresses fournies automatiquement par Vercel : domaine de production, URL de la branche, URL du déploiement.
+const https = (hote?: string) => (hote ? `https://${hote}` : undefined);
+const adresseProduction = process.env.BETTER_AUTH_URL ?? https(process.env.VERCEL_PROJECT_PRODUCTION_URL);
+
+// Adresses autorisées à envoyer les formulaires : l'adresse principale, plus celles des prévisualisations.
+const originesAutorisees = [
+  adresseProduction,
+  https(process.env.VERCEL_BRANCH_URL),
+  https(process.env.VERCEL_URL),
+].filter((o): o is string => Boolean(o));
 
 export const auth = betterAuth({
+  ...(adresseProduction ? { baseURL: adresseProduction } : {}),
   trustedOrigins: originesAutorisees,
   database: prismaAdapter(db, { provider: "postgresql" }),
   emailAndPassword: {
