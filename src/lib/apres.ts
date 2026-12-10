@@ -2,6 +2,7 @@ import "server-only";
 import { randomBytes } from "node:crypto";
 import { cacheTag } from "next/cache";
 import { PDFDocument, rgb, StandardFonts } from "pdf-lib";
+import { encre, gris, laterite, pourPdf } from "@/lib/pdf";
 import QRCode from "qrcode";
 import { db } from "@/lib/db";
 import { jourLong, plage, tagEvenement, TAG_EVENEMENTS } from "@/lib/evenements";
@@ -104,34 +105,6 @@ export async function attestationParCode(code: string) {
       evenement: { select: { titre: true, format: true, statut: true, debut: true, fin: true, salle: { select: { nom: true } }, communaute: { select: { nom: true } } } },
     },
   });
-}
-
-const encre = rgb(0x14 / 255, 0x21 / 255, 0x3d / 255);
-const laterite = rgb(0xc2 / 255, 0x41 / 255, 0x0c / 255);
-const gris = rgb(0x5b / 255, 0x64 / 255, 0x76 / 255);
-
-// Les polices de base des PDF ne connaissent pas certaines lettres (éwé : ɖ ɛ ɔ ŋ ƒ ʋ ɣ...).
-// On les remplace par la lettre latine la plus proche plutôt que de faire échouer l'attestation.
-const EQUIVALENTS: Record<string, string> = { ɖ: "d", Ɖ: "D", ɛ: "e", Ɛ: "E", ɔ: "o", Ɔ: "O", ŋ: "n", Ŋ: "N", ƒ: "f", Ƒ: "F", ʋ: "v", Ʋ: "V", ɣ: "g", Ɣ: "G", " ": " ", " ": " " };
-type Police = Awaited<ReturnType<PDFDocument["embedFont"]>>;
-function pourPdf(texte: string, police: Police) {
-  return [...texte]
-    .map((c) => {
-      const essai = EQUIVALENTS[c] ?? c;
-      try {
-        police.encodeText(essai);
-        return essai;
-      } catch {
-        const base = essai.normalize("NFD").replace(/[̀-ͯ]/g, "");
-        try {
-          police.encodeText(base);
-          return base;
-        } catch {
-          return "?";
-        }
-      }
-    })
-    .join("");
 }
 
 // PDF A4 paysage, aux couleurs d'Agora Tech, avec un QR qui renvoie à la page de vérification.

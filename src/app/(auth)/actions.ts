@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { APIError } from "better-auth/api";
-import { auth } from "@/lib/auth";
+import { auth, googleActif } from "@/lib/auth";
 import { ACCUEIL_PAR_ROLE, estRole } from "@/lib/roles";
 import { REGEX_TELEPHONE } from "@/lib/validation";
 
@@ -102,6 +102,7 @@ export async function deconnecter() {
 // Connexion ou inscription avec Google. Au retour, /connexion renvoie vers l'espace du rôle,
 // et un nouveau compte passe d'abord par « compléter mon profil ».
 export async function connexionGoogle(formData: FormData) {
+  if (!googleActif) redirect("/connexion?error=google");
   const suite = cheminSur(formData.get("suite"));
   const res = await auth.api.signInSocial({
     body: { provider: "google", callbackURL: suite ?? "/connexion", newUserCallbackURL: "/completer-profil", errorCallbackURL: "/connexion" },

@@ -79,6 +79,7 @@ model Communaute {
   responsables  ResponsableCommunaute[]
   demandesSalle DemandeSalle[]
   evenements    Evenement[]
+  conventions   Convention[]
 
   @@index([statut])
   @@index([contactEmail])
@@ -408,4 +409,54 @@ model Attestation {
 
   @@unique([evenementId, userId])
   @@map("attestation")
+}
+
+// ─── Conventions IFT / communauté (étape 6) ─────────────────────────────────
+// « À renouveler » et « expirée » se déduisent des dates : seuls ces trois statuts sont enregistrés.
+enum StatutConvention {
+  brouillon
+  active
+  resiliee
+}
+
+enum PartieEngagement {
+  ift
+  communaute
+}
+
+model Convention {
+  id            String           @id @default(cuid())
+  numero        Int              @unique @default(autoincrement())
+  communauteId  String
+  objet         String
+  dateSignature DateTime?
+  dateEffet     DateTime
+  dateEcheance  DateTime
+  statut        StatutConvention @default(active)
+  notes         String?
+  creePar       String?
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  communaute    Communaute       @relation(fields: [communauteId], references: [id], onDelete: Cascade)
+  engagements   Engagement[]
+
+  @@index([communauteId])
+  @@index([dateEcheance])
+  @@map("convention")
+}
+
+model Engagement {
+  id           String           @id @default(cuid())
+  conventionId String
+  partie       PartieEngagement
+  description  String
+  indicateur   String?          // nb_evenements | participants_uniques | note_moyenne (mesuré automatiquement)
+  cible        Float?
+  ordre        Int              @default(0)
+
+  convention   Convention       @relation(fields: [conventionId], references: [id], onDelete: Cascade)
+
+  @@index([conventionId])
+  @@map("engagement")
 }

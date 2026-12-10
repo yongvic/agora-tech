@@ -6,6 +6,7 @@ import { Carte } from "@/components/ui";
 import { db } from "@/lib/db";
 import { LIBELLE_ROLE, ROLES, estRole } from "@/lib/roles";
 import { exigerRole } from "@/lib/session";
+import { conventionsAEcheance } from "@/lib/conventions";
 import { maintenantMs } from "@/lib/evenements";
 import { changerRole } from "./actions";
 
@@ -30,11 +31,12 @@ async function Contenu() {
     select: { id: true, name: true, email: true, role: true, createdAt: true },
   });
   // Les compteurs portent sur toute la base, pas seulement sur les 100 comptes affichés.
-  const [groupes, total, avisRecents] = await Promise.all([
+  const [groupes, total, avisRecents, aEcheance] = await Promise.all([
     db.user.groupBy({ by: ["role"], _count: { _all: true } }),
     db.user.count(),
     // Avis publiés ces 7 derniers jours, à relire (en attendant le tri automatique par l'IA).
     db.avis.count({ where: { masque: false, commentaire: { not: null }, createdAt: { gte: new Date(maintenantMs() - 7 * 86_400_000) } } }),
+    conventionsAEcheance(maintenantMs()),
   ]);
   const parRole = Object.fromEntries(ROLES.map((r) => [r, groupes.find((g) => g.role === r)?._count._all ?? 0]));
 
@@ -45,6 +47,14 @@ async function Contenu() {
         Bonjour <em>{admin.name.split(" ")[0]}</em>
       </h1>
 
+      {aEcheance > 0 && (
+        <Link href="/admin/conventions" className="mt-6 flex items-center justify-between gap-3 rounded-carte bg-alerte-doux p-4 shadow-carte">
+          <span>
+            <b className="font-titre text-2xl font-extrabold">{aEcheance}</b> convention{aEcheance > 1 ? "s" : ""} à renouveler ou expirée{aEcheance > 1 ? "s" : ""}
+          </span>
+          <span className="text-sm font-bold text-laterite">Voir →</span>
+        </Link>
+      )}
       {avisRecents > 0 && (
         <Link href="/admin/moderation" className="mt-6 flex items-center justify-between gap-3 rounded-carte bg-bloc p-4 text-sur-bloc shadow-carte">
           <span>
