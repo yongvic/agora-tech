@@ -58,6 +58,7 @@ async function Contenu() {
         fin: true,
         capacite: true,
         salle: { select: { nom: true } },
+        communaute: { select: { nom: true } },
         demande: { select: { numero: true } },
         bilan: { select: { id: true } },
         _count: { select: { inscriptions: { where: { statut: "inscrit" } } } },
@@ -67,7 +68,7 @@ async function Contenu() {
       where: { communauteId: { in: ids } },
       orderBy: { debut: "desc" },
       take: 40,
-      select: { id: true, numero: true, titre: true, statut: true, debut: true, contreDebut: true, salle: { select: { nom: true } } },
+      select: { id: true, numero: true, titre: true, statut: true, debut: true, contreDebut: true, salle: { select: { nom: true } }, communaute: { select: { nom: true } } },
     }),
     db.propositionSoutien.findMany({
       where: { communauteId: { in: ids } },
@@ -86,6 +87,8 @@ async function Contenu() {
   const historique = demandes.filter((d) => d.statut === "refusee" || d.statut === "annulee" || (d.statut === "validee" && d.debut.getTime() < maintenant));
   const propositionsEnAttente = propositions.filter((p) => p.statut === "envoyee");
   const peutReserver = communautes.some((c) => c.statut === "validee");
+  // Plusieurs communautés : chaque ligne dit à laquelle elle se rapporte.
+  const deQui = (c: { nom: string }) => (communautes.length > 1 ? ` · ${c.nom}` : "");
   const rienAFaire = enCoursOuProche.length + bilansAFaire.length + contrePropositions.length + propositionsEnAttente.length === 0;
 
   return (
@@ -110,7 +113,7 @@ async function Contenu() {
                 <span className="min-w-0">
                   <span className="etiquette !text-sur-bloc/75">{enCours ? "En ce moment" : momentRelatif(e.debut, maintenant)}</span>
                   <b className="block font-titre text-lg leading-tight font-bold uppercase">{e.titre}</b>
-                  <span className="text-sm text-sur-bloc/80">{e._count.inscriptions} inscrits · {e.salle?.nom ?? "IFT"}</span>
+                  <span className="text-sm text-sur-bloc/80">{e._count.inscriptions} inscrits · {e.salle?.nom ?? "IFT"}{deQui(e.communaute)}</span>
                 </span>
                 <span className="shrink-0 rounded-full bg-laterite px-4 py-2.5 text-sm font-bold text-white">Ouvrir le check-in</span>
               </Link>
@@ -121,7 +124,7 @@ async function Contenu() {
               <span className="min-w-0">
                 <span className="etiquette">L&apos;IFT propose un autre créneau</span>
                 <b className="block truncate">{d.titre}</b>
-                {d.contreDebut && <span className="text-sm text-encre-2">{jourCourt(d.contreDebut)} · {heure(d.contreDebut)}</span>}
+                {d.contreDebut && <span className="text-sm text-encre-2">{jourCourt(d.contreDebut)} · {heure(d.contreDebut)}{deQui(d.communaute)}</span>}
               </span>
               <span className="shrink-0 text-sm font-bold text-lien">Répondre →</span>
             </Link>
@@ -131,7 +134,7 @@ async function Contenu() {
               <span className="min-w-0">
                 <span className="etiquette">Après l&apos;événement du {jourCourt(e.debut)}</span>
                 <b className="block truncate">{e.titre}</b>
-                <span className="text-sm text-encre-2">Bilan, compte rendu et photos</span>
+                <span className="text-sm text-encre-2">Bilan, compte rendu et photos{deQui(e.communaute)}</span>
               </span>
               <span className="shrink-0 text-sm font-bold text-lien">Faire le bilan →</span>
             </Link>
@@ -179,7 +182,7 @@ async function Contenu() {
                       </span>
                     </span>
                     <b className="text-[15px] leading-tight">{e.titre}</b>
-                    <span className="text-sm text-encre-2">{e.salle?.nom ?? "IFT"} · gérer, écrire aux inscrits, annuler</span>
+                    <span className="text-sm text-encre-2">{e.salle?.nom ?? "IFT"}{deQui(e.communaute)} · gérer, écrire aux inscrits, annuler</span>
                   </Link>
                 </li>
               ))}
