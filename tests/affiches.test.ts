@@ -117,18 +117,82 @@ describe("appel à Gemini (simulé)", () => {
     expect(corps.generationConfig.responseMimeType).toBe("application/json");
   });
 
-  it("renvoie null si Gemini répond une erreur ou ne répond pas", async () => {
+  // Réponse simulée par modèle : l'URL appelée dit quel modèle est essayé.
+  const modeleDe = (url: string) => /models\/([^:]+):/.exec(url)![1];
+  const succes = () => new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: '{"estAffiche": true, "titre": "Meetup IA"}' }] } }] }), { status: 200 });
+
+  it("passe au modèle suivant quand le quota est atteint, et le saute ensuite", async () => {
     vi.stubEnv("GEMINI_API_KEY", "cle-de-test");
+    vi.stubEnv("GEMINI_MODELES", "modele-a,modele-b,modele-c");
     vi.resetModules();
-    vi.stubGlobal("fetch", async () => new Response("quota", { status: 429 }));
+    const essais: string[] = [];
+    vi.stubGlobal("fetch", async (url: string) => {
+      essais.push(modeleDe(url));
+      return modeleDe(url) === "modele-a" ? new Response("quota", { status: 429 }) : succes();
+    });
+    const { lireAfficheParIA } = await import("@/lib/ia/gemini");
+    const erreur = vi.spyOn(console, "error").mockImplementation(() => {});
+    expect((await lireAfficheParIA(new ArrayBuffer(4), "image/jpeg"))?.champs.titre).toBe("Meetup IA");
+    expect(essais).toEqual(["modele-a", "modele-b"]);
+    // Envoi suivant : le modèle épuisé est en pause, on va directement au suivant.
+    essais.length = 0;
+    await lireAfficheParIA(new ArrayBuffer(4), "image/jpeg");
+    expect(essais).toEqual(["modele-b"]);
+    erreur.mockRestore();
+  });
+
+  it("passe aussi au suivant si un modèle est retiré, en panne ou trop lent", async () => {
+    vi.stubEnv("GEMINI_API_KEY", "cle-de-test");
+    vi.stubEnv("GEMINI_MODELES", "retire,en-panne,lent,bon");
+    vi.resetModules();
+    const essais: string[] = [];
+    vi.stubGlobal("fetch", async (url: string) => {
+      const m = modeleDe(url);
+      essais.push(m);
+      if (m === "retire") return new Response("introuvable", { status: 404 });
+      if (m === "en-panne") return new Response("indisponible", { status: 503 });
+      if (m === "lent") throw new DOMException("délai dépassé", "TimeoutError");
+      return succes();
+    });
+    const { lireAfficheParIA } = await import("@/lib/ia/gemini");
+    const erreur = vi.spyOn(console, "error").mockImplementation(() => {});
+    expect((await lireAfficheParIA(new ArrayBuffer(4), "image/jpeg"))?.champs.titre).toBe("Meetup IA");
+    expect(essais).toEqual(["retire", "en-panne", "lent", "bon"]);
+    erreur.mockRestore();
+  });
+
+  it("s'arrête tout de suite si la clé est refusée (les autres modèles diraient pareil)", async () => {
+    vi.stubEnv("GEMINI_API_KEY", "cle-de-test");
+    vi.stubEnv("GEMINI_MODELES", "modele-a,modele-b");
+    vi.resetModules();
+    const essais: string[] = [];
+    vi.stubGlobal("fetch", async (url: string) => {
+      essais.push(modeleDe(url));
+      return new Response("API key not valid", { status: 400 });
+    });
     const { lireAfficheParIA } = await import("@/lib/ia/gemini");
     const erreur = vi.spyOn(console, "error").mockImplementation(() => {});
     expect(await lireAfficheParIA(new ArrayBuffer(4), "image/jpeg")).toBeNull();
+    expect(essais).toEqual(["modele-a"]);
+    erreur.mockRestore();
+  });
+
+  it("renvoie null quand aucun modèle ne répond", async () => {
+    vi.stubEnv("GEMINI_API_KEY", "cle-de-test");
+    vi.resetModules();
     vi.stubGlobal("fetch", async () => {
       throw new Error("réseau coupé");
     });
+    const { lireAfficheParIA } = await import("@/lib/ia/gemini");
+    const erreur = vi.spyOn(console, "error").mockImplementation(() => {});
     expect(await lireAfficheParIA(new ArrayBuffer(4), "image/jpeg")).toBeNull();
     erreur.mockRestore();
+  });
+
+  it("met GEMINI_MODEL en tête de liste, sans doublon", async () => {
+    const { listeModeles } = await import("@/lib/ia/gemini");
+    expect(listeModeles({ GEMINI_MODELES: "a, b ,,c", GEMINI_MODEL: "b" } as unknown as NodeJS.ProcessEnv)).toEqual(["b", "a", "c"]);
+    expect(listeModeles({} as unknown as NodeJS.ProcessEnv)[0]).toBe("gemini-3.5-flash-lite");
   });
 
   afterEach(() => {

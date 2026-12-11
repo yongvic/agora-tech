@@ -5,7 +5,8 @@
 $ErrorActionPreference = "Stop"
 $racine = Split-Path -Parent $PSScriptRoot
 $fichierEnv = Join-Path $racine ".env"
-$modele = "gemini-3.5-flash-lite"
+# Même liste que src/lib/ia/gemini.ts : essayés dans l'ordre, le suivant prend le relais si le quota est atteint.
+$modeles = @("gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.8-flash", "gemini-4-hydrogen")
 
 $saisie = Read-Host "Colle la cle Gemini (aistudio.google.com)" -AsSecureString
 $cle = ([Runtime.InteropServices.Marshal]::PtrToStringBSTR([Runtime.InteropServices.Marshal]::SecureStringToBSTR($saisie))).Trim()
@@ -19,10 +20,12 @@ try {
   Write-Host "Google refuse cette cle (copie incomplete, ou cle desactivee). Rien n'a ete enregistre."
   exit 1
 }
-if (-not ($reponse.models | Where-Object { $_.name -eq "models/$modele" })) {
-  Write-Host "Cle valide, mais le modele $modele n'est pas propose a ce compte : la cle sera enregistree, signale-le a Claude."
+$proposes = @($reponse.models | ForEach-Object { $_.name -replace '^models/', '' })
+$disponibles = @($modeles | Where-Object { $proposes -contains $_ })
+if ($disponibles.Count -eq 0) {
+  Write-Host "Cle valide, mais aucun des modeles prevus n'est propose a ce compte : la cle sera enregistree, signale-le a Claude."
 } else {
-  Write-Host "OK : cle valide, modele $modele disponible."
+  Write-Host ("OK : cle valide. Modeles disponibles, dans l'ordre d'essai : " + ($disponibles -join ", "))
 }
 
 $lignes = @()

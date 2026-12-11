@@ -60,7 +60,7 @@ En local, `npm run build:local` construit sans toucher aux migrations.
 ### Affiches d'événements
 
 - **Stockage** : Vercel Blob, un espace public par site (`agora-tech-affiches` pour la production, `agora-tech-demo-affiches` pour la démo). Vercel ajoute lui-même `BLOB_READ_WRITE_TOKEN`. Sans ce jeton, l'étape « Affiche » n'apparaît pas.
-- **Lecture par l'IA** (préremplissage de la demande de salle) : ajouter `GEMINI_API_KEY` (clé gratuite sur aistudio.google.com) dans les réglages Vercel, puis redéployer. Facultatif : `GEMINI_MODEL` (par défaut `gemini-3.5-flash-lite`). Sans clé, l'affiche s'envoie quand même et la fiche se remplit à la main.
+- **Lecture par l'IA** (préremplissage de la demande de salle) : ajouter `GEMINI_API_KEY` (clé gratuite sur aistudio.google.com) dans les réglages Vercel, puis redéployer. Le script `scripts/gemini.ps1` le fait pour toi (clé vérifiée, écrite dans `.env` et dans Vercel, redéploiement). Modèles essayés dans l'ordre : `gemini-3.5-flash-lite`, `gemini-3.1-flash-lite`, `gemini-3.8-flash`, `gemini-4-hydrogen` ; quand l'un a atteint son quota (ou est retiré, en panne, trop lent), le suivant prend le relais, et le modèle épuisé est mis de côté 10 minutes. Liste réglable par `GEMINI_MODELES` (séparée par des virgules). Sans clé, l'affiche s'envoie quand même et la fiche se remplit à la main.
 - En local, `.env.local` ne doit contenir que le jeton de l'espace **démo**, jamais celui de la production.
 
 ## Démonstration
