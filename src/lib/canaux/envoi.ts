@@ -81,6 +81,11 @@ export async function envoyerDirect(destinataire: string, contenu: Contenu, cle:
     await tracer({ statut: "echec", erreur: "Envoi des emails non configuré." });
     return false;
   }
+  // Les liens personnels comptent aussi dans la limite de Gmail : au-delà, le compte serait bloqué pour tous.
+  if ((await envoyesSur24h()) >= QUOTA_JOUR) {
+    await tracer({ statut: "echec", erreur: "Quota journalier atteint : réessayer plus tard." });
+    return false;
+  }
   try {
     await transporteur().sendMail({ from: { name: "Agora Tech", address: process.env.GMAIL_USER! }, to: destinataire, subject: sujet, text: texte, html });
   } catch (e) {
@@ -115,9 +120,11 @@ function envoyerParGmail(m: Envoi) {
   });
 }
 
-// Emails partis (file et envois directs) sur les dernières 24 h : c'est ce que Gmail compte.
+// Emails partis ou en cours d'envoi (file et envois directs) sur les dernières 24 h : c'est ce que Gmail compte.
+// Les messages « envoi » (réservés par un autre traitement) comptent déjà : deux traitements simultanés
+// ne peuvent pas dépenser deux fois la même marge.
 export async function envoyesSur24h(maintenant = Date.now()) {
-  return db.fileMessage.count({ where: { statut: "envoye", canal: { in: ["email", "email_direct"] }, envoyeLe: { gt: new Date(maintenant - 24 * 3600_000) } } });
+  return db.fileMessage.count({ where: { statut: { in: ["envoye", "envoi"] }, canal: { in: ["email", "email_direct"] }, envoyeLe: { gt: new Date(maintenant - 24 * 3600_000) } } });
 }
 
 // Envoie les messages en attente, les critiques d'abord, sans dépasser le quota du jour.
@@ -130,7 +137,7 @@ export async function traiterFile(options: { limite?: number; envoyer?: (m: Envo
   // Un envoi resté « en cours » plus de 10 minutes (fonction interrompue) est remis en attente.
   await db.fileMessage.updateMany({ where: { statut: "envoi", envoyeLe: { lt: new Date(maintenant - 10 * 60_000) } }, data: { statut: "en_attente", envoyeLe: null } });
 
-  let restant = QUOTA_JOUR - (await envoyesSur24h(maintenant));
+  const restant = QUOTA_JOUR - (await envoyesSur24h(maintenant));
   const lot = await db.fileMessage.findMany({
     where: { statut: "en_attente", canal: "email", prochainEssai: { lte: new Date(maintenant) } },
     orderBy: [{ priorite: "asc" }, { createdAt: "asc" }],
@@ -141,8 +148,10 @@ export async function traiterFile(options: { limite?: number; envoyer?: (m: Envo
   let echecs = 0;
   let quotaAtteint = restant <= 0;
   for (const m of lot) {
+    // Recompté avant chaque message (un autre traitement peut tourner en même temps).
+    const libre = QUOTA_JOUR - (await envoyesSur24h(maintenant));
     // La lettre d'info laisse toujours de la place aux messages critiques du reste de la journée.
-    if (m.priorite >= PRIORITE.lettre && restant <= RESERVE_CRITIQUE) {
+    if (libre <= 0 || (m.priorite >= PRIORITE.lettre && libre <= RESERVE_CRITIQUE)) {
       quotaAtteint = true;
       break;
     }
@@ -179,7 +188,6 @@ export async function traiterFile(options: { limite?: number; envoyer?: (m: Envo
       console.error("File d'envoi : statut non enregistré après envoi", m.id, e);
     }
     envoyes++;
-    restant--;
   }
   return { envoyes, echecs, quotaAtteint };
 }

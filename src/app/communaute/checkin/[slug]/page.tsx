@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { evenementPourCheckin } from "@/lib/checkin";
 import { exigerRole } from "@/lib/session";
 import { EcranCheckin } from "./ecran";
+import { MiseEnCacheHorsLigne } from "@/components/service-worker";
 
 export const metadata: Metadata = { title: "Check-in" };
 
@@ -39,5 +40,10 @@ async function Contenu({ params }: Pick<PageProps<"/communaute/checkin/[slug]">,
       </p>
     );
   }
-  return <EcranCheckin evenementId={e.id} titre={e.titre} />;
+  return (
+    <>
+      <MiseEnCacheHorsLigne />
+      <EcranCheckin evenementId={e.id} titre={e.titre} />
+    </>
+  );
 }

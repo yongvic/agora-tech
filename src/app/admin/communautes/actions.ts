@@ -30,7 +30,9 @@ export async function decider(_e: EtatDecisionCommunaute, formData: FormData): P
   revalidatePath("/admin/communautes");
   if (!res.ok) return { message: res.message };
 
-  if (decision === "valider" || decision === "refuser") await notifierDecisionCommunaute(id, decision === "valider" ? "validee" : "refusee");
+  // « reactiver » depuis un refus valide aussi la communauté : le contact doit le savoir.
+  if (decision === "refuser") await notifierDecisionCommunaute(id, "refusee");
+  else if (decision === "valider" || (decision === "reactiver" && res.depuis === "refusee")) await notifierDecisionCommunaute(id, "validee");
   for (const slug of res.evenementsAnnules) {
     await notifierAnnulationParSlug(slug, true);
     updateTag(tagEvenement(slug));

@@ -13,12 +13,35 @@ export function EnregistrementServiceWorker() {
   return null;
 }
 
+// Même nom que CACHE_PAGES dans public/sw.js (préfixe + version).
+const PREFIXE_PAGES = "agora-pages-";
+const CACHE_PAGES = `${PREFIXE_PAGES}v1`;
+
 // À la déconnexion : les pages gardées pour le hors ligne (passeport, check-in) appartiennent au compte qui part.
+// Tous les caches de pages sont vidés, quelle que soit leur version.
 export async function viderPagesHorsLigne() {
   try {
     navigator.serviceWorker?.controller?.postMessage("vider-pages");
-    if ("caches" in window) await caches.delete("agora-pages-v1");
+    if ("caches" in window) for (const nom of await caches.keys()) if (nom.startsWith(PREFIXE_PAGES)) await caches.delete(nom);
   } catch {
     // Rien à vider.
   }
+}
+
+// Une page atteinte par un lien interne (navigation douce) ne passe pas par le service worker :
+// on la range explicitement dans le cache pour qu'elle se recharge sans réseau.
+export function MiseEnCacheHorsLigne() {
+  useEffect(() => {
+    if (process.env.NODE_ENV !== "production" || !("caches" in window) || !navigator.onLine) return;
+    caches
+      .open(CACHE_PAGES)
+      .then(async (cache) => {
+        const reponse = await fetch(location.pathname, { credentials: "same-origin", cache: "no-store" });
+        if (reponse.ok && !reponse.redirected) await cache.put(location.pathname, reponse);
+      })
+      .catch(() => {
+        // Sans cache disponible, la page reste utilisable en ligne.
+      });
+  }, []);
+  return null;
 }

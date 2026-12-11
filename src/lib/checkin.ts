@@ -159,7 +159,8 @@ export async function synchroniser(
         }
         userId = existant.id;
         nom = existant.name;
-      } else if (expressRestants <= 0) {
+      } else if (expressRestants <= 0 || plafondExpress(ev.capacite) - (await expressCrees(ev.id)) <= 0) {
+        // Recompté juste avant la création : un autre téléphone peut avoir créé des passeports entre-temps.
         // Plafond atteint : la personne doit créer son passeport elle-même (ou se faire scanner avec un QR).
         resultats.push({ cle: el.cle, etat: "plafond" });
         continue;

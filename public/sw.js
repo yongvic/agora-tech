@@ -1,7 +1,7 @@
 // Service worker d'Agora Tech : l'écran de check-in et le passeport (QR) restent utilisables sans réseau.
 // Volontairement minimal : seules ces deux pages et les fichiers statiques sont gardés sur le téléphone.
 // Jamais d'appel /api ni de requête autre que GET en cache. La déconnexion vide le cache des pages.
-const VERSION = "v1";
+const VERSION = "v1"; // à changer en même temps que CACHE_PAGES dans src/components/service-worker.tsx
 const CACHE_STATIQUE = `agora-statique-${VERSION}`;
 const CACHE_PAGES = `agora-pages-${VERSION}`;
 const PAGES_HORS_LIGNE = [/^\/communaute\/checkin\/[^/]+\/?$/, /^\/mon-espace\/passeport\/?$/];

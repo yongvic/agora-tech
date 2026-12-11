@@ -18,7 +18,7 @@ const VERS: Record<DecisionCommunaute, StatutCommunaute> = { valider: "validee",
 
 export const MOTIF_SUSPENSION = "Communauté suspendue par l'Institut français du Togo.";
 
-export type ResultatDecision = { ok: true; slug: string; evenementsAnnules: string[]; nonAnnules: number } | { ok: false; message: string };
+export type ResultatDecision = { ok: true; slug: string; depuis: StatutCommunaute; evenementsAnnules: string[]; nonAnnules: number } | { ok: false; message: string };
 
 export async function deciderCommunaute(
   id: string,
@@ -28,7 +28,7 @@ export async function deciderCommunaute(
 ): Promise<ResultatDecision> {
   const motif = options.motif?.trim() || undefined;
   if (decision === "refuser" && !motif) return { ok: false, message: "Le motif du refus est obligatoire." };
-  const communaute = await db.communaute.findUnique({ where: { id }, select: { slug: true, contactEmail: true } });
+  const communaute = await db.communaute.findUnique({ where: { id }, select: { slug: true, contactEmail: true, statut: true } });
   if (!communaute) return { ok: false, message: "Communauté introuvable." };
 
   const r = await db.communaute.updateMany({
@@ -59,5 +59,5 @@ export async function deciderCommunaute(
     // Cochés mais pas annulés ici : déjà annulés, déjà commencés ou d'une autre communauté.
     nonAnnules = options.evenementsAAnnuler.length - evenementsAnnules.length;
   }
-  return { ok: true, slug: communaute.slug, evenementsAnnules, nonAnnules };
+  return { ok: true, slug: communaute.slug, depuis: communaute.statut, evenementsAnnules, nonAnnules };
 }

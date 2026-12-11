@@ -118,9 +118,9 @@ export async function synchroniser(): Promise<ResultatSynchro> {
 }
 
 // À appeler après une modification dans le portail : la synchro part sans faire attendre la personne.
-// Une synchro relit les 4 tables : elle ne repart pas plus d'une fois toutes les 5 minutes (limite de débit
-// de Notion, durée des fonctions). Les modifications faites entre-temps partent à la suivante, ou au cron.
-const INTERVALLE_MIN_MS = 5 * 60_000;
+// Une synchro relit les 4 tables : une rafale de modifications (validation groupée, plusieurs salles) n'en
+// déclenche qu'une par minute. Une modification sautée part à la suivante, ou au cron quotidien.
+const INTERVALLE_MIN_MS = 60_000;
 export function synchroniserApres() {
   if (!notionActif) return;
   after(async () => {

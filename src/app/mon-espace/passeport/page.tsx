@@ -11,6 +11,7 @@ import { exigerRole } from "@/lib/session";
 import { changerLettre, nouveauQr } from "./actions";
 import { FormulaireProfil } from "./formulaire-profil";
 import { FormulaireCoordonnees, SuppressionCompte } from "./compte";
+import { MiseEnCacheHorsLigne } from "@/components/service-worker";
 
 export const metadata: Metadata = { title: "Mon passeport" };
 
@@ -50,6 +51,7 @@ async function Contenu() {
 
   return (
     <div className="mx-auto mt-5 grid max-w-md gap-5">
+      <MiseEnCacheHorsLigne />
       <div className="relative overflow-hidden rounded-[26px] bg-white text-[#14213d] shadow-[0_30px_60px_rgb(0_0_0/.35)]">
         <div aria-hidden className="h-[5px] bg-gradient-to-r from-[#c2410c] via-[#e2572b] to-[#3a5ba5]" />
         <div className="flex items-center justify-between px-6 pt-5">
