@@ -12,7 +12,8 @@
     "db:deploy": "prisma migrate deploy",
     "promouvoir": "node scripts/promouvoir.mjs",
     "build:local": "prisma generate && next build",
-    "test": "vitest run"
+    "test": "vitest run",
+    "demo": "node scripts/demo.mjs"
   },
   "dependencies": {
     "@notionhq/client": "^5.35.0",

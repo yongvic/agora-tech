@@ -1,8 +1,8 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { BoutonPilule, Champ, ChoixThemes, MessageErreur, ZoneTexte } from "@/components/ui";
-import { creerDemande, type EtatDemande } from "../actions";
+import { creerDemande, creneauxPris, type EtatDemande } from "../actions";
 
 type Option = { id: string; libelle: string };
 type SalleOption = { id: string; nom: string; capacite: number; equipements: string[] };
@@ -13,7 +13,7 @@ function Etape({ numero, titre, children }: { numero: number; titre: string; chi
   return (
     <fieldset className="grid gap-4 rounded-carte bg-surface p-5 shadow-carte">
       <legend className="sr-only">{titre}</legend>
-      <p className="flex items-center gap-3">
+      <p aria-hidden className="flex items-center gap-3">
         <span className="grid h-8 w-8 place-items-center rounded-full bg-laterite font-mono text-sm font-bold text-white">{numero}</span>
         <span className="font-titre text-xl font-bold uppercase">{titre}</span>
       </p>
@@ -39,6 +39,21 @@ export function FormulaireDemande({
   const v = (k: string) => (typeof etat.valeurs?.[k] === "string" ? (etat.valeurs[k] as string) : undefined);
   const [salleId, setSalleId] = useState(v("salleId") ?? "");
   const salle = salles.find((s) => s.id === salleId);
+  // Créneaux déjà pris de la salle choisie, le jour choisi : le conflit se voit avant l'envoi, pas après.
+  const [debut, setDebut] = useState(v("debut") ?? "");
+  const jour = debut.slice(0, 10);
+  const [pris, setPris] = useState<{ cle: string; creneaux: Awaited<ReturnType<typeof creneauxPris>> } | null>(null);
+  useEffect(() => {
+    if (!salleId || !/^\d{4}-\d{2}-\d{2}$/.test(jour)) return;
+    let actif = true;
+    creneauxPris(salleId, jour)
+      .then((c) => actif && setPris({ cle: `${salleId}|${jour}`, creneaux: c }))
+      .catch(() => actif && setPris(null));
+    return () => {
+      actif = false;
+    };
+  }, [salleId, jour]);
+  const creneaux = pris?.cle === `${salleId}|${jour}` ? pris.creneaux : null;
 
   return (
     <form action={action} className="grid gap-4" noValidate>
@@ -47,7 +62,7 @@ export function FormulaireDemande({
       <Etape numero={1} titre="Date et salle">
         {communautes.length > 1 ? (
           <div className="grid gap-1.5">
-            <label htmlFor="communauteId" className="etiquette">Communauté</label>
+            <label htmlFor="communauteId" className="libelle">Communauté</label>
             <select key={`c-${v("communauteId") ?? ""}`} id="communauteId" name="communauteId" defaultValue={v("communauteId")} className={classeSelect}>
               {communautes.map((c) => (
                 <option key={c.id} value={c.id}>{c.libelle}</option>
@@ -58,7 +73,7 @@ export function FormulaireDemande({
           <input type="hidden" name="communauteId" value={communautes[0]?.id ?? ""} />
         )}
         <div className="grid gap-1.5">
-          <label htmlFor="salleId" className="etiquette">Salle</label>
+          <label htmlFor="salleId" className="libelle">Salle</label>
           <select
             key={`s-${v("salleId") ?? ""}`}
             id="salleId"
@@ -79,10 +94,23 @@ export function FormulaireDemande({
           {etat.erreurs?.salleId && <p className="text-xs font-semibold text-danger">{etat.erreurs.salleId}</p>}
         </div>
         <div className="grid gap-3 sm:grid-cols-3">
-          <Champ label="Début" name="debut" type="datetime-local" required defaultValue={v("debut")} erreur={etat.erreurs?.debut} />
+          <Champ label="Début" name="debut" type="datetime-local" required defaultValue={v("debut")} onChange={(e) => setDebut(e.target.value)} erreur={etat.erreurs?.debut} />
           <Champ label="Fin" name="fin" type="datetime-local" required defaultValue={v("fin")} erreur={etat.erreurs?.fin} />
           <Champ label="Montage (facultatif)" name="montageDebut" type="datetime-local" defaultValue={v("montageDebut")} erreur={etat.erreurs?.montageDebut} aide="Arrivée pour installer la salle." />
         </div>
+        {salle && creneaux && (
+          <div role="status" className={`rounded-xl px-3.5 py-2.5 text-sm ${creneaux.length ? "bg-alerte-doux" : "bg-ift-doux"}`}>
+            {creneaux.length === 0 ? (
+              <>{salle.nom} est libre toute la journée.</>
+            ) : (
+              <>
+                <b>{salle.nom} ce jour-là :</b>{" "}
+                {creneaux.map((c) => `${c.debut} à ${c.fin} (${c.statut === "reservee" ? "réservée" : "demande en examen"})`).join(", ")}. Choisis un horaire en dehors
+                des créneaux réservés.
+              </>
+            )}
+          </div>
+        )}
         <p className="text-xs text-encre-2">Heures de Lomé. Demande au moins 24 h à l&apos;avance.</p>
       </Etape>
 
@@ -90,7 +118,7 @@ export function FormulaireDemande({
         <Champ label="Titre" name="titre" required defaultValue={v("titre")} erreur={etat.erreurs?.titre} />
         <div className="grid gap-3 sm:grid-cols-[1fr_160px]">
           <div className="grid gap-1.5">
-            <label htmlFor="format" className="etiquette">Format</label>
+            <label htmlFor="format" className="libelle">Format</label>
             <select key={`f-${v("format") ?? ""}`} id="format" name="format" defaultValue={v("format") ?? ""} aria-invalid={etat.erreurs?.format ? true : undefined} className={classeSelect}>
               <option value="">Choisir…</option>
               {formats.map((f) => (

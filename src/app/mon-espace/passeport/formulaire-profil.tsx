@@ -9,7 +9,7 @@ type Choix = Record<string, string>;
 function Groupe({ nom, legende, choix, valeur }: { nom: string; legende: string; choix: Choix; valeur?: string | null }) {
   return (
     <fieldset className="grid gap-2">
-      <legend className="etiquette mb-1">{legende}</legend>
+      <legend className="libelle mb-1">{legende}</legend>
       <div className="flex flex-wrap gap-2">
         {Object.entries(choix).map(([cle, libelle]) => (
           <label key={cle} className="cursor-pointer">

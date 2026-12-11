@@ -5,7 +5,7 @@ import { lireSession } from "@/lib/session";
 import { GrilleCommunautes } from "@/components/communautes";
 import { ProchainsEvenements } from "@/components/agenda";
 import { Chargement } from "@/components/chargement";
-import { LienCompte } from "@/components/entete-public";
+import { LienCompte, LiensPublics, NavigationMobile, PiedDePage } from "@/components/entete-public";
 import { listerCommunautesPubliques, THEMES } from "@/lib/communautes";
 import { FormulaireCandidature } from "./candidature/formulaire";
 import { FilActivite } from "@/components/animation";
@@ -41,26 +41,17 @@ export default function Accueil() {
       <header className="rounded-b-[34px] bg-bloc px-5 pb-8 text-sur-bloc sm:px-10">
         <div className="mx-auto flex max-w-6xl items-center justify-between py-5">
           <Logo surBloc />
-          <nav aria-label="Navigation principale" className="flex items-center gap-2 text-sm font-semibold">
-            <Link href="/agenda" className="hidden rounded-full px-4 py-2.5 text-sur-bloc/80 hover:text-sur-bloc sm:inline-block">
-              Agenda
-            </Link>
-            <Link href="/communautes" className="hidden rounded-full px-4 py-2.5 text-sur-bloc/80 hover:text-sur-bloc sm:inline-block">
-              Communautés
-            </Link>
-            <Link href="/opportunites" className="hidden rounded-full px-4 py-2.5 text-sur-bloc/80 hover:text-sur-bloc lg:inline-block">
-              Opportunités
-            </Link>
-            <Link href="/trophees" className="hidden rounded-full px-4 py-2.5 text-sur-bloc/80 hover:text-sur-bloc lg:inline-block">
-              Trophées
-            </Link>
+          <nav aria-label="Navigation de l'en-tête" className="flex items-center gap-1 text-sm font-semibold">
+            <LiensPublics surBloc />
             <BoutonTheme className="text-sur-bloc/80 hover:text-sur-bloc" />
-            <Link href="/recherche" aria-label="Rechercher" className="grid h-10 w-10 place-items-center rounded-full text-sur-bloc/80 hover:text-sur-bloc">
+            <Link href="/recherche" aria-label="Rechercher" className="hidden h-11 w-11 place-items-center rounded-full text-sur-bloc/80 hover:text-sur-bloc sm:grid">
               <svg aria-hidden viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
             </Link>
-            <Suspense fallback={<span className="inline-block h-10 w-28 rounded-full bg-sur-bloc/10" />}>
-              <LienCompte />
-            </Suspense>
+            <span className="hidden sm:inline">
+              <Suspense fallback={<span className="inline-block h-11 w-28 rounded-full bg-sur-bloc/10" />}>
+                <LienCompte />
+              </Suspense>
+            </span>
           </nav>
         </div>
         <div className="mx-auto max-w-6xl pt-6 pb-2 sm:pt-12">
@@ -132,19 +123,10 @@ export default function Accueil() {
         </section>
       </main>
 
-      <footer className="border-t border-trait px-5 py-6 sm:px-10">
-        <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-2 text-sm text-encre-2">
-          <span>Agora Tech · avec l&apos;Institut français du Togo</span>
-          <span className="flex gap-4">
-            <Link href="/confidentialite">Confidentialité</Link>
-            <Link href="/conditions">Conditions</Link>
-            <Link href="/partenaire/devenir">Devenir partenaire</Link>
-            <a href="https://github.com/yongvic/agora-tech" className="etiquette">
-              Code open source
-            </a>
-          </span>
-        </div>
-      </footer>
+      <PiedDePage />
+      <Suspense fallback={null}>
+        <NavigationMobile />
+      </Suspense>
     </>
   );
 }

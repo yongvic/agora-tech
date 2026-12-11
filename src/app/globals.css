@@ -23,6 +23,7 @@
   --danger: #b91c1c;
   --danger-doux: #fbe7e7;
   --lien: #c2410c;
+  --accent-titre: #c2410c;
 }
 
 /* Mode sombre : suit l'appareil (« Auto »), ou le choix fait avec le bouton (data-theme sur <html>). */
@@ -39,6 +40,7 @@
     --alerte-doux: #3a2a12;
     --danger-doux: #3a1616;
     --lien: #f2915f;
+    --accent-titre: #e8682f;
   }
 }
 :root[data-theme="dark"] {
@@ -53,6 +55,7 @@
   --alerte-doux: #3a2a12;
   --danger-doux: #3a1616;
   --lien: #f2915f;
+  --accent-titre: #e8682f;
 }
 
 @theme inline {
@@ -99,17 +102,29 @@ body {
 }
 .titre em {
   font-style: normal;
+  /* Fond clair : latérite foncée (4,7:1, lisible aussi sur les titres moyens). Fond sombre : latérite vive. */
+  color: var(--accent-titre);
+}
+.bg-bloc .titre em {
   color: var(--laterite-vif);
 }
 
-/* Étiquettes et données : monospace en petites capitales espacées. */
+/* Étiquettes et données (dates, numéros, compteurs) : monospace en capitales espacées, 12 px minimum. */
 .etiquette {
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--encre-2);
+}
+
+/* Libellé d'un champ de formulaire : une phrase lisible (14 px), pas une étiquette technique. */
+.libelle {
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--encre);
 }
 
 :focus-visible {
@@ -121,5 +136,12 @@ body {
   * {
     transition: none !important;
     animation: none !important;
+  }
+}
+
+/* Barre de navigation du bas (téléphone) : le contenu ne passe jamais dessous. */
+@media (width < 40rem) {
+  body:has(.barre-bas) {
+    padding-bottom: calc(4rem + env(safe-area-inset-bottom));
   }
 }

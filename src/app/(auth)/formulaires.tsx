@@ -151,7 +151,7 @@ export function BoutonGoogle({ suite, action }: { suite?: string; action: (formD
 
 export function Separateur() {
   return (
-    <p className="my-5 flex items-center gap-3 font-mono text-[11px] uppercase text-encre-2">
+    <p className="my-5 flex items-center gap-3 font-mono text-xs uppercase text-encre-2">
       <span className="h-px flex-1 bg-trait" />
       ou
       <span className="h-px flex-1 bg-trait" />

@@ -8,7 +8,7 @@ export function Logo({ surBloc = false }: { surBloc?: boolean }) {
       <span className="font-titre text-[22px] font-extrabold uppercase tracking-wide">
         Agora<span className="text-laterite-vif">.</span>Tech
       </span>
-      <span className={`mt-1 flex items-center gap-1.5 text-[11px] ${surBloc ? "text-sur-bloc/70" : "text-encre-2"}`}>
+      <span className={`mt-1 flex items-center gap-1.5 text-xs ${surBloc ? "text-sur-bloc/70" : "text-encre-2"}`}>
         <span aria-hidden className="h-2.5 w-3.5 rounded-[2px] border-[1.5px] border-ift" />
         avec l&apos;Institut français du Togo
       </span>
@@ -79,7 +79,7 @@ export function Champ({
   const id = props.id ?? props.name;
   return (
     <div className="grid gap-1.5">
-      <label htmlFor={id} className="etiquette">
+      <label htmlFor={id} className="libelle">
         {label}
       </label>
       <input
@@ -120,7 +120,7 @@ export function ZoneTexte({
   const id = props.id ?? props.name;
   return (
     <div className="grid gap-1.5">
-      <label htmlFor={id} className="etiquette">
+      <label htmlFor={id} className="libelle">
         {label}
       </label>
       <textarea
@@ -157,7 +157,7 @@ export function ChoixThemes({
 }) {
   return (
     <fieldset className="grid gap-2" aria-describedby={erreur ? "themes-erreur" : undefined}>
-      <legend className="etiquette mb-1.5">Thèmes (1 à 5)</legend>
+      <legend className="libelle mb-1.5">Thèmes (1 à 5)</legend>
       <div className="flex flex-wrap gap-2">
         {themes.map((t) => (
           <label key={t} className="cursor-pointer">

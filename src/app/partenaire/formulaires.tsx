@@ -26,7 +26,7 @@ export function FormulaireCandidature() {
       <Champ label="Secteur" name="secteur" placeholder="Télécoms, banque, ONG, école..." erreur={e.secteur} />
       <Champ label="Site web" name="siteWeb" type="url" placeholder="https://" erreur={e.siteWeb} aide="Facultatif" />
       <div className="grid gap-1.5">
-        <label htmlFor="description" className="etiquette">
+        <label htmlFor="description" className="libelle">
           Présentation et soutien envisagé
         </label>
         <textarea id="description" name="description" rows={5} className={zone} />
@@ -52,7 +52,7 @@ export function FormulaireSoutien({ communautes, types }: { communautes: { id: s
       {etat.ok && <MessageSucces>Proposition envoyée aux responsables de la communauté.</MessageSucces>}
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="grid gap-1.5">
-          <label htmlFor="communauteId" className="etiquette">
+          <label htmlFor="communauteId" className="libelle">
             Communauté
           </label>
           <select id="communauteId" name="communauteId" defaultValue="" className="min-h-12 rounded-xl border-[1.5px] border-trait bg-surface px-3">
@@ -66,7 +66,7 @@ export function FormulaireSoutien({ communautes, types }: { communautes: { id: s
           {e.communauteId && <p className="text-xs font-semibold text-danger">{e.communauteId}</p>}
         </div>
         <div className="grid gap-1.5">
-          <label htmlFor="type" className="etiquette">
+          <label htmlFor="type" className="libelle">
             Type de soutien
           </label>
           <select id="type" name="type" defaultValue="financement" className="min-h-12 rounded-xl border-[1.5px] border-trait bg-surface px-3">
@@ -79,7 +79,7 @@ export function FormulaireSoutien({ communautes, types }: { communautes: { id: s
         </div>
       </div>
       <div className="grid gap-1.5">
-        <label htmlFor="message" className="etiquette">
+        <label htmlFor="message" className="libelle">
           Message
         </label>
         <textarea id="message" name="message" rows={4} className={zone} placeholder="Ce que vous proposez, pour quel type d'événement, à quelles conditions." />

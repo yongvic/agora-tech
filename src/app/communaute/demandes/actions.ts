@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { annulerEvenementPublie, changerStatutDemande, schemaDemande, validerEtPublier } from "@/lib/demandes";
-import { conflitsSalle, heure, jourCourt, tagEvenement, TAG_EVENEMENTS } from "@/lib/evenements";
+import { conflitsSalle, heure, jourCourt, occupationJour, tagEvenement, TAG_EVENEMENTS } from "@/lib/evenements";
 import { exigerRole } from "@/lib/session";
 import { synchroniserApres } from "@/lib/notion/sync";
 import { notifierAnnulationParSlug, notifierNouvelleDemande, notifierReponseContreProposition } from "@/lib/canaux/notifications";
@@ -130,4 +130,19 @@ export async function annulerEvenement(_e: EtatAnnulation, formData: FormData): 
   updateTag(TAG_EVENEMENTS);
   updateTag(tagEvenement(res.slug));
   return {};
+}
+
+// Créneaux déjà pris d'une salle sur une journée, pendant la saisie d'une demande (lecture seule).
+// Seules les heures sont renvoyées : un responsable ne voit pas quelles autres communautés réservent.
+export async function creneauxPris(salleId: string, jour: string): Promise<{ debut: string; fin: string; statut: "reservee" | "en_examen" }[]> {
+  await exigerRole("responsable", "admin_ift");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(jour) || !salleId) return [];
+  const debutJour = new Date(`${jour}T00:00:00Z`);
+  if (Number.isNaN(debutJour.getTime())) return [];
+  const occupation = await occupationJour([salleId], debutJour);
+  return occupation.map((o) => ({
+    debut: heure(o.montageDebut ?? o.debut),
+    fin: heure(o.fin),
+    statut: o.statut === "validee" ? ("reservee" as const) : ("en_examen" as const),
+  }));
 }

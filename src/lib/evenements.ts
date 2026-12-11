@@ -153,6 +153,15 @@ export const moisCourt = (d: Date) => fmtMois.format(d).replace(".", "");
 export const jourDuMois = (d: Date) => d.getUTCDate();
 export const plage = (debut: Date, fin: Date) => `${heure(debut)} à ${heure(fin)}`;
 
+// Moment dit comme on le dit à voix haute : « En ce moment », « Aujourd'hui à 18 h 00 », « Demain à 9 h 00 »,
+// sinon la date courte. Lomé = UTC : les jours se comparent en UTC.
+export function momentRelatif(debut: Date, maintenant: number, fin?: Date) {
+  if (debut.getTime() <= maintenant && (!fin || fin.getTime() > maintenant)) return "En ce moment";
+  const jours = Math.floor(debut.getTime() / 86_400_000) - Math.floor(maintenant / 86_400_000);
+  const jour = jours === 0 ? "Aujourd'hui" : jours === 1 ? "Demain" : jourCourt(debut);
+  return `${jour} à ${heure(debut)}`;
+}
+
 // Heure actuelle (composants serveur rendus à chaque requête, après `await io()`).
 export function maintenantMs() {
   return Date.now();

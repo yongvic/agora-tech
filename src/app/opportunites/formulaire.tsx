@@ -37,7 +37,7 @@ export function FormulaireOpportunite({ themes }: { themes: readonly string[] })
       <Champ label="Titre" name="titre" placeholder="Appel à projets numérique 2027" erreur={e.titre} />
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="grid gap-1.5">
-          <label htmlFor="type" className="etiquette">
+          <label htmlFor="type" className="libelle">
             Type
           </label>
           <select id="type" name="type" defaultValue="appel_projets" className="min-h-12 rounded-xl border-[1.5px] border-trait bg-surface px-3">
@@ -51,7 +51,7 @@ export function FormulaireOpportunite({ themes }: { themes: readonly string[] })
         <Champ label="Date limite" name="dateLimite" type="date" erreur={e.dateLimite} aide="Facultatif" />
       </div>
       <div className="grid gap-1.5">
-        <label htmlFor="description" className="etiquette">
+        <label htmlFor="description" className="libelle">
           Description
         </label>
         <textarea id="description" name="description" rows={5} className="rounded-xl border-[1.5px] border-trait bg-surface px-3.5 py-2.5" />

@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { io } from "next/cache";
 import { Chargement } from "@/components/chargement";
-import { EntetePublic } from "@/components/entete-public";
+import { EntetePublic, PiedDePage } from "@/components/entete-public";
 import { libellePlaces } from "@/components/evenements";
 import { Carte, Monogramme } from "@/components/ui";
 import { db } from "@/lib/db";
@@ -29,6 +29,7 @@ export default function PageEvenement({ params }: PageProps<"/evenements/[slug]"
       <Suspense fallback={<div className="mx-auto w-full max-w-5xl px-5 py-10"><Chargement /></div>}>
         <Contenu params={params} />
       </Suspense>
+      <PiedDePage />
     </>
   );
 }
@@ -44,21 +45,18 @@ async function Contenu({ params }: Pick<PageProps<"/evenements/[slug]">, "params
 
   return (
     <main className="flex-1">
-      <div className="rounded-b-[34px] bg-bloc bg-[radial-gradient(300px_200px_at_80%_20%,rgb(226_87_43/.5),transparent_70%),radial-gradient(260px_220px_at_10%_100%,rgb(58_91_165/.6),transparent_70%)] px-5 pt-10 pb-24 text-sur-bloc sm:px-10">
+      <div className="rounded-b-[34px] bg-bloc bg-[radial-gradient(300px_200px_at_80%_20%,rgb(226_87_43/.5),transparent_70%),radial-gradient(260px_220px_at_10%_100%,rgb(58_91_165/.6),transparent_70%)] px-5 pt-6 pb-20 text-sur-bloc sm:px-10 sm:pt-10 sm:pb-24">
         <div className="mx-auto max-w-5xl">
           <p className="etiquette !text-sur-bloc/70">
             {e.format} · {e.themes.join(" · ")}
           </p>
           <h1 className="titre mt-3 max-w-3xl text-4xl sm:text-6xl">{e.titre}</h1>
-          <div className="mt-5">
-            <Partage slug={e.slug} titre={e.titre} />
-          </div>
           {e.statut === "annule" && <p className="mt-4 inline-block rounded-full bg-danger px-3 py-1 text-sm font-bold">Événement annulé</p>}
           {termine && e.statut !== "annule" && <p className="mt-4 inline-block rounded-full bg-sur-bloc/15 px-3 py-1 font-mono text-xs font-semibold uppercase">Terminé</p>}
         </div>
       </div>
 
-      <div className="mx-auto -mt-16 grid w-full max-w-5xl gap-5 px-5 pb-12 sm:px-10 lg:grid-cols-[1.5fr_1fr] lg:items-start">
+      <div className="mx-auto -mt-14 grid w-full max-w-5xl grid-cols-1 gap-5 px-5 pb-12 sm:px-10 lg:grid-cols-[1.5fr_1fr] lg:items-start">
         <div className="grid gap-5">
           <Carte className="grid gap-4 p-5 sm:grid-cols-3">
             <Info titre={jourLong(e.debut)} sous="Date" />
@@ -84,14 +82,15 @@ async function Contenu({ params }: Pick<PageProps<"/evenements/[slug]">, "params
           {apres && <Apres apres={apres} />}
         </div>
 
-        <Carte className="grid gap-4 p-5 lg:sticky lg:top-6">
+        {/* Sur téléphone, l'inscription vient juste sous le titre : c'est l'action principale de la page. */}
+        <Carte className="order-first grid gap-4 p-5 lg:order-none lg:sticky lg:top-6">
           <div>
             <div className="flex items-baseline justify-between">
               <b className="font-titre text-3xl font-extrabold">
                 {inscrits}
                 <span className="text-lg text-encre-2"> / {e.capacite}</span>
               </b>
-              <span className="font-mono text-[11px] font-semibold uppercase">{libellePlaces(e.capacite, inscrits)}</span>
+              <span className="font-mono text-xs font-semibold uppercase">{libellePlaces(e.capacite, inscrits)}</span>
             </div>
             <div className="mt-2 h-2 overflow-hidden rounded-full bg-trait">
               <div className="h-full rounded-full bg-laterite" style={{ width: `${remplissage}%` }} />
@@ -108,8 +107,12 @@ async function Contenu({ params }: Pick<PageProps<"/evenements/[slug]">, "params
           ) : (
             <p className="text-sm text-encre-2">Les inscriptions sont fermées.</p>
           )}
-          {apres && apres.presents > 0 && <p className="font-mono text-[11px] uppercase text-encre-2">{apres.presents} présent{apres.presents > 1 ? "s" : ""} vérifié{apres.presents > 1 ? "s" : ""} à l&apos;entrée</p>}
+          {apres && apres.presents > 0 && <p className="font-mono text-xs uppercase text-encre-2">{apres.presents} présent{apres.presents > 1 ? "s" : ""} vérifié{apres.presents > 1 ? "s" : ""} à l&apos;entrée</p>}
           <p className="text-xs text-encre-2">Inscription gratuite. Accueil 30 minutes avant, à partir de {heure(new Date(e.debut.getTime() - 30 * 60_000))}.</p>
+          <div className="border-t border-trait pt-3">
+            <p className="libelle mb-2">Inviter quelqu&apos;un</p>
+            <Partage slug={e.slug} titre={e.titre} />
+          </div>
         </Carte>
       </div>
     </main>

@@ -105,7 +105,7 @@ async function Contenu({ params }: { params: PageProps<"/admin/conventions/[nume
                 })}
               </ul>
             )}
-            <p className="mt-3 font-mono text-[11px] text-encre-2">Mesuré sur les événements publiés depuis la date d&apos;effet.</p>
+            <p className="mt-3 font-mono text-xs text-encre-2">Mesuré sur les événements publiés depuis la date d&apos;effet.</p>
           </Carte>
 
           {c.notes && (

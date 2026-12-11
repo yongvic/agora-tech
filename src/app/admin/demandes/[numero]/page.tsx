@@ -110,7 +110,7 @@ async function Contenu({ params }: Pick<PageProps<"/admin/demandes/[numero]">, "
           </div>
           <div className="mt-4 grid grid-cols-[100px_minmax(0,1fr)] items-center gap-x-2 gap-y-2.5 text-xs">
             <span />
-            <div className="relative h-4 font-mono text-[9.5px] text-encre-2">
+            <div className="relative h-4 font-mono text-xs text-encre-2">
               {[8, 10, 12, 14, 16, 18, 20, 22].map((h) => (
                 <span key={h} className="absolute -translate-x-1/2" style={{ left: `${((h - H_DEBUT) / (H_FIN - H_DEBUT)) * 100}%` }}>
                   {h}h
@@ -136,7 +136,7 @@ async function Contenu({ params }: Pick<PageProps<"/admin/demandes/[numero]">, "
                           style={{ left: `${position(debut)}%`, width: `${Math.max(2, position(o.fin) - position(debut))}%` }}
                         >
                           <span className="block truncate font-semibold">{o.titre}</span>
-                          <span className="block truncate font-mono text-[9px]">{heure(o.debut)}</span>
+                          <span className="block truncate font-mono text-xs">{heure(o.debut)}</span>
                         </div>
                       );
                     })}
@@ -144,13 +144,13 @@ async function Contenu({ params }: Pick<PageProps<"/admin/demandes/[numero]">, "
               </div>
             ))}
           </div>
-          <p className="mt-3 flex flex-wrap gap-4 font-mono text-[10px] text-encre-2">
+          <p className="mt-3 flex flex-wrap gap-4 font-mono text-xs text-encre-2">
             <span><i className="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-ift" />RÉSERVÉ</span>
             <span><i className="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-laterite" />CETTE DEMANDE</span>
             <span><i className="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-alerte" />AUTRE DEMANDE EN ATTENTE</span>
           </p>
           {d.statut === "en_attente" && (
-            <p className={`mt-2 font-mono text-[11px] font-semibold ${conflits.length ? "text-danger" : "text-succes"}`}>
+            <p className={`mt-2 font-mono text-xs font-semibold ${conflits.length ? "text-danger" : "text-succes"}`}>
               {conflits.length ? `CONFLIT AVEC ${conflits.map((c) => numeroDemande(c.numero)).join(", ")}` : "AUCUN CONFLIT SUR CE CRÉNEAU"}
             </p>
           )}

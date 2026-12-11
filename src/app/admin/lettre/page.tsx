@@ -80,11 +80,11 @@ async function Contenu() {
           <form action={enregistrer} className="mt-3 grid gap-3">
             <input type="hidden" name="id" value={brouillon.id} />
             <label className="grid gap-1.5">
-              <span className="etiquette">Objet</span>
+              <span className="libelle">Objet</span>
               <input name="sujet" defaultValue={brouillon.sujet} className="min-h-12 rounded-xl border-[1.5px] border-trait bg-surface px-3.5" />
             </label>
             <label className="grid gap-1.5">
-              <span className="etiquette">Texte (une ligne vide sépare les paragraphes)</span>
+              <span className="libelle">Texte (une ligne vide sépare les paragraphes)</span>
               <textarea name="contenu" defaultValue={brouillon.contenu} rows={16} className="rounded-xl border-[1.5px] border-trait bg-surface px-3.5 py-3 font-mono text-[13px]" />
             </label>
             <div className="flex flex-wrap gap-2">

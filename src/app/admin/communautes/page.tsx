@@ -115,7 +115,7 @@ async function Contenu({ searchParams }: Pick<PageProps<"/admin/communautes">, "
             key={o.statut}
             href={`/admin/communautes?statut=${o.statut}`}
             aria-current={o.statut === statut ? "page" : undefined}
-            className={`inline-flex min-h-11 items-center rounded-full px-3.5 font-mono text-[11px] font-semibold uppercase ${
+            className={`inline-flex min-h-11 items-center rounded-full px-3.5 font-mono text-xs font-semibold uppercase ${
               o.statut === statut ? "bg-bloc text-sur-bloc" : "text-encre-2"
             }`}
           >
@@ -140,7 +140,7 @@ async function Contenu({ searchParams }: Pick<PageProps<"/admin/communautes">, "
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <h2 className="font-titre text-xl font-bold uppercase">{c.nom}</h2>
-                      <span className={`rounded-full px-2.5 py-1 font-mono text-[10.5px] font-semibold uppercase ${STYLE_STATUT[c.statut]}`}>
+                      <span className={`rounded-full px-2.5 py-1 font-mono text-xs font-semibold uppercase ${STYLE_STATUT[c.statut]}`}>
                         {ONGLETS.find((o) => o.statut === c.statut)?.libelle.replace(/s$/, "")}
                       </span>
                     </div>
@@ -207,7 +207,7 @@ async function Contenu({ searchParams }: Pick<PageProps<"/admin/communautes">, "
                       <FormulaireDecision className="mt-2 grid gap-2">
                         <input type="hidden" name="id" value={c.id} />
                         <input type="hidden" name="decision" value="refuser" />
-                        <label htmlFor={`motif-${c.id}`} className="etiquette">
+                        <label htmlFor={`motif-${c.id}`} className="libelle">
                           Motif (gardé dans la fiche)
                         </label>
                         <textarea id={`motif-${c.id}`} name="motif" required rows={3} maxLength={500} className="rounded-xl border-[1.5px] border-trait bg-surface p-2 text-sm" />
@@ -232,7 +232,7 @@ async function Contenu({ searchParams }: Pick<PageProps<"/admin/communautes">, "
                           <p className="text-xs text-encre-2">Aucun événement à venir.</p>
                         ) : (
                           <fieldset className="grid gap-1.5">
-                            <legend className="etiquette mb-1">Événements à venir à annuler (les inscrits sont prévenus)</legend>
+                            <legend className="libelle mb-1">Événements à venir à annuler (les inscrits sont prévenus)</legend>
                             {(aVenir.get(c.id) ?? []).map((e) => (
                               <label key={e.id} className="flex min-h-11 items-center gap-2 text-sm">
                                 <input type="checkbox" name="annuler" value={e.id} className="h-5 w-5 shrink-0 accent-danger" />

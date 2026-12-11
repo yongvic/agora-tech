@@ -1,24 +1,51 @@
 import { io } from "next/cache";
 import Link from "next/link";
-import { ListeEvenements } from "@/components/evenements";
-import { Carte } from "@/components/ui";
-import { evenementsAVenir, evenementsDuMois, heure } from "@/lib/evenements";
+import { ListeParJour } from "@/components/evenements";
+import { evenementsAVenir, evenementsDuMois, heure, maintenantMs } from "@/lib/evenements";
 
-// Événements à venir (lecture en cache par heure ; l'heure courante est lue à chaque requête).
-export async function ProchainsEvenements({ limite, vide }: { limite: number; vide: string }) {
+// Au-delà de ce nombre d'événements à venir, les filtres par thème aident à trouver ; en dessous, ils encombrent.
+const SEUIL_FILTRES = 8;
+
+// Événements à venir, rangés par jour (lecture en cache par heure ; l'heure courante est lue à chaque requête).
+export async function ProchainsEvenements({ limite, vide, theme, filtres = false }: { limite: number; vide: string; theme?: string; filtres?: boolean }) {
   await io();
   const maintenant = new Date();
   maintenant.setUTCMinutes(0, 0, 0);
-  const evenements = await evenementsAVenir(maintenant.toISOString(), limite);
-  if (evenements.length === 0) {
+  const tous = await evenementsAVenir(maintenant.toISOString(), limite);
+  if (tous.length === 0) {
     return (
-      <Carte className="p-6">
-        <p className="etiquette">Bientôt</p>
-        <p className="mt-2 text-encre-2">{vide}</p>
-      </Carte>
+      <div className="rounded-carte bg-surface p-5 shadow-carte">
+        <p className="font-semibold">Aucun événement à venir pour l&apos;instant</p>
+        <p className="mt-1 text-sm text-encre-2">{vide}</p>
+      </div>
     );
   }
-  return <ListeEvenements evenements={evenements} />;
+  const themes = [...new Set(tous.flatMap((e) => e.themes))].sort();
+  const choisi = theme && themes.includes(theme) ? theme : undefined;
+  const evenements = choisi ? tous.filter((e) => e.themes.includes(choisi)) : tous;
+  const montrerFiltres = filtres && tous.length >= SEUIL_FILTRES && themes.length > 1;
+  return (
+    <>
+      {montrerFiltres && (
+        <nav aria-label="Filtrer par thème" className="-mx-5 mb-4 overflow-x-auto px-5 [scrollbar-width:none]">
+          <ul className="flex gap-1.5">
+            {[undefined, ...themes].map((t) => (
+              <li key={t ?? "tous"} className="shrink-0">
+                <Link
+                  href={t ? `/agenda?theme=${encodeURIComponent(t)}` : "/agenda"}
+                  aria-current={t === choisi ? "page" : undefined}
+                  className={`inline-flex min-h-11 items-center rounded-full px-4 text-sm font-bold ${t === choisi ? "bg-laterite text-white" : "border-[1.5px] border-trait bg-surface"}`}
+                >
+                  {t ?? `Tous (${tous.length})`}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+      <ListeParJour evenements={evenements} maintenant={maintenantMs()} />
+    </>
+  );
 }
 
 const NOMS_MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];

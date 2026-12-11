@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Chargement } from "@/components/chargement";
-import { EntetePublic } from "@/components/entete-public";
+import { EntetePublic, PiedDePage } from "@/components/entete-public";
 import { Echeance } from "@/components/opportunites";
 import { maintenantMs } from "@/lib/evenements";
 import { opportunitePublique, TYPES_OPPORTUNITE, type TypeOpportunite } from "@/lib/opportunites";
@@ -26,6 +26,7 @@ export default function PageOpportunite(props: PageProps<"/opportunites/[slug]">
           <Contenu params={props.params} />
         </Suspense>
       </main>
+      <PiedDePage />
     </>
   );
 }

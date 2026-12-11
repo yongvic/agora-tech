@@ -4,6 +4,7 @@ import { io } from "next/cache";
 import { Suspense } from "react";
 import { Chargement } from "@/components/chargement";
 import { Carte } from "@/components/ui";
+import { NavigationMobile } from "@/components/entete-public";
 import { db } from "@/lib/db";
 import { heure, jourCourt } from "@/lib/evenements";
 import { assurerPasseport, GENRES, numeroPasseport, qrSvg, STATUTS, TRANCHES_AGE } from "@/lib/passeports";
@@ -22,11 +23,14 @@ export default function PagePasseport() {
   return (
     <div className="min-h-screen bg-[#14213d] bg-[radial-gradient(320px_240px_at_85%_5%,rgb(226_87_43/.35),transparent_70%)] px-5 py-6 text-[#f7f3ec]">
       <div className="mx-auto flex max-w-md items-center justify-between">
-        <Link href="/mon-espace" className="text-sm font-bold text-[#f2915f]">← Mon espace</Link>
-        <span className="font-mono text-[10.5px] font-semibold uppercase tracking-wider text-[#f7f3ec]/70">Mon passeport</span>
+        <Link href="/mon-espace" className="inline-flex min-h-11 items-center text-sm font-bold text-[#f2915f]">← Mes événements</Link>
+        <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#f7f3ec]/70">Mon passeport</span>
       </div>
       <Suspense fallback={<div className="mx-auto mt-6 max-w-md"><Chargement lignes={2} /></div>}>
         <Contenu />
+      </Suspense>
+      <Suspense fallback={null}>
+        <NavigationMobile />
       </Suspense>
     </div>
   );
@@ -58,10 +62,10 @@ async function Contenu() {
           <span className="font-titre text-[15px] font-extrabold uppercase">
             Agora<span className="text-[#c2410c]">.</span>Tech
           </span>
-          <span className="font-mono text-[11px] text-[#5b6476]">{numeroPasseport(passeport.id)}</span>
+          <span className="font-mono text-xs text-[#5b6476]">{numeroPasseport(passeport.id)}</span>
         </div>
         <h1 className="px-6 pt-3 font-titre text-3xl leading-none font-extrabold uppercase">{user.name}</h1>
-        <p className="px-6 pt-1.5 pb-4 font-mono text-[10.5px] uppercase text-[#5b6476]">
+        <p className="px-6 pt-1.5 pb-4 font-mono text-xs uppercase text-[#5b6476]">
           Membre depuis {moisAnnee.format(passeport.createdAt)} · {presences} présence{presences > 1 ? "s" : ""}
         </p>
         <div className="relative mx-6 border-t-[1.5px] border-dashed border-[#e3dccf]">
@@ -70,14 +74,14 @@ async function Contenu() {
         </div>
         {/* SVG généré par le serveur à partir du jeton du passeport (aucune donnée saisie par un tiers). */}
         <div className="px-12 pt-5 pb-2 [&_svg]:h-auto [&_svg]:w-full" role="img" aria-label="QR code de ton passeport" dangerouslySetInnerHTML={{ __html: svg }} />
-        <p className="px-6 pb-5 text-center font-mono text-[10.5px] text-[#5b6476]">À présenter à l&apos;entrée · monte la luminosité</p>
+        <p className="px-6 pb-5 text-center font-mono text-xs text-[#5b6476]">À présenter à l&apos;entrée · monte la luminosité</p>
       </div>
 
       {prochaine && (
         <div className="rounded-[20px] border border-[#f7f3ec]/15 bg-[#f7f3ec]/5 p-4">
-          <p className="font-mono text-[10.5px] font-semibold uppercase text-[#f2915f]">Prochain événement</p>
+          <p className="font-mono text-xs font-semibold uppercase text-[#f2915f]">Prochain événement</p>
           <b className="mt-1 block font-titre text-lg leading-tight font-bold uppercase">{prochaine.evenement.titre}</b>
-          <p className="mt-1 font-mono text-[10.5px] uppercase text-[#f7f3ec]/70">
+          <p className="mt-1 font-mono text-xs uppercase text-[#f7f3ec]/70">
             {jourCourt(prochaine.evenement.debut)} · {heure(prochaine.evenement.debut)} · {prochaine.evenement.salle?.nom ?? "IFT"}
           </p>
         </div>

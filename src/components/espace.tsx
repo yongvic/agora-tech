@@ -1,64 +1,107 @@
 import type { ReactNode } from "react";
+import { Suspense } from "react";
 import { BoutonDeconnexion } from "@/components/deconnexion";
-import { Carte, Logo } from "@/components/ui";
-import { LIBELLE_ROLE, type Role } from "@/lib/roles";
+import { NavigationMobile } from "@/components/entete-public";
+import { OngletsEspace } from "@/components/navigation";
 import { BoutonTheme } from "@/components/theme";
+import { Carte, Logo } from "@/components/ui";
+import { db } from "@/lib/db";
+import { LIBELLE_ROLE, type Role } from "@/lib/roles";
 
 export { BoutonDeconnexion };
 
-// Coquille des espaces participant, responsable et partenaire (mobile d'abord).
-export function CoquilleEspace({
-  nom,
-  role,
-  titre,
-  children,
-}: {
-  nom: string;
-  role: Role;
-  titre: ReactNode;
-  children: ReactNode;
-}) {
-  const mots = nom.trim().split(/\s+/);
-  const prenom = mots[0];
+// Rubriques visibles dans l'espace d'une personne : seulement celles auxquelles elle a accès.
+// Une même personne peut être participante, responsable et partenaire : tout est à un onglet.
+export async function ongletsEspace(userId: string, role: Role) {
+  const partenaire = await db.partenaire.findUnique({ where: { userId }, select: { statut: true } });
+  const onglets = [
+    { href: "/mon-espace", libelle: "Mes événements" },
+    { href: "/mon-espace/passeport", libelle: "Mon passeport" },
+  ];
+  if (role === "responsable" || role === "admin_ift") onglets.push({ href: "/communaute", libelle: "Ma communauté" });
+  if (partenaire?.statut === "valide") onglets.push({ href: "/partenaire", libelle: "Partenaire" });
+  if (role === "admin_ift") onglets.push({ href: "/admin", libelle: "Admin IFT" });
+  return onglets;
+}
+
+// Menu du compte : nom, rôle, thème et déconnexion, rangés derrière un appui volontaire
+// (la déconnexion n'est plus le bouton le plus visible de l'écran, là où le pouce cherche le menu).
+export function MenuCompte({ nom, role }: { nom: string; role: Role }) {
+  const initiales = nom
+    .trim()
+    .split(/\s+/)
+    .map((m) => m[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
   return (
-    <div className="mx-auto w-full max-w-3xl flex-1 px-5 py-6 sm:px-8">
-      <header className="flex items-center justify-between">
-        <Logo />
-        <span className="flex items-center gap-1">
+    <details className="group relative">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-full border-[1.5px] border-trait bg-surface py-1 pr-3 pl-1 text-sm font-bold [&::-webkit-details-marker]:hidden">
+        <span aria-hidden className="grid h-9 w-9 place-items-center rounded-full bg-laterite font-titre text-base font-extrabold text-white">
+          {initiales}
+        </span>
+        Compte
+        <span aria-hidden className="transition-transform group-open:rotate-180">▾</span>
+      </summary>
+      <div className="absolute right-0 z-30 mt-2 grid w-64 gap-1 rounded-carte bg-surface p-3 shadow-haute">
+        <p className="px-1 pb-2">
+          <b className="block">{nom}</b>
+          <span className="text-sm text-encre-2">{LIBELLE_ROLE[role]}</span>
+        </p>
+        <div className="flex items-center justify-between rounded-xl px-1">
+          <span className="text-sm">Thème</span>
           <BoutonTheme className="text-encre-2 hover:text-encre" />
-          <BoutonDeconnexion className="border-[1.5px] border-trait bg-surface" />
-        </span>
-      </header>
-      <div className="mt-8 flex items-center justify-between gap-4">
-        <div>
-          <p className="text-sm text-encre-2">Bonjour,</p>
-          <h1 className="titre text-3xl">
-            {prenom} <em>{mots.slice(1).join(" ")}</em>
-          </h1>
-          <p className="etiquette mt-1">{LIBELLE_ROLE[role]}</p>
         </div>
-        <span
-          aria-hidden
-          className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-gradient-to-br from-laterite-vif to-laterite font-titre text-2xl font-extrabold text-white"
-        >
-          {mots
-            .map((m) => m[0])
-            .slice(0, 2)
-            .join("")
-            .toUpperCase()}
-        </span>
+        <BoutonDeconnexion className="w-full border-[1.5px] border-trait text-left" />
       </div>
-      <h2 className="titre mt-8 text-xl">{titre}</h2>
-      <div className="mt-3 grid gap-3">{children}</div>
-    </div>
+    </details>
   );
 }
 
+// Coquille des espaces participant, responsable et partenaire (téléphone d'abord).
+// Repères constants : logo (retour à l'accueil public), onglets de l'espace avec la rubrique courante,
+// titre de la page en h1, barre du bas sur téléphone.
+export async function CoquilleEspace({
+  user,
+  role,
+  titre,
+  sousTitre,
+  children,
+}: {
+  user: { id: string; name: string };
+  role: Role;
+  titre: ReactNode;
+  sousTitre?: ReactNode;
+  children: ReactNode;
+}) {
+  const onglets = await ongletsEspace(user.id, role);
+  return (
+    <>
+      <div className="mx-auto w-full max-w-3xl flex-1 px-5 py-4 sm:px-8 sm:py-6">
+        <header className="flex items-center justify-between gap-3">
+          <Logo />
+          <MenuCompte nom={user.name} role={role} />
+        </header>
+        <div className="mt-5">
+          <OngletsEspace onglets={onglets} />
+        </div>
+        <h1 className="titre mt-6 text-3xl sm:text-4xl">{titre}</h1>
+        {sousTitre && <p className="mt-1.5 text-sm text-encre-2">{sousTitre}</p>}
+        <div className="mt-4 grid grid-cols-1 gap-3">{children}</div>
+      </div>
+      <Suspense fallback={null}>
+        <NavigationMobile />
+      </Suspense>
+    </>
+  );
+}
+
+// État vide utile : dit pourquoi c'est vide et quoi faire.
 export function EtatVide({ etiquette, children }: { etiquette: string; children: ReactNode }) {
   return (
     <Carte className="p-5">
-      <p className="etiquette">{etiquette}</p>
-      <p className="mt-2 text-sm text-encre-2">{children}</p>
+      <p className="font-semibold">{etiquette}</p>
+      <p className="mt-1 text-sm text-encre-2">{children}</p>
     </Carte>
   );
 }

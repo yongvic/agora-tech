@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { io } from "next/cache";
 import { Suspense } from "react";
 import { Chargement } from "@/components/chargement";
-import { EntetePublic } from "@/components/entete-public";
+import { EntetePublic, PiedDePage } from "@/components/entete-public";
 import { CarteOpportunite } from "@/components/opportunites";
 import { maintenantMs } from "@/lib/evenements";
 import { debutDuJour, opportunitesOuvertes } from "@/lib/opportunites";
@@ -26,6 +26,7 @@ export default function PageOpportunites() {
           <Liste />
         </Suspense>
       </main>
+      <PiedDePage />
     </>
   );
 }

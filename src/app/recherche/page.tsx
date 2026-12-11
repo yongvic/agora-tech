@@ -3,7 +3,7 @@ import { io } from "next/cache";
 import { Suspense } from "react";
 import { Chargement } from "@/components/chargement";
 import { GrilleCommunautes } from "@/components/communautes";
-import { EntetePublic } from "@/components/entete-public";
+import { EntetePublic, PiedDePage } from "@/components/entete-public";
 import { CarteEvenement } from "@/components/evenements";
 import { CarteOpportunite } from "@/components/opportunites";
 import { maintenantMs } from "@/lib/evenements";
@@ -23,6 +23,7 @@ export default function PageRecherche(props: PageProps<"/recherche">) {
           <Resultats searchParams={props.searchParams} />
         </Suspense>
       </main>
+      <PiedDePage />
     </>
   );
 }

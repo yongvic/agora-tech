@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { GrilleCommunautes } from "@/components/communautes";
-import { EntetePublic } from "@/components/entete-public";
+import { EntetePublic, PiedDePage } from "@/components/entete-public";
 import { Carte } from "@/components/ui";
 import { listerCommunautesPubliques } from "@/lib/communautes";
 
@@ -40,6 +40,7 @@ export default async function AnnuaireCommunautes() {
           </Link>
         </Carte>
       </main>
+      <PiedDePage />
     </>
   );
 }

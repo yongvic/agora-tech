@@ -12,7 +12,7 @@ export function LienActif({ href, exact = false, children }: { href: string; exa
     <Link
       href={href}
       aria-current={actif ? "page" : undefined}
-      className={`flex min-h-10 items-center rounded-xl px-2.5 text-sm font-semibold ${actif ? "bg-sur-bloc/10" : "text-sur-bloc/70 hover:text-sur-bloc"}`}
+      className={`flex min-h-11 items-center gap-2 rounded-xl px-2.5 text-sm font-semibold ${actif ? "bg-sur-bloc/10" : "text-sur-bloc/70 hover:text-sur-bloc"}`}
     >
       {children}
     </Link>

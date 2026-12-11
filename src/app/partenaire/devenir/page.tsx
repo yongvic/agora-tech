@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Chargement } from "@/components/chargement";
-import { EntetePublic } from "@/components/entete-public";
+import { EntetePublic, PiedDePage } from "@/components/entete-public";
 import { Carte } from "@/components/ui";
 import { db } from "@/lib/db";
 import { lireSession } from "@/lib/session";
@@ -27,6 +27,7 @@ export default function PageDevenirPartenaire() {
           <Contenu />
         </Suspense>
       </main>
+      <PiedDePage />
     </>
   );
 }

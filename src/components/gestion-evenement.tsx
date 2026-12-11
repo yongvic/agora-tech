@@ -32,7 +32,7 @@ export function GestionEvenement({ evenement: e, admin, formats, themes }: { eve
           <Retour etat={etatModif} />
           <Champ label="Titre" name="titre" defaultValue={e.titre} required maxLength={120} erreur={etatModif.erreurs?.titre} />
           <label className="grid gap-1.5">
-            <span className="etiquette">Format</span>
+            <span className="libelle">Format</span>
             <select name="format" defaultValue={e.format} className={classeSelect}>
               {formats.map((f) => (
                 <option key={f}>{f}</option>

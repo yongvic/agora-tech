@@ -64,7 +64,7 @@ export function FormulaireMedia({ evenementId, types }: { evenementId: string; t
       <Retour etat={etat} ok="Lien ajouté." />
       <div className="grid gap-3 sm:grid-cols-[160px_1fr]">
         <div className="grid gap-1.5">
-          <label htmlFor="type-media" className="etiquette">Type</label>
+          <label htmlFor="type-media" className="libelle">Type</label>
           <select id="type-media" name="type" className="min-h-12 rounded-xl border-[1.5px] border-trait bg-surface px-3">
             {Object.entries(types).map(([cle, libelle]) => (
               <option key={cle} value={cle}>{libelle}</option>

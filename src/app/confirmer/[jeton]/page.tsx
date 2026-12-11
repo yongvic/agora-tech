@@ -3,7 +3,7 @@ import { revalidatePath, updateTag } from "next/cache";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Chargement } from "@/components/chargement";
-import { EntetePublic } from "@/components/entete-public";
+import { EntetePublic, PiedDePage } from "@/components/entete-public";
 import { Carte, MessageSucces } from "@/components/ui";
 import { lireJeton } from "@/lib/canaux/jetons";
 import { notifierPromotion } from "@/lib/canaux/notifications";
@@ -41,6 +41,7 @@ export default function PageConfirmer(props: PageProps<"/confirmer/[jeton]">) {
           <Contenu params={props.params} />
         </Suspense>
       </main>
+      <PiedDePage />
     </>
   );
 }

@@ -85,7 +85,7 @@ async function Contenu() {
                     enCours="Ouverture…"
                     enfant={
                       <label className="grid gap-1">
-                        <span className="etiquette">Fin du vote (facultatif)</span>
+                        <span className="libelle">Fin du vote (facultatif)</span>
                         <input type="date" name="voteFin" className="min-h-11 rounded-xl border-[1.5px] border-trait bg-surface px-3" />
                       </label>
                     }
@@ -124,7 +124,7 @@ async function Contenu() {
                           <li key={n.id} className="flex justify-between gap-3 border-t border-trait pt-1.5">
                             <span>
                               {n.rang}. {n.libelle}
-                              <span className="block font-mono text-[11px] text-encre-2">{n.detail}</span>
+                              <span className="block font-mono text-xs text-encre-2">{n.detail}</span>
                             </span>
                             {e.statut !== "preparation" && <span className="font-mono text-xs">{n._count.votes}</span>}
                           </li>

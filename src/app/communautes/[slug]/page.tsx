@@ -6,7 +6,7 @@ import { Suspense } from "react";
 import { ListeEvenements } from "@/components/evenements";
 import { evenementsCommunaute, jourCourt, maintenantMs } from "@/lib/evenements";
 import { Chargement } from "@/components/chargement";
-import { EntetePublic } from "@/components/entete-public";
+import { EntetePublic, PiedDePage } from "@/components/entete-public";
 import { Carte, Monogramme } from "@/components/ui";
 import { communautePublique, initiales, RESEAUX, type Reseaux } from "@/lib/communautes";
 import { estConventionnee } from "@/lib/animation";
@@ -35,6 +35,7 @@ export default function PageCommunaute({ params }: PageProps<"/communautes/[slug
       <Suspense fallback={<div className="mx-auto w-full max-w-5xl px-5 py-10"><Chargement /></div>}>
         <Vitrine params={params} />
       </Suspense>
+      <PiedDePage />
     </>
   );
 }
@@ -70,7 +71,7 @@ async function Vitrine({ params }: Pick<PageProps<"/communautes/[slug]">, "param
         <h1 className="titre mt-3 text-4xl sm:text-5xl">{c.nom}</h1>
         <p className="etiquette mt-2">{c.themes.join(" · ")}</p>
         {conventionnee && (
-          <p className="mt-3 inline-flex rounded-full bg-ift px-3 py-1.5 font-mono text-[11px] font-semibold text-white uppercase">Partenaire conventionné IFT</p>
+          <p className="mt-3 inline-flex rounded-full bg-ift px-3 py-1.5 font-mono text-xs font-semibold text-white uppercase">Partenaire conventionné IFT</p>
         )}
 
         <div className="mt-8 grid gap-6 lg:grid-cols-[1.6fr_1fr]">

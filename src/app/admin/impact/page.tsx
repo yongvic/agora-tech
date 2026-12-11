@@ -83,7 +83,7 @@ async function Contenu({ searchParams }: { searchParams: PageProps<"/admin/impac
               }))}
             />
             <details className="mt-3 text-sm">
-              <summary className="cursor-pointer font-mono text-[11px] uppercase text-encre-2">Voir le tableau</summary>
+              <summary className="cursor-pointer font-mono text-xs uppercase text-encre-2">Voir le tableau</summary>
               <table className="mt-2 w-full max-w-md">
                 <thead>
                   <tr className="text-left">
@@ -162,7 +162,7 @@ async function Contenu({ searchParams }: { searchParams: PageProps<"/admin/impac
 function Selecteur({ nom, libelle, valeur, options }: { nom: string; libelle: string; valeur: string; options: [string, string][] }) {
   return (
     <label className="grid gap-1">
-      <span className="etiquette">{libelle}</span>
+      <span className="libelle">{libelle}</span>
       <select name={nom} defaultValue={valeur} className="min-h-10 rounded-lg border-[1.5px] border-trait bg-surface px-2 text-sm">
         {options.map(([v, l]) => (
           <option key={v} value={v}>

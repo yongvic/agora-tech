@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Chargement } from "@/components/chargement";
-import { EntetePublic } from "@/components/entete-public";
+import { EntetePublic, PiedDePage } from "@/components/entete-public";
 import { Carte } from "@/components/ui";
 import { attestationParCode } from "@/lib/apres";
 import { jourLong, plage } from "@/lib/evenements";
@@ -18,6 +18,7 @@ export default function PageVerification({ params }: PageProps<"/attestations/[c
           <Contenu params={params} />
         </Suspense>
       </main>
+      <PiedDePage />
     </>
   );
 }

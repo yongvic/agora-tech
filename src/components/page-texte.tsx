@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { EntetePublic } from "@/components/entete-public";
+import { EntetePublic, PiedDePage } from "@/components/entete-public";
 
 // Gabarit des pages de texte (confidentialité, conditions d'utilisation).
 export function PageTexte({ surtitre, titre, majLe, children }: { surtitre: string; titre: ReactNode; majLe: string; children: ReactNode }) {
@@ -14,6 +14,7 @@ export function PageTexte({ surtitre, titre, majLe, children }: { surtitre: stri
           {children}
         </div>
       </main>
+      <PiedDePage />
     </>
   );
 }

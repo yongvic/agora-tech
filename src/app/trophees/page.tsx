@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Chargement } from "@/components/chargement";
-import { EntetePublic } from "@/components/entete-public";
+import { EntetePublic, PiedDePage } from "@/components/entete-public";
 import { Carte } from "@/components/ui";
 import { db } from "@/lib/db";
 import { jourLong, maintenantMs } from "@/lib/evenements";
@@ -36,6 +36,7 @@ export default function PageTrophees() {
           <Contenu />
         </Suspense>
       </main>
+      <PiedDePage />
     </>
   );
 }

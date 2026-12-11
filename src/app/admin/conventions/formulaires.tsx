@@ -16,7 +16,7 @@ const classeSelect = "min-h-12 rounded-xl border-[1.5px] border-trait bg-surface
 function Liste({ label, name, options, defaut, erreur }: { label: string; name: string; options: [string, string][]; defaut?: string; erreur?: string }) {
   return (
     <div className="grid gap-1.5">
-      <label htmlFor={name} className="etiquette">
+      <label htmlFor={name} className="libelle">
         {label}
       </label>
       <select id={name} name={name} defaultValue={defaut} className={classeSelect} aria-invalid={erreur ? true : undefined}>
@@ -60,7 +60,7 @@ export function FormulaireConvention({ communautes }: { communautes: { id: strin
         <Champ label="Prend effet le" name="dateEffet" type="date" erreur={e.dateEffet} />
         <Champ label="Échéance" name="dateEcheance" type="date" erreur={e.dateEcheance} aide="Alerte 60 jours avant." />
         <div className="grid gap-1.5 md:col-span-2">
-          <label htmlFor="notes" className="etiquette">
+          <label htmlFor="notes" className="libelle">
             Notes internes
           </label>
           <textarea id="notes" name="notes" rows={3} className="rounded-xl border-[1.5px] border-trait bg-surface px-3.5 py-2.5 text-[15px]" />

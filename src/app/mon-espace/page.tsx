@@ -3,9 +3,9 @@ import Link from "next/link";
 import { io } from "next/cache";
 import { Suspense } from "react";
 import { Chargement } from "@/components/chargement";
-import { CoquilleEspace, EtatVide } from "@/components/espace";
+import { CoquilleEspace } from "@/components/espace";
 import { db } from "@/lib/db";
-import { heure, jourCourt, maintenantMs, STATUTS_ORGANISATRICE } from "@/lib/evenements";
+import { jourCourt, maintenantMs, momentRelatif, STATUTS_ORGANISATRICE } from "@/lib/evenements";
 import { assurerAttestation, DELAI_AVIS_JOURS } from "@/lib/apres";
 import { exigerRole } from "@/lib/session";
 import { Badges } from "@/components/animation";
@@ -51,73 +51,106 @@ async function Contenu() {
     })),
   );
 
+  const maintenant = maintenantMs();
+  // Le prochain rendez-vous proche (en cours, ou dans les 36 h) passe avant tout : c'est là qu'il faut le QR.
+  const proche = inscriptions.find((i) => i.statut === "inscrit" && i.evenement.debut.getTime() <= maintenant + 36 * 3600_000);
+  const suivantes = inscriptions.filter((i) => i !== proche);
+  const quand = (d: Date) => momentRelatif(d, maintenant);
+
   return (
-    <CoquilleEspace nom={user.name} role={role} titre={<>Mes <em>événements</em></>}>
+    <CoquilleEspace user={user} role={role} titre={<>Mes <em>événements</em></>} sousTitre={`Bonjour ${user.name.split(" ")[0]}`}>
       {!user.emailVerified && <BandeauVerification email={user.email} />}
-      <Badges badges={await badgesDe(user.id, maintenantMs())} />
-      {inscriptions.length === 0 ? (
-        <EtatVide etiquette="Rien pour l'instant">
-          Inscris-toi à un événement depuis{" "}
-          <Link href="/agenda" className="font-bold text-lien">l&apos;agenda</Link> : il apparaîtra ici.
-        </EtatVide>
-      ) : (
-        <ul className="grid gap-3">
-          {inscriptions.map(({ statut, evenement: e }) => (
-            <li key={e.slug}>
-              <Link href={`/evenements/${e.slug}`} className="grid gap-1 rounded-carte bg-surface p-4 shadow-carte hover:ring-2 hover:ring-laterite/40">
-                <span className="flex items-center justify-between gap-2">
-                  <span className="etiquette">{jourCourt(e.debut)} · {heure(e.debut)}</span>
-                  <span className={`rounded-full px-2.5 py-1 font-mono text-[10.5px] font-semibold uppercase ${statut === "inscrit" ? "bg-ift text-white" : "bg-alerte-doux"}`}>
-                    {statut === "inscrit" ? "Inscrit·e" : "Liste d'attente"}
-                  </span>
-                </span>
-                <b className="font-titre text-lg font-bold uppercase">{e.titre}</b>
-                <span className="text-sm text-encre-2">{e.communaute.nom} · {e.salle?.nom ?? "IFT"}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+
+      {proche && (
+        <section aria-label="Prochain rendez-vous" className="rounded-carte bg-bloc p-5 text-sur-bloc shadow-carte">
+          <p className="etiquette !text-sur-bloc/75">{quand(proche.evenement.debut)}</p>
+          <Link href={`/evenements/${proche.evenement.slug}`} className="mt-1 block font-titre text-2xl leading-tight font-extrabold uppercase">
+            {proche.evenement.titre}
+          </Link>
+          <p className="mt-1 text-sm text-sur-bloc/80">
+            {proche.evenement.communaute.nom} · {proche.evenement.salle?.nom ?? "Institut français du Togo"}
+          </p>
+          <Link href="/mon-espace/passeport" className="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-full bg-laterite px-5 font-bold text-white sm:w-auto">
+            Afficher mon QR d&apos;entrée
+          </Link>
+        </section>
       )}
+
       {avisADonner.length > 0 && (
-        <section aria-labelledby="titre-afaire" className="grid gap-2">
-          <h3 id="titre-afaire" className="titre mt-2 text-lg">À <em>faire</em></h3>
+        <section aria-labelledby="titre-afaire" className="grid grid-cols-1 gap-2">
+          <h2 id="titre-afaire" className="titre mt-2 text-xl">
+            À <em>faire</em>
+          </h2>
           {avisADonner.map(({ evenement: e }) => (
-            <Link key={e.slug} href={`/evenements/${e.slug}/avis`} className="flex items-center justify-between gap-3 rounded-carte bg-surface p-4 shadow-carte">
-              <span>
-                <b className="block">Donne ton avis</b>
-                <span className="text-sm text-encre-2">{e.titre} · {jourCourt(e.debut)}</span>
+            <Link key={e.slug} href={`/evenements/${e.slug}/avis`} className="flex min-h-16 items-center justify-between gap-3 rounded-carte bg-surface p-4 shadow-carte">
+              <span className="min-w-0">
+                <b className="block">Donner mon avis</b>
+                <span className="block truncate text-sm text-encre-2">{e.titre} · {jourCourt(e.debut)}</span>
               </span>
-              <span aria-hidden className="grid h-9 w-9 place-items-center rounded-full bg-laterite-doux text-lien">→</span>
+              <span className="shrink-0 text-sm font-bold text-lien">Noter →</span>
             </Link>
           ))}
         </section>
       )}
+
+      <section aria-labelledby="titre-avenir" className="grid grid-cols-1 gap-2">
+        <h2 id="titre-avenir" className="titre mt-2 text-xl">
+          À <em>venir</em>
+        </h2>
+        {suivantes.length === 0 ? (
+          <div className="rounded-carte bg-surface p-5 shadow-carte">
+            <p className="text-sm text-encre-2">{proche ? "Pas d'autre inscription pour l'instant." : "Tu n'es inscrit·e à aucun événement pour l'instant."}</p>
+            <Link href="/agenda" className="mt-3 inline-flex min-h-11 items-center rounded-full bg-laterite px-5 text-sm font-bold text-white">
+              Voir l&apos;agenda
+            </Link>
+          </div>
+        ) : (
+          <ul className="grid grid-cols-1 gap-2">
+            {suivantes.map(({ statut, evenement: e }) => (
+              <li key={e.slug}>
+                <Link href={`/evenements/${e.slug}`} className="grid gap-1 rounded-carte bg-surface p-4 shadow-carte hover:ring-2 hover:ring-laterite/40">
+                  <span className="flex items-center justify-between gap-2">
+                    <span className="etiquette">{quand(e.debut)}</span>
+                    <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${statut === "inscrit" ? "bg-ift text-white" : "bg-alerte-doux"}`}>
+                      {statut === "inscrit" ? "Inscrit·e" : "Liste d'attente"}
+                    </span>
+                  </span>
+                  <b className="font-titre text-lg leading-tight font-bold uppercase">{e.titre}</b>
+                  <span className="text-sm text-encre-2">{e.communaute.nom} · {e.salle?.nom ?? "IFT"}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
       {attestations.some((a) => a.code) && (
-        <section aria-labelledby="titre-attestations" className="grid gap-2">
-          <h3 id="titre-attestations" className="titre mt-2 text-lg">Mes <em>attestations</em></h3>
+        <section aria-labelledby="titre-attestations" className="grid grid-cols-1 gap-2">
+          <h2 id="titre-attestations" className="titre mt-2 text-xl">
+            Mes <em>attestations</em>
+          </h2>
           {attestations
             .filter((a) => a.code)
             .map((a) => (
               <div key={a.code} className="flex items-center justify-between gap-3 rounded-carte bg-surface p-4 shadow-carte">
                 <span className="min-w-0">
                   <b className="block truncate">{a.evenement.titre}</b>
-                  <span className="etiquette">{jourCourt(a.evenement.debut)} · code {a.code}</span>
+                  <span className="text-sm text-encre-2">{jourCourt(a.evenement.debut)} · code {a.code}</span>
                 </span>
-                <a href={`/attestations/${a.code}/pdf`} className="shrink-0 rounded-full bg-laterite px-4 py-2 text-sm font-bold text-white">PDF</a>
+                <a href={`/attestations/${a.code}/pdf`} className="inline-flex min-h-11 shrink-0 items-center rounded-full border-[1.5px] border-trait px-4 text-sm font-bold">
+                  Télécharger le PDF
+                </a>
               </div>
             ))}
         </section>
       )}
-      <Link
-        href="/mon-espace/passeport"
-        className="flex items-center justify-between gap-3 rounded-carte bg-bloc p-5 text-sur-bloc shadow-carte"
-      >
-        <span>
-          <span className="etiquette !text-sur-bloc/70">Mon passeport</span>
-          <b className="block font-titre text-xl font-bold uppercase">Afficher mon QR d&apos;entrée</b>
-        </span>
-        <span aria-hidden className="grid h-11 w-11 place-items-center rounded-full bg-laterite text-white">→</span>
-      </Link>
+
+      <details className="mt-2 rounded-carte bg-surface p-4 shadow-carte">
+        <summary className="min-h-11 cursor-pointer content-center font-bold">Mes badges de parcours</summary>
+        <div className="mt-3">
+          <Badges badges={await badgesDe(user.id, maintenant)} />
+        </div>
+      </details>
     </CoquilleEspace>
   );
 }

@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { BoutonDeconnexion } from "@/components/espace";
 import { BoutonTheme } from "@/components/theme";
 import { LienActif } from "@/components/lien-actif";
+import { db } from "@/lib/db";
 import { exigerRole } from "@/lib/session";
 
 const NAV: { libelle: string; href?: string; section?: string }[] = [
@@ -23,12 +24,23 @@ const NAV: { libelle: string; href?: string; section?: string }[] = [
   { libelle: "Modération", href: "/admin/moderation" },
 ];
 
-function LiensAdmin() {
+// Nombre d'éléments qui attendent une décision, affiché à côté de la rubrique (en mots pour les lecteurs d'écran).
+function Compteur({ n }: { n?: number }) {
+  if (!n) return null;
+  return (
+    <span className="ml-auto rounded-full bg-laterite px-2 py-0.5 font-mono text-xs font-bold text-white">
+      {n}
+      <span className="sr-only"> à traiter</span>
+    </span>
+  );
+}
+
+function LiensAdmin({ compteurs = {} }: { compteurs?: Record<string, number> }) {
   return (
     <nav aria-label="Navigation admin" className="flex flex-col gap-1">
       {NAV.map((item) =>
         item.section ? (
-          <p key={item.libelle} className="etiquette !text-sur-bloc/50 px-2.5 pt-3.5 pb-1">
+          <p key={item.libelle} className="etiquette !text-sur-bloc/60 px-2.5 pt-3.5 pb-1">
             {item.section}
           </p>
         ) : (
@@ -36,18 +48,40 @@ function LiensAdmin() {
           <Suspense
             key={item.libelle}
             fallback={
-              <Link href={item.href!} className="flex min-h-10 items-center rounded-xl px-2.5 text-sm font-semibold text-sur-bloc/70">
+              <Link href={item.href!} className="flex min-h-11 items-center gap-2 rounded-xl px-2.5 text-sm font-semibold text-sur-bloc/70">
                 {item.libelle}
+                <Compteur n={compteurs[item.href!]} />
               </Link>
             }
           >
             <LienActif href={item.href!} exact={item.href === "/admin"}>
               {item.libelle}
+              <Compteur n={compteurs[item.href!]} />
             </LienActif>
           </Suspense>
         ),
       )}
     </nav>
+  );
+}
+
+// Compteurs des files de l'IFT (lus à la requête, après la vérification du rôle).
+async function LiensAvecCompteurs() {
+  await exigerRole("admin_ift");
+  const [demandes, communautes, partenaires, echecs] = await Promise.all([
+    db.demandeSalle.count({ where: { statut: "en_attente" } }),
+    db.communaute.count({ where: { statut: "candidature" } }),
+    db.partenaire.count({ where: { statut: "candidature" } }),
+    db.fileMessage.count({ where: { statut: "echec", canal: "email" } }),
+  ]);
+  return <LiensAdmin compteurs={{ "/admin/demandes": demandes, "/admin/communautes": communautes, "/admin/partenaires": partenaires, "/admin/canaux": echecs }} />;
+}
+
+function Navigation() {
+  return (
+    <Suspense fallback={<LiensAdmin />}>
+      <LiensAvecCompteurs />
+    </Suspense>
   );
 }
 
@@ -75,11 +109,11 @@ export default function MiseEnPageAdmin({ children }: LayoutProps<"/admin">) {
             <span aria-hidden className="transition-transform group-open:rotate-180">▾</span>
           </summary>
           <div className="pt-2">
-            <LiensAdmin />
+            <Navigation />
           </div>
         </details>
         <div className="hidden lg:block">
-          <LiensAdmin />
+          <Navigation />
         </div>
         <div className="mt-3 flex items-center justify-between gap-2 rounded-2xl bg-sur-bloc/5 p-2.5 lg:mt-auto">
           <Suspense fallback={<span className="h-4 w-24 animate-pulse rounded bg-sur-bloc/10" />}>

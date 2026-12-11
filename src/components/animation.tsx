@@ -25,7 +25,7 @@ export async function FilActivite() {
           <li key={`${a.lien}-${a.texte}`}>
             <Link href={a.lien} className="flex items-baseline justify-between gap-3 rounded-xl bg-surface px-4 py-3 text-sm shadow-carte hover:ring-2 hover:ring-laterite/40">
               <span>{a.texte}</span>
-              <span className="shrink-0 font-mono text-[11px] text-encre-2">{ilYa(a.quand, maintenant)}</span>
+              <span className="shrink-0 font-mono text-xs text-encre-2">{ilYa(a.quand, maintenant)}</span>
             </Link>
           </li>
         ))}
@@ -52,7 +52,7 @@ export function Badges({ badges }: { badges: Badge[] }) {
                 <span className="block h-full rounded-full bg-laterite" style={{ width: `${Math.min(100, (b.valeur / b.cible) * 100)}%` }} />
               </span>
             )}
-            <span className="mt-1 block font-mono text-[10.5px]">{b.obtenu ? "Obtenu" : `${b.valeur} / ${b.cible}`}</span>
+            <span className="mt-1 block font-mono text-xs">{b.obtenu ? "Obtenu" : `${b.valeur} / ${b.cible}`}</span>
           </li>
         ))}
       </ul>

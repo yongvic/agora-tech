@@ -34,16 +34,16 @@ export function Decisions({ id, debutDefaut, finDefaut, conflit }: { id: string;
           {eCreneau.message && <MessageErreur>{eCreneau.message}</MessageErreur>}
           <div className="grid gap-2 sm:grid-cols-2">
             <label className="grid gap-1">
-              <span className="etiquette">Début</span>
+              <span className="libelle">Début</span>
               <input type="datetime-local" name="debut" defaultValue={debutDefaut} required className="min-h-11 rounded-xl border-[1.5px] border-trait bg-surface px-2" />
             </label>
             <label className="grid gap-1">
-              <span className="etiquette">Fin</span>
+              <span className="libelle">Fin</span>
               <input type="datetime-local" name="fin" defaultValue={finDefaut} required className="min-h-11 rounded-xl border-[1.5px] border-trait bg-surface px-2" />
             </label>
           </div>
           <label className="grid gap-1">
-            <span className="etiquette">Message (facultatif)</span>
+            <span className="libelle">Message (facultatif)</span>
             <textarea name="message" rows={2} maxLength={500} className="rounded-xl border-[1.5px] border-trait bg-surface p-2 text-sm" />
           </label>
           <button type="submit" disabled={pCreneau} className="min-h-11 rounded-full bg-bloc px-4 text-sm font-bold text-sur-bloc">
@@ -58,7 +58,7 @@ export function Decisions({ id, debutDefaut, finDefaut, conflit }: { id: string;
           <input type="hidden" name="id" value={id} />
           {eRefus.message && <MessageErreur>{eRefus.message}</MessageErreur>}
           <label className="grid gap-1">
-            <span className="etiquette">Motif (visible par la communauté)</span>
+            <span className="libelle">Motif (visible par la communauté)</span>
             <textarea name="motif" rows={3} required maxLength={500} className="rounded-xl border-[1.5px] border-trait bg-surface p-2 text-sm" />
           </label>
           <button type="submit" disabled={pRefus} className="min-h-11 rounded-full bg-danger px-4 text-sm font-bold text-white">
@@ -85,7 +85,7 @@ export function AnnulationAdmin({ id, commence }: { id: string; commence: boolea
             : "L'événement restera visible comme « annulé », les inscriptions seront fermées et la salle libérée."}
         </p>
         <label className="grid gap-1">
-          <span className="etiquette">Motif{commence ? " (obligatoire)" : " (facultatif)"}</span>
+          <span className="libelle">Motif{commence ? " (obligatoire)" : " (facultatif)"}</span>
           <textarea name="motif" rows={2} maxLength={500} required={commence} className="rounded-xl border-[1.5px] border-trait bg-surface p-2 text-sm" />
         </label>
         <button type="submit" disabled={enCours} className="min-h-11 rounded-full bg-danger px-4 text-sm font-bold text-white disabled:opacity-60">

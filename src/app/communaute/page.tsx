@@ -2,27 +2,31 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Chargement } from "@/components/chargement";
-import { CoquilleEspace, EtatVide } from "@/components/espace";
-import { Carte, Monogramme } from "@/components/ui";
-import { db } from "@/lib/db";
-import { initiales, THEMES, type Reseaux } from "@/lib/communautes";
-import { exigerRole } from "@/lib/session";
-import { FormulaireVitrine } from "./formulaire-vitrine";
 import { BadgeDemande } from "@/components/demandes";
-import { jourCourt, numeroDemande } from "@/lib/evenements";
+import { CoquilleEspace, EtatVide } from "@/components/espace";
+import { Carte } from "@/components/ui";
+import { db } from "@/lib/db";
+import { THEMES, type Reseaux } from "@/lib/communautes";
+import { heure, jourCourt, maintenantMs, momentRelatif, numeroDemande } from "@/lib/evenements";
 import { TYPES_SOUTIEN, type TypeSoutien } from "@/lib/partenaires";
+import { exigerRole } from "@/lib/session";
 import { repondreProposition } from "../partenaire/actions";
+import { FormulaireVitrine } from "./formulaire-vitrine";
 
 export const metadata: Metadata = { title: "Ma communauté" };
 
+const H = 3600_000;
+const J = 24 * H;
+
 const LIBELLE_STATUT_COMMUNAUTE = {
   validee: "Page publique en ligne",
-  candidature: "Candidature en cours d'examen",
+  candidature: "Candidature en cours d'examen par l'IFT",
   refusee: "Candidature refusée",
   suspendue: "Suspendue par l'IFT : contacte l'IFT",
 } as const;
 
-// R-01 / R-07 Espace responsable de communauté : sa vitrine.
+// R-01 Espace responsable (refonte UX du 11/12) : d'abord ce qui demande une action aujourd'hui
+// (check-in, réponse à l'IFT, bilan, proposition), puis les événements à venir, puis le reste replié.
 export default function EspaceCommunaute() {
   return (
     <Suspense fallback={<div className="mx-auto w-full max-w-3xl px-5 py-6"><Chargement /></div>}>
@@ -31,6 +35,9 @@ export default function EspaceCommunaute() {
   );
 }
 
+// Carte d'action : le texte, puis l'action (sous le texte sur téléphone, à droite sur ordinateur).
+const lienAction = "flex min-h-16 flex-col items-start gap-3 rounded-carte p-4 shadow-carte sm:flex-row sm:items-center sm:justify-between";
+
 async function Contenu() {
   const { user, role } = await exigerRole("responsable", "admin_ift");
   const communautes = await db.communaute.findMany({
@@ -38,118 +45,239 @@ async function Contenu() {
     orderBy: { nom: "asc" },
     select: { id: true, slug: true, nom: true, statut: true, description: true, themes: true, siteWeb: true, reseaux: true },
   });
-  const demandes = await db.demandeSalle.findMany({
-    where: { communauteId: { in: communautes.map((c) => c.id) } },
-    orderBy: { createdAt: "desc" },
-    take: 20,
-    select: { id: true, numero: true, titre: true, statut: true, debut: true, salle: { select: { nom: true } } },
-  });
-  // Propositions de soutien des partenaires (l'IFT n'en est pas informé).
-  const propositions = await db.propositionSoutien.findMany({
-    where: { communauteId: { in: communautes.map((c) => c.id) } },
-    orderBy: { createdAt: "desc" },
-    take: 20,
-    select: { id: true, type: true, message: true, statut: true, communaute: { select: { nom: true } }, partenaire: { select: { nom: true, secteur: true, user: { select: { name: true, email: true } } } } },
-  });
+  const ids = communautes.map((c) => c.id);
+  const maintenant = maintenantMs();
+  const [evenements, demandes, propositions] = await Promise.all([
+    db.evenement.findMany({
+      where: { communauteId: { in: ids }, statut: "publie", fin: { gte: new Date(maintenant - 30 * J) } },
+      orderBy: { debut: "asc" },
+      select: {
+        slug: true,
+        titre: true,
+        debut: true,
+        fin: true,
+        capacite: true,
+        salle: { select: { nom: true } },
+        demande: { select: { numero: true } },
+        bilan: { select: { id: true } },
+        _count: { select: { inscriptions: { where: { statut: "inscrit" } } } },
+      },
+    }),
+    db.demandeSalle.findMany({
+      where: { communauteId: { in: ids } },
+      orderBy: { debut: "desc" },
+      take: 40,
+      select: { id: true, numero: true, titre: true, statut: true, debut: true, contreDebut: true, salle: { select: { nom: true } } },
+    }),
+    db.propositionSoutien.findMany({
+      where: { communauteId: { in: ids } },
+      orderBy: { createdAt: "desc" },
+      take: 20,
+      select: { id: true, type: true, message: true, statut: true, communaute: { select: { nom: true } }, partenaire: { select: { nom: true, secteur: true, user: { select: { name: true, email: true } } } } },
+    }),
+  ]);
+
+  const enCoursOuProche = evenements.filter((e) => e.fin.getTime() >= maintenant && e.debut.getTime() <= maintenant + 18 * H);
+  const bilansAFaire = evenements.filter((e) => e.fin.getTime() < maintenant && !e.bilan);
+  const aVenir = evenements.filter((e) => e.debut.getTime() > maintenant + 18 * H);
+  const contrePropositions = demandes.filter((d) => d.statut === "contre_proposition");
+  const enExamen = demandes.filter((d) => d.statut === "en_attente");
+  // Historique : ce qui est clos (refusé, annulé, ou validé et déjà passé). Les validées à venir sont plus haut.
+  const historique = demandes.filter((d) => d.statut === "refusee" || d.statut === "annulee" || (d.statut === "validee" && d.debut.getTime() < maintenant));
+  const propositionsEnAttente = propositions.filter((p) => p.statut === "envoyee");
+  const peutReserver = communautes.some((c) => c.statut === "validee");
+  const rienAFaire = enCoursOuProche.length + bilansAFaire.length + contrePropositions.length + propositionsEnAttente.length === 0;
 
   return (
-    <CoquilleEspace nom={user.name} role={role} titre={<>Ma <em>communauté</em></>}>
+    <CoquilleEspace user={user} role={role} titre={<>Ma <em>communauté</em></>} sousTitre={communautes.map((c) => c.nom).join(" · ") || undefined}>
       {communautes.length === 0 && (
-        <EtatVide etiquette="Aucune communauté rattachée">
-          Ton compte n&apos;est lié à aucune communauté. Si tu es le contact d&apos;une candidature validée (même email et
-          même téléphone que ton passeport), l&apos;IFT confirme le lien depuis son espace.
+        <EtatVide etiquette="Aucune communauté rattachée à ton compte">
+          Si tu es le contact d&apos;une communauté validée, confirme l&apos;adresse email de ton passeport (même email que la candidature) :
+          le lien se fait alors tout seul. Sinon, l&apos;IFT le confirme depuis son espace.
         </EtatVide>
       )}
-      {communautes.some((c) => c.statut === "validee") && (
-        <Carte className="p-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h3 className="titre text-lg">
-              Demandes de <em>salle</em>
-            </h3>
-            <Link href="/communaute/demandes/nouvelle" className="inline-flex min-h-11 items-center rounded-full bg-laterite px-5 text-sm font-bold text-white">
-              Nouvelle demande
+
+      {communautes.length > 0 && (
+        <section aria-labelledby="titre-afaire" className="grid grid-cols-1 gap-2">
+          <h2 id="titre-afaire" className="titre mt-2 text-xl">
+            À <em>faire</em>
+          </h2>
+          {rienAFaire && <p className="rounded-carte bg-surface p-4 text-sm text-encre-2 shadow-carte">Rien d&apos;urgent. Tes prochains événements sont listés plus bas.</p>}
+          {enCoursOuProche.map((e) => {
+            const enCours = e.debut.getTime() <= maintenant;
+            return (
+              <Link key={e.slug} href={`/communaute/checkin/${e.slug}`} className={`${lienAction} bg-bloc text-sur-bloc`}>
+                <span className="min-w-0">
+                  <span className="etiquette !text-sur-bloc/75">{enCours ? "En ce moment" : momentRelatif(e.debut, maintenant)}</span>
+                  <b className="block font-titre text-lg leading-tight font-bold uppercase">{e.titre}</b>
+                  <span className="text-sm text-sur-bloc/80">{e._count.inscriptions} inscrits · {e.salle?.nom ?? "IFT"}</span>
+                </span>
+                <span className="shrink-0 rounded-full bg-laterite px-4 py-2.5 text-sm font-bold text-white">Ouvrir le check-in</span>
+              </Link>
+            );
+          })}
+          {contrePropositions.map((d) => (
+            <Link key={d.id} href={`/communaute/demandes/${d.numero}`} className={`${lienAction} bg-laterite-doux`}>
+              <span className="min-w-0">
+                <span className="etiquette">L&apos;IFT propose un autre créneau</span>
+                <b className="block truncate">{d.titre}</b>
+                {d.contreDebut && <span className="text-sm text-encre-2">{jourCourt(d.contreDebut)} · {heure(d.contreDebut)}</span>}
+              </span>
+              <span className="shrink-0 text-sm font-bold text-lien">Répondre →</span>
             </Link>
+          ))}
+          {bilansAFaire.map((e) => (
+            <Link key={e.slug} href={`/communaute/apres/${e.slug}`} className={`${lienAction} bg-surface`}>
+              <span className="min-w-0">
+                <span className="etiquette">Après l&apos;événement du {jourCourt(e.debut)}</span>
+                <b className="block truncate">{e.titre}</b>
+                <span className="text-sm text-encre-2">Bilan, compte rendu et photos</span>
+              </span>
+              <span className="shrink-0 text-sm font-bold text-lien">Faire le bilan →</span>
+            </Link>
+          ))}
+          {propositionsEnAttente.length > 0 && (
+            <a href="#propositions" className={`${lienAction} bg-surface`}>
+              <span>
+                <b className="block">
+                  {propositionsEnAttente.length} proposition{propositionsEnAttente.length > 1 ? "s" : ""} de soutien à lire
+                </b>
+                <span className="text-sm text-encre-2">De la part de partenaires de l&apos;IFT</span>
+              </span>
+              <span className="shrink-0 text-sm font-bold text-lien">Voir ↓</span>
+            </a>
+          )}
+        </section>
+      )}
+
+      {communautes.length > 0 && (
+        <section aria-labelledby="titre-evenements" className="grid grid-cols-1 gap-2">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+            <h2 id="titre-evenements" className="titre text-xl">
+              Prochains <em>événements</em>
+            </h2>
+            {peutReserver && (
+              <Link href="/communaute/demandes/nouvelle" className="inline-flex min-h-11 items-center rounded-full bg-laterite px-5 text-sm font-bold text-white">
+                Réserver une salle
+              </Link>
+            )}
           </div>
-          {demandes.length === 0 ? (
-            <p className="mt-3 text-sm text-encre-2">Aucune demande pour l&apos;instant. Chaque événement commence par une réservation de salle.</p>
+          {aVenir.length === 0 && enExamen.length === 0 ? (
+            <p className="rounded-carte bg-surface p-4 text-sm text-encre-2 shadow-carte">
+              Aucun événement prévu. Chaque événement commence par une réservation de salle : l&apos;IFT la valide, puis
+              l&apos;événement est publié dans l&apos;agenda.
+            </p>
           ) : (
-            <ul className="mt-3 grid gap-2">
-              {demandes.map((d) => (
-                <li key={d.id}>
-                  <Link href={`/communaute/demandes/${d.numero}`} className="grid gap-1 rounded-xl border-[1.5px] border-trait p-3 hover:border-laterite">
+            <ul className="grid grid-cols-1 gap-2">
+              {aVenir.map((e) => (
+                <li key={e.slug}>
+                  <Link href={e.demande ? `/communaute/demandes/${e.demande.numero}` : `/evenements/${e.slug}`} className="grid gap-1 rounded-carte bg-surface p-4 shadow-carte hover:ring-2 hover:ring-laterite/40">
                     <span className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-[11px] font-semibold">{numeroDemande(d.numero)}</span>
+                      <span className="etiquette">{momentRelatif(e.debut, maintenant)}</span>
+                      <span className="text-xs font-semibold text-encre-2">
+                        {e._count.inscriptions} / {e.capacite} inscrits
+                      </span>
+                    </span>
+                    <b className="text-[15px] leading-tight">{e.titre}</b>
+                    <span className="text-sm text-encre-2">{e.salle?.nom ?? "IFT"} · gérer, écrire aux inscrits, annuler</span>
+                  </Link>
+                </li>
+              ))}
+              {enExamen.map((d) => (
+                <li key={d.id}>
+                  <Link href={`/communaute/demandes/${d.numero}`} className="grid gap-1 rounded-carte border-[1.5px] border-dashed border-trait p-4 hover:border-laterite">
+                    <span className="flex items-center justify-between gap-2">
+                      <span className="etiquette">{jourCourt(d.debut)} · {d.salle.nom}</span>
                       <BadgeDemande statut={d.statut} />
                     </span>
                     <b className="text-[15px] leading-tight">{d.titre}</b>
-                    <span className="etiquette">{jourCourt(d.debut)} · {d.salle.nom}</span>
+                    <span className="text-sm text-encre-2">Demande {numeroDemande(d.numero)} : l&apos;IFT examine la salle demandée.</span>
                   </Link>
                 </li>
               ))}
             </ul>
           )}
-        </Carte>
+        </section>
       )}
-      {communautes.map((c) => (
-        <Carte key={c.id} className="p-5">
-          <div className="mb-5 flex items-center gap-3">
-            <Monogramme texte={initiales(c.nom)} />
-            <div className="min-w-0 flex-1">
-              <h3 className="font-titre text-xl font-bold uppercase">{c.nom}</h3>
-              <p className="etiquette">{LIBELLE_STATUT_COMMUNAUTE[c.statut]}</p>
-            </div>
-            {c.statut === "validee" && (
-              <Link href={`/communautes/${c.slug}`} className="shrink-0 text-sm font-bold text-lien">
-                Voir la page →
-              </Link>
-            )}
-          </div>
-          <FormulaireVitrine
-            c={{ ...c, reseaux: (c.reseaux ?? {}) as Record<string, string> satisfies Reseaux }}
-            themes={THEMES}
-          />
-        </Carte>
-      ))}
+
       {propositions.length > 0 && (
-        <Carte className="p-5">
-          <h3 className="titre text-lg">
+        <section id="propositions" aria-labelledby="titre-propositions" className="scroll-mt-4">
+          <h2 id="titre-propositions" className="titre mt-4 text-xl">
             Propositions de <em>soutien</em>
-          </h3>
-          <ul className="mt-3 grid gap-3">
+          </h2>
+          <ul className="mt-2 grid grid-cols-1 gap-3">
             {propositions.map((x) => (
-              <li key={x.id} className="rounded-xl border-[1.5px] border-trait p-3.5 text-sm">
-                <b>{x.partenaire.nom}</b> <span className="text-encre-2">· {x.partenaire.secteur} · pour {x.communaute.nom}</span>
-                <span className="etiquette block">{TYPES_SOUTIEN[x.type as TypeSoutien] ?? x.type}</span>
-                <p className="mt-1.5 whitespace-pre-line">{x.message}</p>
-                {x.statut === "envoyee" ? (
-                  <div className="mt-3 flex gap-2">
-                    <form action={repondreProposition}>
-                      <input type="hidden" name="id" value={x.id} />
-                      <input type="hidden" name="reponse" value="accepter" />
-                      <button type="submit" className="min-h-10 rounded-full bg-laterite px-4 font-bold text-white">
-                        Accepter et échanger nos emails
-                      </button>
-                    </form>
-                    <form action={repondreProposition}>
-                      <input type="hidden" name="id" value={x.id} />
-                      <input type="hidden" name="reponse" value="decliner" />
-                      <button type="submit" className="min-h-10 rounded-full border-[1.5px] border-trait px-4 font-bold">
-                        Décliner
-                      </button>
-                    </form>
-                  </div>
-                ) : x.statut === "acceptee" ? (
-                  <p className="mt-2 text-encre-2">
-                    Acceptée · contact : {x.partenaire.user.name}, {x.partenaire.user.email}
-                  </p>
-                ) : (
-                  <p className="mt-2 text-encre-2">Déclinée</p>
-                )}
+              <li key={x.id}>
+                <Carte className="p-4 text-sm">
+                  <b>{x.partenaire.nom}</b> <span className="text-encre-2">· {x.partenaire.secteur} · pour {x.communaute.nom}</span>
+                  <span className="etiquette block">{TYPES_SOUTIEN[x.type as TypeSoutien] ?? x.type}</span>
+                  <p className="mt-1.5 whitespace-pre-line">{x.message}</p>
+                  {x.statut === "envoyee" ? (
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      <form action={repondreProposition}>
+                        <input type="hidden" name="id" value={x.id} />
+                        <input type="hidden" name="reponse" value="accepter" />
+                        <button type="submit" className="min-h-11 rounded-full bg-laterite px-4 font-bold text-white">
+                          Accepter et échanger nos emails
+                        </button>
+                      </form>
+                      <form action={repondreProposition}>
+                        <input type="hidden" name="id" value={x.id} />
+                        <input type="hidden" name="reponse" value="decliner" />
+                        <button type="submit" className="min-h-11 rounded-full border-[1.5px] border-trait px-4 font-bold">
+                          Décliner
+                        </button>
+                      </form>
+                    </div>
+                  ) : x.statut === "acceptee" ? (
+                    <p className="mt-2 text-encre-2">
+                      Acceptée · contact : {x.partenaire.user.name}, {x.partenaire.user.email}
+                    </p>
+                  ) : (
+                    <p className="mt-2 text-encre-2">Déclinée</p>
+                  )}
+                </Carte>
               </li>
             ))}
           </ul>
-        </Carte>
+        </section>
       )}
+
+      {historique.length > 0 && (
+        <details className="mt-4 rounded-carte bg-surface p-4 shadow-carte">
+          <summary className="min-h-11 cursor-pointer content-center font-bold">Historique des demandes ({historique.length})</summary>
+          <ul className="mt-2 grid grid-cols-1 gap-2">
+            {historique.map((d) => (
+              <li key={d.id}>
+                <Link href={`/communaute/demandes/${d.numero}`} className="flex min-h-11 items-center justify-between gap-2 rounded-xl border-[1.5px] border-trait px-3 py-2 hover:border-laterite">
+                  <span className="min-w-0">
+                    <span className="etiquette block">{jourCourt(d.debut)} · {numeroDemande(d.numero)}</span>
+                    <span className="block truncate text-sm font-semibold">{d.titre}</span>
+                  </span>
+                  <BadgeDemande statut={d.statut} />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+
+      {communautes.map((c) => (
+        <details key={c.id} className="rounded-carte bg-surface p-4 shadow-carte">
+          <summary className="min-h-11 cursor-pointer content-center">
+            <b>Page publique de {c.nom}</b>
+            <span className="block text-sm text-encre-2">{LIBELLE_STATUT_COMMUNAUTE[c.statut]} · modifier la présentation et les liens</span>
+          </summary>
+          <div className="mt-4">
+            {c.statut === "validee" && (
+              <Link href={`/communautes/${c.slug}`} className="mb-4 inline-flex min-h-11 items-center text-sm font-bold text-lien">
+                Voir la page publique →
+              </Link>
+            )}
+            <FormulaireVitrine c={{ ...c, reseaux: (c.reseaux ?? {}) as Record<string, string> satisfies Reseaux }} themes={THEMES} />
+          </div>
+        </details>
+      ))}
     </CoquilleEspace>
   );
 }

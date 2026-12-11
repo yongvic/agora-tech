@@ -130,7 +130,7 @@ async function Contenu({ params }: Pick<PageProps<"/communaute/apres/[slug]">, "
           <ul className="mt-3 grid gap-2">
             {retours.map((a) => (
               <li key={a.id} className="rounded-xl bg-laterite-doux p-3 text-sm">
-                <span className="font-mono text-[11px] font-semibold">{a.note}/5</span> · {a.retourPrive}
+                <span className="font-mono text-xs font-semibold">{a.note}/5</span> · {a.retourPrive}
               </li>
             ))}
           </ul>

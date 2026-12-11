@@ -18,7 +18,7 @@ const STYLE_DEMANDE: Record<StatutDemande, string> = {
 
 export function BadgeDemande({ statut }: { statut: StatutDemande }) {
   return (
-    <span className={`inline-flex rounded-full px-2.5 py-1 font-mono text-[10.5px] font-semibold uppercase ${STYLE_DEMANDE[statut]}`}>
+    <span className={`inline-flex rounded-full px-2.5 py-1 font-mono text-xs font-semibold uppercase ${STYLE_DEMANDE[statut]}`}>
       {LIBELLE_DEMANDE[statut]}
     </span>
   );
@@ -40,7 +40,7 @@ export function EtapesDemande({ statut }: { statut: StatutDemande }) {
         const faite = i + 1 < atteinte || (statut === "validee" && i + 1 <= atteinte);
         const courante = i + 1 === atteinte && statut !== "validee";
         return (
-          <li key={e} className="relative z-10 flex flex-col items-center gap-2 text-center font-mono text-[10px] font-semibold uppercase">
+          <li key={e} className="relative z-10 flex flex-col items-center gap-2 text-center font-mono text-xs font-semibold uppercase">
             <span
               className={`grid h-7 w-7 place-items-center rounded-full border-[3px] ${
                 faite ? "border-laterite bg-laterite text-white" : courante ? "border-laterite bg-surface" : "border-trait bg-surface"

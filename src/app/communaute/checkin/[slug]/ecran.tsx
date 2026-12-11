@@ -260,20 +260,20 @@ export function EcranCheckin({ evenementId, titre }: { evenementId: string; titr
     <div className="grid gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span
-          className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 font-mono text-[11px] font-semibold uppercase ${enLigne ? "bg-[#15803d]/20 text-[#86efac]" : "bg-[#b45309]/25 text-[#fcd9a8]"}`}
+          className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 font-mono text-xs font-semibold uppercase ${enLigne ? "bg-[#15803d]/20 text-[#86efac]" : "bg-[#b45309]/25 text-[#fcd9a8]"}`}
           role="status"
         >
           <i className={`h-2 w-2 rounded-full ${enLigne ? "bg-[#22c55e]" : "bg-[#f59e0b]"}`} />
           {enLigne ? "En ligne" : "Hors ligne"} · {file.length} en attente d&apos;envoi
         </span>
-        {!liste && <span className="font-mono text-[11px] text-[#f7f3ec]/60">Liste non téléchargée</span>}
+        {!liste && <span className="font-mono text-xs text-[#f7f3ec]/60">Liste non téléchargée</span>}
       </div>
 
       <div>
-        <p className="font-mono text-[10.5px] uppercase text-[#f7f3ec]/60">Check-in · {titre}</p>
+        <p className="font-mono text-xs uppercase text-[#f7f3ec]/60">Check-in · {titre}</p>
         <p className="mt-1 flex items-baseline gap-2">
           <b className="font-titre text-4xl font-extrabold">{liste?.presents ?? 0}</b>
-          <span className="font-mono text-[11px] uppercase text-[#f7f3ec]/65">/ {liste?.confirmes ?? 0} inscrits</span>
+          <span className="font-mono text-xs uppercase text-[#f7f3ec]/65">/ {liste?.confirmes ?? 0} inscrits</span>
         </p>
         <div className="mt-2 h-1 overflow-hidden rounded-full bg-[#f7f3ec]/15">
           <div className="h-full rounded-full bg-[#f2915f]" style={{ width: `${liste?.confirmes ? Math.min(100, (liste.presents / liste.confirmes) * 100) : 0}%` }} />
@@ -295,7 +295,7 @@ export function EcranCheckin({ evenementId, titre }: { evenementId: string; titr
       {retour && (
         <div role="status" aria-live="assertive" className={`rounded-[20px] border-l-[6px] bg-white p-4 text-[#14213d] ${couleurRetour[retour.ton]}`}>
           <b className="block">{retour.titre}</b>
-          {retour.detail && <span className="font-mono text-[11px] uppercase text-[#5b6476]">{retour.detail}</span>}
+          {retour.detail && <span className="font-mono text-xs uppercase text-[#5b6476]">{retour.detail}</span>}
         </div>
       )}
 
@@ -314,10 +314,10 @@ export function EcranCheckin({ evenementId, titre }: { evenementId: string; titr
             <li key={p.h} className="flex items-center justify-between gap-2 rounded-xl bg-[#f7f3ec]/8 px-3 py-2">
               <span>
                 {p.n}
-                {p.s === "en_attente" && <span className="ml-2 font-mono text-[10px] uppercase text-[#fcd9a8]">attente</span>}
+                {p.s === "en_attente" && <span className="ml-2 font-mono text-xs uppercase text-[#fcd9a8]">attente</span>}
               </span>
               {p.s === "present" ? (
-                <span className="font-mono text-[11px] uppercase text-[#86efac]">Présent</span>
+                <span className="font-mono text-xs uppercase text-[#86efac]">Présent</span>
               ) : (
                 <button
                   type="button"
@@ -340,7 +340,7 @@ export function EcranCheckin({ evenementId, titre }: { evenementId: string; titr
         <summary className="cursor-pointer font-bold">
           + Passeport express (personne sans passeport)
           {typeof liste?.expressRestants === "number" && (
-            <span className="ml-2 font-mono text-[11px] font-normal uppercase text-[#f7f3ec]/65">{liste.expressRestants} restant(s)</span>
+            <span className="ml-2 font-mono text-xs font-normal uppercase text-[#f7f3ec]/65">{liste.expressRestants} restant(s)</span>
           )}
         </summary>
         <p className="mt-2 text-xs text-[#f7f3ec]/70">

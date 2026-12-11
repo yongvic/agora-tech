@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { heure, jourDuMois, moisCourt } from "@/lib/evenements";
+import { heure, jourDuMois, jourLong, moisCourt } from "@/lib/evenements";
 
 type EvenementCarte = {
   slug: string;
@@ -8,52 +8,105 @@ type EvenementCarte = {
   debut: Date;
   fin: Date;
   capacite: number;
+  themes?: string[];
   salle: { nom: string } | null;
   communaute: { nom: string };
   _count?: { inscriptions: number };
 };
 
-// Places restantes et compte à rebours (ajouts série 9).
+// État des places, toujours écrit en mots (jamais porté par la seule couleur de la jauge).
 export function libellePlaces(capacite: number, inscrits: number) {
   const restantes = capacite - inscrits;
-  return restantes <= 0 ? "Complet · liste d'attente" : `${restantes} place${restantes > 1 ? "s" : ""}`;
+  if (restantes <= 0) return "Complet · liste d'attente";
+  if (restantes <= 5) return `Plus que ${restantes} place${restantes > 1 ? "s" : ""}`;
+  return `${restantes} places libres`;
 }
 
-export function CarteEvenement({ e }: { e: EvenementCarte }) {
+function Places({ e }: { e: EvenementCarte }) {
   const inscrits = e._count?.inscriptions ?? 0;
-  const remplissage = Math.min(100, Math.round((inscrits / e.capacite) * 100));
+  const restantes = e.capacite - inscrits;
+  const ton = restantes <= 0 ? "text-alerte" : restantes <= 5 ? "text-lien" : "text-encre-2";
+  return <span className={`text-xs font-bold ${ton}`}>{libellePlaces(e.capacite, inscrits)}</span>;
+}
+
+// Ligne d'agenda (décision UX du 11/12) : heure, titre, organisateur, salle, places. ~80 px de haut,
+// deux fois plus d'événements visibles par écran que les anciennes cartes. `avecDate` quand la liste
+// n'est pas déjà rangée par jour (recherche, page communauté).
+export function LigneEvenement({ e, avecDate = false }: { e: EvenementCarte; avecDate?: boolean }) {
   return (
     <Link
       href={`/evenements/${e.slug}`}
-      className="group grid grid-cols-[64px_1fr] gap-4 rounded-carte bg-surface p-4 shadow-carte transition-transform hover:-translate-y-0.5"
+      className="group grid grid-cols-[56px_minmax(0,1fr)] items-start gap-3 rounded-2xl bg-surface px-3.5 py-3 shadow-carte hover:ring-2 hover:ring-laterite/40"
     >
-      <span className="border-r-[3px] border-laterite pr-3 text-center">
-        <b className="block font-titre text-4xl leading-none font-extrabold">{jourDuMois(e.debut)}</b>
-        <span className="font-mono text-[11px] font-semibold uppercase text-encre-2">{moisCourt(e.debut)}</span>
+      <span className="pt-0.5 text-center">
+        {avecDate ? (
+          <>
+            <b className="block font-titre text-2xl leading-none font-extrabold">{jourDuMois(e.debut)}</b>
+            <span className="text-xs font-semibold uppercase text-encre-2">{moisCourt(e.debut)}</span>
+          </>
+        ) : (
+          <b className="block font-mono text-sm font-bold">{heure(e.debut).replace(" h ", ":")}</b>
+        )}
       </span>
       <span className="min-w-0">
-        <span className="etiquette">{e.format}</span>
-        <b className="mt-0.5 block font-titre text-lg leading-tight font-bold uppercase group-hover:text-lien">{e.titre}</b>
-        <span className="mt-1 block text-sm text-encre-2">
-          {e.communaute.nom} · {e.salle?.nom ?? "IFT"} · {heure(e.debut)}
+        <b className="line-clamp-2 font-titre text-[17px] leading-tight font-bold uppercase group-hover:text-lien">{e.titre}</b>
+        <span className="mt-0.5 block truncate text-sm text-encre-2">
+          {e.format} · {e.communaute.nom}
+          {avecDate ? ` · ${heure(e.debut)}` : ""} · {e.salle?.nom ?? "IFT"}
         </span>
-        <span className="mt-2 flex items-center gap-2 font-mono text-[11px] font-semibold">
-          <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-trait">
-            <span className="block h-full rounded-full bg-laterite" style={{ width: `${remplissage}%` }} />
-          </span>
-          {libellePlaces(e.capacite, inscrits)}
+        <span className="mt-1 block">
+          <Places e={e} />
         </span>
       </span>
     </Link>
   );
 }
 
+const cleJour = (d: Date) => d.toISOString().slice(0, 10); // Lomé = UTC
+
+function titreJour(jour: Date, maintenant: number) {
+  const ecart = Math.floor(jour.getTime() / 86_400_000) - Math.floor(maintenant / 86_400_000);
+  const date = jourLong(jour).replace(/ \d{4}$/, "");
+  if (ecart <= 0) return { principal: "Aujourd'hui", detail: date };
+  if (ecart === 1) return { principal: "Demain", detail: date };
+  return { principal: date, detail: null };
+}
+
+// Liste rangée par jour : l'en-tête du jour reste visible pendant qu'on fait défiler ses événements.
+export function ListeParJour({ evenements, maintenant }: { evenements: EvenementCarte[]; maintenant: number }) {
+  const jours = new Map<string, EvenementCarte[]>();
+  for (const e of evenements) jours.set(cleJour(e.debut), [...(jours.get(cleJour(e.debut)) ?? []), e]);
+  return (
+    <div className="grid grid-cols-1 gap-4">
+      {[...jours.entries()].map(([cle, liste]) => {
+        const t = titreJour(liste[0].debut, maintenant);
+        return (
+          <section key={cle} aria-label={t.detail ? `${t.principal}, ${t.detail}` : t.principal}>
+            <h3 className="sticky top-0 z-10 -mx-1 flex items-baseline gap-2 bg-fond/95 px-1 py-2 backdrop-blur">
+              <span className="font-titre text-lg font-extrabold uppercase">{t.principal}</span>
+              {t.detail && <span className="text-sm text-encre-2">{t.detail}</span>}
+            </h3>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {liste.map((e) => (
+                <LigneEvenement key={e.slug} e={e} />
+              ))}
+            </div>
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
+// Compatibilité : liste simple avec la date sur chaque ligne (page communauté, recherche).
 export function ListeEvenements({ evenements }: { evenements: EvenementCarte[] }) {
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
       {evenements.map((e) => (
-        <CarteEvenement key={e.slug} e={e} />
+        <LigneEvenement key={e.slug} e={e} avecDate />
       ))}
     </div>
   );
 }
+
+export const CarteEvenement = ({ e }: { e: EvenementCarte }) => <LigneEvenement e={e} avecDate />;

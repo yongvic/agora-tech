@@ -19,7 +19,7 @@ type Valeurs = {
 function Notes({ nom, legende, valeur, requis }: { nom: string; legende: string; valeur?: number | null; requis?: boolean }) {
   return (
     <fieldset className="grid gap-1.5">
-      <legend className="etiquette mb-1">
+      <legend className="libelle mb-1">
         {legende}
         {requis ? "" : " (facultatif)"}
       </legend>
@@ -54,7 +54,7 @@ export function FormulaireAvis({ evenementId, valeurs, criteres }: { evenementId
       </div>
       <ZoneTexte label="Ton avis (public, signé de ton prénom et de l'initiale de ton nom)" name="commentaire" rows={4} defaultValue={valeurs.commentaire ?? ""} />
       <fieldset className="grid gap-1.5">
-        <legend className="etiquette mb-1">Recommanderais-tu cet événement ? (facultatif)</legend>
+        <legend className="libelle mb-1">Recommanderais-tu cet événement ? (facultatif)</legend>
         <div className="flex gap-2">
           {[
             ["oui", "Oui"],

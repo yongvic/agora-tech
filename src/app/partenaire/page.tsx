@@ -32,7 +32,7 @@ async function Contenu() {
   const p = await db.partenaire.findUnique({ where: { userId: user.id }, select: { id: true, nom: true, statut: true } });
   if (!p || p.statut !== "valide") {
     return (
-      <CoquilleEspace nom={user.name} role={role} titre={<>Espace <em>partenaire</em></>}>
+      <CoquilleEspace user={user} role={role} titre={<>Espace <em>partenaire</em></>}>
         <EtatVide etiquette="Pas encore de profil">
           Ce compte n&apos;a pas de profil partenaire validé. <Link href="/partenaire/devenir" className="font-bold text-laterite">Faire une demande</Link>
         </EtatVide>
@@ -52,7 +52,7 @@ async function Contenu() {
   ]);
 
   return (
-    <CoquilleEspace nom={user.name} role={role} titre={<>{p.nom} · <em>partenaire</em></>}>
+    <CoquilleEspace user={user} role={role} titre={<>Espace <em>partenaire</em></>} sousTitre={p.nom}>
       <Carte className="p-5">
         <h3 className="titre text-lg">Les communautés</h3>
         <p className="mt-1 text-sm text-encre-2">Chiffres sur les événements passés à l&apos;IFT. Aucune donnée personnelle de participant.</p>
@@ -63,7 +63,7 @@ async function Contenu() {
                 <Link href={`/communautes/${c.slug}`} className="font-bold">
                   {c.nom}
                 </Link>
-                {c.conventionnee && <span className="rounded-full bg-ift px-2.5 py-1 font-mono text-[10.5px] font-semibold text-white uppercase">Partenaire conventionné IFT</span>}
+                {c.conventionnee && <span className="rounded-full bg-ift px-2.5 py-1 font-mono text-xs font-semibold text-white uppercase">Partenaire conventionné IFT</span>}
               </div>
               <p className="mt-1 font-mono text-xs text-encre-2">
                 {c.evenements} événement{c.evenements > 1 ? "s" : ""} · {c.participants} participant{c.participants > 1 ? "s uniques" : " unique"} · note {note(c.note)} ({c.avis} avis) · {c.themes.join(", ")}

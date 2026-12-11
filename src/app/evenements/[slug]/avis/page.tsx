@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Chargement } from "@/components/chargement";
-import { EntetePublic } from "@/components/entete-public";
+import { EntetePublic, PiedDePage } from "@/components/entete-public";
 import { Carte } from "@/components/ui";
 import { db } from "@/lib/db";
 import { CRITERES, DELAI_AVIS_JOURS, droitAvis } from "@/lib/apres";
@@ -23,6 +23,7 @@ export default function PageAvis({ params }: PageProps<"/evenements/[slug]/avis"
           <Contenu params={params} />
         </Suspense>
       </main>
+      <PiedDePage />
     </>
   );
 }

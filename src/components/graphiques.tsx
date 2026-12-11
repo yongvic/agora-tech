@@ -6,7 +6,7 @@ export function Tuile({ valeur, libelle, detail }: { valeur: string; libelle: st
     <div className="rounded-carte bg-surface p-4 shadow-carte">
       <b className="block font-titre text-4xl leading-none font-extrabold">{valeur}</b>
       <span className="mt-1.5 block text-sm font-semibold">{libelle}</span>
-      {detail && <span className="mt-0.5 block font-mono text-[11px] text-encre-2">{detail}</span>}
+      {detail && <span className="mt-0.5 block font-mono text-xs text-encre-2">{detail}</span>}
     </div>
   );
 }
@@ -29,7 +29,7 @@ export function Colonnes({ titre, donnees }: { titre: string; donnees: { libelle
           return (
             <g key={g}>
               <line x1={0} x2={L} y1={y} y2={y} stroke="currentColor" strokeOpacity={g === 0 ? 0.35 : 0.08} />
-              <text x={L} y={y - 4} textAnchor="end" className="fill-encre-2 font-mono text-[10px]">
+              <text x={L} y={y - 4} textAnchor="end" className="fill-encre-2 font-mono text-xs">
                 {g}
               </text>
             </g>
@@ -44,7 +44,7 @@ export function Colonnes({ titre, donnees }: { titre: string; donnees: { libelle
               {/* Zone de survol plus large que la barre. */}
               <rect x={i * pas} y={0} width={pas} height={bas} fill="transparent" />
               {h > 0 && <path d={barre(x, bas, largeur, h)} className="fill-laterite group-hover:fill-laterite-vif" />}
-              <text x={i * pas + pas / 2} y={H - 6} textAnchor="middle" className="fill-encre-2 font-mono text-[10px]">
+              <text x={i * pas + pas / 2} y={H - 6} textAnchor="middle" className="fill-encre-2 font-mono text-xs">
                 {d.libelle}
               </text>
             </g>
@@ -80,7 +80,7 @@ export function Repartition({ titre, lignes, nonRenseigne }: { titre: string; li
           </li>
         ))}
       </ul>
-      {nonRenseigne > 0 && <p className="mt-2 font-mono text-[11px] text-encre-2">{nonRenseigne} non renseigné{nonRenseigne > 1 ? "s" : ""}</p>}
+      {nonRenseigne > 0 && <p className="mt-2 font-mono text-xs text-encre-2">{nonRenseigne} non renseigné{nonRenseigne > 1 ? "s" : ""}</p>}
     </figure>
   );
 }

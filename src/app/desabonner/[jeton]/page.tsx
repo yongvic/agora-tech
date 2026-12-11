@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { revalidatePath } from "next/cache";
 import { Suspense } from "react";
 import { Chargement } from "@/components/chargement";
-import { EntetePublic } from "@/components/entete-public";
+import { EntetePublic, PiedDePage } from "@/components/entete-public";
 import { Carte, MessageSucces } from "@/components/ui";
 import { lireJeton } from "@/lib/canaux/jetons";
 import { db } from "@/lib/db";
@@ -30,6 +30,7 @@ export default function PageDesabonner(props: PageProps<"/desabonner/[jeton]">) 
           <Contenu params={props.params} />
         </Suspense>
       </main>
+      <PiedDePage />
     </>
   );
 }

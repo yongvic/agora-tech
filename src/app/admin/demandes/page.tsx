@@ -61,7 +61,7 @@ async function Contenu({ searchParams }: Pick<PageProps<"/admin/demandes">, "sea
             key={o}
             href={`/admin/demandes?statut=${o}`}
             aria-current={o === statut ? "page" : undefined}
-            className={`inline-flex min-h-11 items-center rounded-full px-3.5 font-mono text-[11px] font-semibold uppercase ${o === statut ? "bg-bloc text-sur-bloc" : "text-encre-2"}`}
+            className={`inline-flex min-h-11 items-center rounded-full px-3.5 font-mono text-xs font-semibold uppercase ${o === statut ? "bg-bloc text-sur-bloc" : "text-encre-2"}`}
           >
             {LIBELLE_DEMANDE[o]} · {compte(o)}
           </Link>
@@ -97,9 +97,9 @@ async function Contenu({ searchParams }: Pick<PageProps<"/admin/demandes">, "sea
               )}
               <Link href={`/admin/demandes/${d.numero}`} className="grid min-w-0 flex-1 gap-1">
                 <span className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono text-[11px] font-semibold">{numeroDemande(d.numero)}</span>
+                  <span className="font-mono text-xs font-semibold">{numeroDemande(d.numero)}</span>
                   <BadgeDemande statut={d.statut} />
-                  {conflit && <span className="rounded-full bg-danger-doux px-2.5 py-1 font-mono text-[10.5px] font-semibold uppercase">Conflit</span>}
+                  {conflit && <span className="rounded-full bg-danger-doux px-2.5 py-1 font-mono text-xs font-semibold uppercase">Conflit</span>}
                   {statut === "en_attente" && attente >= 1 && <span className="etiquette">en attente depuis {attente} j</span>}
                 </span>
                 <b className="truncate text-[15px]">{d.titre}</b>
