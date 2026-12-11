@@ -31,13 +31,24 @@ async function Contenu() {
     select: { id: true, name: true, email: true, role: true, createdAt: true },
   });
   // Les compteurs portent sur toute la base, pas seulement sur les 100 comptes affichés.
-  const [groupes, total, avisRecents, aEcheance] = await Promise.all([
+  const [groupes, total, avisRecents, aEcheance, demandes, candidatures, partenaires, echecs] = await Promise.all([
     db.user.groupBy({ by: ["role"], _count: { _all: true } }),
     db.user.count(),
     // Avis publiés ces 7 derniers jours, à relire (en attendant le tri automatique par l'IA).
     db.avis.count({ where: { masque: false, commentaire: { not: null }, createdAt: { gte: new Date(maintenantMs() - 7 * 86_400_000) } } }),
     conventionsAEcheance(maintenantMs()),
+    db.demandeSalle.count({ where: { statut: "en_attente" } }),
+    db.communaute.count({ where: { statut: "candidature" } }),
+    db.partenaire.count({ where: { statut: "candidature" } }),
+    db.fileMessage.count({ where: { statut: "echec", canal: "email" } }),
   ]);
+  // File de travail de l'IFT : ce qui attend une décision, en premier sur l'accueil.
+  const aTraiter = [
+    { n: demandes, libelle: (n: number) => `demande${n > 1 ? "s" : ""} de salle en attente`, href: "/admin/demandes" },
+    { n: candidatures, libelle: (n: number) => `candidature${n > 1 ? "s" : ""} de communauté`, href: "/admin/communautes" },
+    { n: partenaires, libelle: (n: number) => `candidature${n > 1 ? "s" : ""} de partenaire`, href: "/admin/partenaires" },
+    { n: echecs, libelle: (n: number) => `email${n > 1 ? "s" : ""} en échec`, href: "/admin/canaux" },
+  ].filter((t) => t.n > 0);
   const parRole = Object.fromEntries(ROLES.map((r) => [r, groupes.find((g) => g.role === r)?._count._all ?? 0]));
 
   return (
@@ -47,6 +58,23 @@ async function Contenu() {
         Bonjour <em>{admin.name.split(" ")[0]}</em>
       </h1>
 
+      <section aria-labelledby="titre-a-traiter" className="mt-6">
+        <h2 id="titre-a-traiter" className="sr-only">À traiter</h2>
+        {aTraiter.length === 0 ? (
+          <p className="rounded-carte bg-surface p-4 text-sm text-encre-2 shadow-carte">Rien n&apos;attend de décision pour l&apos;instant.</p>
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-2">
+            {aTraiter.map((t) => (
+              <Link key={t.href} href={t.href} className="flex min-h-16 items-center justify-between gap-3 rounded-carte bg-laterite-doux p-4 shadow-carte">
+                <span>
+                  <b className="font-titre text-2xl font-extrabold">{t.n}</b> {t.libelle(t.n)}
+                </span>
+                <span className="text-sm font-bold text-lien">Traiter →</span>
+              </Link>
+            ))}
+          </div>
+        )}
+      </section>
       {aEcheance > 0 && (
         <Link href="/admin/conventions" className="mt-6 flex items-center justify-between gap-3 rounded-carte bg-alerte-doux p-4 shadow-carte">
           <span>

@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath, updateTag } from "next/cache";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { annulerEvenementPublie, changerStatutDemande, MESSAGE_DEJA_TRAITEE, validerEtPublier } from "@/lib/demandes";
@@ -40,13 +41,18 @@ export async function validerDemande(_e: EtatDecision, formData: FormData): Prom
 export async function validerGroupe(formData: FormData) {
   const { user } = await exigerRole("admin_ift");
   const ids = formData.getAll("ids").map(String).filter(Boolean);
+  let valides = 0;
   for (const id of ids) {
-    // Une demande en conflit (ou déjà traitée) est simplement laissée telle quelle.
-    if ((await validerEtPublier(id, user.id, { statutsAttendus: ["en_attente"] })).ok) await notifierDecisionDemande(id, "validee");
+    // Une demande en conflit (ou déjà traitée) est laissée telle quelle ; le bilan le dit.
+    if ((await validerEtPublier(id, user.id, { statutsAttendus: ["en_attente"] })).ok) {
+      await notifierDecisionDemande(id, "validee");
+      valides++;
+    }
   }
   synchroniserApres();
   updateTag(TAG_EVENEMENTS);
   rafraichir();
+  redirect(`/admin/demandes?valides=${valides}&restees=${ids.length - valides}`);
 }
 
 const schemaRefus = z.object({ id: z.string().min(1), motif: z.string().trim().min(3, "Indiquez un motif.").max(500) });

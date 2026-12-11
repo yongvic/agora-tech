@@ -31,7 +31,9 @@ export default function PageDemandes({ searchParams }: PageProps<"/admin/demande
 
 async function Contenu({ searchParams }: Pick<PageProps<"/admin/demandes">, "searchParams">) {
   await exigerRole("admin_ift");
-  const brut = (await searchParams).statut;
+  const sp = await searchParams;
+  const brut = sp.statut;
+  const bilan = typeof sp.valides === "string" ? { valides: Number(sp.valides) || 0, restees: Number(sp.restees) || 0 } : null;
   const statut = ONGLETS.includes(brut as StatutDemande) ? (brut as StatutDemande) : "en_attente";
   const [compteurs, demandes] = await Promise.all([
     db.demandeSalle.groupBy({ by: ["statut"], _count: { _all: true } }),
@@ -66,6 +68,12 @@ async function Contenu({ searchParams }: Pick<PageProps<"/admin/demandes">, "sea
         ))}
       </nav>
 
+      {bilan && (
+        <p role="status" className="mt-5 rounded-xl bg-ift-doux px-3.5 py-2.5 text-sm font-semibold">
+          {bilan.valides} demande{bilan.valides > 1 ? "s" : ""} validée{bilan.valides > 1 ? "s" : ""} et publiée{bilan.valides > 1 ? "s" : ""}.
+          {bilan.restees > 0 ? ` ${bilan.restees} laissée${bilan.restees > 1 ? "s" : ""} en attente (conflit apparu ou déjà traitée).` : ""}
+        </p>
+      )}
       <form action={validerGroupe} className="mt-5 grid gap-3">
         {demandes.length === 0 && (
           <Carte className="p-6">

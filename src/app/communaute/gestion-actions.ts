@@ -1,0 +1,64 @@
+"use server";
+
+import { revalidatePath, updateTag } from "next/cache";
+import { db } from "@/lib/db";
+import { envoyerMessageAuxInscrits, notifierChangementHoraire, notifierPromotion } from "@/lib/canaux/notifications";
+import { tagEvenement, TAG_EVENEMENTS } from "@/lib/evenements";
+import { depasse } from "@/lib/limite";
+import { modifierEvenement, schemaMessage, schemaModification } from "@/lib/modification";
+import { synchroniserApres } from "@/lib/notion/sync";
+import { exigerRole } from "@/lib/session";
+
+export type EtatGestion = { ok?: boolean; message?: string; erreurs?: Record<string, string> };
+
+// L'événement doit appartenir à une communauté que la personne gère (ou la personne est l'IFT).
+async function evenementGere(evenementId: string) {
+  const { user, role } = await exigerRole("responsable", "admin_ift");
+  const ev = await db.evenement.findFirst({
+    where: role === "admin_ift" ? { id: evenementId } : { id: evenementId, communaute: { responsables: { some: { userId: user.id } } } },
+    select: { id: true, slug: true, demande: { select: { numero: true } } },
+  });
+  return ev ? { ev, user, admin: role === "admin_ift" } : null;
+}
+
+function rafraichir(slug: string, numero?: number) {
+  updateTag(TAG_EVENEMENTS);
+  updateTag(tagEvenement(slug));
+  if (numero) {
+    revalidatePath(`/communaute/demandes/${numero}`);
+    revalidatePath(`/admin/demandes/${numero}`);
+  }
+}
+
+export async function modifierEvenementAction(_e: EtatGestion, formData: FormData): Promise<EtatGestion> {
+  const g = await evenementGere(String(formData.get("evenementId") ?? ""));
+  if (!g) return { message: "Tu ne gères pas cet événement." };
+  const r = schemaModification.safeParse({ ...Object.fromEntries(formData), themes: formData.getAll("themes").map(String) });
+  if (!r.success) {
+    const erreurs: Record<string, string> = {};
+    for (const i of r.error.issues) erreurs[String(i.path[0])] ??= i.message;
+    return { erreurs, message: "Vérifie les champs signalés." };
+  }
+  const res = await modifierEvenement(g.ev.id, { admin: g.admin }, r.data);
+  if (!res.ok) return { message: res.message, ...(res.champ ? { erreurs: { [res.champ]: res.message } } : {}) };
+  for (const userId of res.promus) await notifierPromotion(userId, g.ev.id);
+  if (res.horaireChange) await notifierChangementHoraire(g.ev.id);
+  synchroniserApres();
+  rafraichir(g.ev.slug, g.ev.demande?.numero);
+  return { ok: true, message: res.horaireChange ? "Événement modifié. Les inscrits sont prévenus du nouvel horaire." : "Événement modifié." };
+}
+
+export async function envoyerMessageAction(_e: EtatGestion, formData: FormData): Promise<EtatGestion> {
+  const g = await evenementGere(String(formData.get("evenementId") ?? ""));
+  if (!g) return { message: "Tu ne gères pas cet événement." };
+  const r = schemaMessage.safeParse(Object.fromEntries(formData));
+  if (!r.success) {
+    const erreurs: Record<string, string> = {};
+    for (const i of r.error.issues) erreurs[String(i.path[0])] ??= i.message;
+    return { erreurs };
+  }
+  // Trois messages par événement et par jour : assez pour prévenir, pas assez pour harceler.
+  if (await depasse(`message-inscrits:${g.ev.id}`, 3, 24 * 3600_000)) return { message: "Trois messages déjà envoyés aujourd'hui pour cet événement." };
+  const n = await envoyerMessageAuxInscrits(g.ev.id, g.user.name, { sujet: r.data.sujet, texte: r.data.texte, attente: r.data.attente === "oui" });
+  return { ok: true, message: `Message envoyé à ${n} personne${n > 1 ? "s" : ""}.` };
+}

@@ -6,7 +6,9 @@ import { Chargement } from "@/components/chargement";
 import { BadgeDemande, EtapesDemande } from "@/components/demandes";
 import { Carte, Logo } from "@/components/ui";
 import { db } from "@/lib/db";
-import { heure, jourLong, maintenantMs, numeroDemande, plage } from "@/lib/evenements";
+import { FORMATS, heure, jourLong, maintenantMs, numeroDemande, plage, versDateLocale } from "@/lib/evenements";
+import { THEMES } from "@/lib/communautes";
+import { GestionEvenement } from "@/components/gestion-evenement";
 import { exigerRole } from "@/lib/session";
 import { accepterContreProposition, annulerDemande } from "../actions";
 import { AnnulationResponsable } from "./annulation";
@@ -37,7 +39,7 @@ async function Contenu({ params }: Pick<PageProps<"/communaute/demandes/[numero]
     include: {
       salle: { select: { nom: true, capacite: true } },
       communaute: { select: { nom: true } },
-      evenement: { select: { slug: true, debut: true, _count: { select: { inscriptions: { where: { statut: "inscrit" } } } } } },
+      evenement: { select: { slug: true, id: true, titre: true, description: true, format: true, themes: true, capacite: true, debut: true, fin: true, _count: { select: { inscriptions: { where: { statut: "inscrit" } } } } } },
     },
   });
   if (!d) notFound();
@@ -107,7 +109,15 @@ async function Contenu({ params }: Pick<PageProps<"/communaute/demandes/[numero]
         )}
         {d.statut === "validee" && d.evenement &&
           (d.evenement.debut.getTime() > maintenantMs() ? (
-            <AnnulationResponsable numero={d.numero} />
+            <>
+              <GestionEvenement
+                evenement={{ ...d.evenement, debut: versDateLocale(d.evenement.debut), fin: versDateLocale(d.evenement.fin) }}
+                admin={role === "admin_ift"}
+                formats={FORMATS}
+                themes={THEMES}
+              />
+              <AnnulationResponsable numero={d.numero} />
+            </>
           ) : (
             <p className="mt-3 text-xs text-encre-2">L&apos;événement a commencé : pour l&apos;annuler, contacte l&apos;IFT.</p>
           ))}

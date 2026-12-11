@@ -1,6 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
+import { TAG_OPPORTUNITES } from "@/lib/opportunites";
 import { deposerEtEnvoyer } from "@/lib/canaux/envoi";
 import { messagesAdmins } from "@/lib/canaux/notifications";
 import { db } from "@/lib/db";
@@ -144,6 +145,8 @@ export async function deciderPartenaire(formData: FormData) {
   if (!p) return;
   await db.$transaction([
     db.partenaire.update({ where: { id }, data: { statut: valider ? "valide" : "refuse", traiteLe: new Date() } }),
+    // Accès retiré : ses opportunités ne restent pas publiées au nom de l'IFT.
+    ...(valider ? [] : [db.opportunite.updateMany({ where: { partenaireId: id, statut: "publiee" }, data: { statut: "retiree" } })]),
     // Seul un simple participant devient « partenaire » (et y revient en cas de retrait) : un responsable de
     // communauté ou un admin garde son rôle, et accède quand même à l'espace partenaire grâce à son profil validé.
     ...(valider && p.user.role === "participant"
@@ -165,5 +168,6 @@ export async function deciderPartenaire(formData: FormData) {
   } catch (e) {
     console.error("Notification décision partenaire :", e);
   }
+  if (!valider) updateTag(TAG_OPPORTUNITES);
   revalidatePath("/admin/partenaires");
 }

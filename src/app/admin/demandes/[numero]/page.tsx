@@ -6,8 +6,9 @@ import { Chargement } from "@/components/chargement";
 import { BadgeDemande } from "@/components/demandes";
 import { Carte, Monogramme } from "@/components/ui";
 import { db } from "@/lib/db";
-import { initiales } from "@/lib/communautes";
-import { conflitsSalle, heure, jourLong, maintenantMs, numeroDemande, occupationJour, plage, versDateLocale } from "@/lib/evenements";
+import { initiales, THEMES } from "@/lib/communautes";
+import { conflitsSalle, FORMATS, heure, jourLong, maintenantMs, numeroDemande, occupationJour, plage, versDateLocale } from "@/lib/evenements";
+import { GestionEvenement } from "@/components/gestion-evenement";
 import { exigerRole } from "@/lib/session";
 import { AnnulationAdmin, Decisions } from "../decisions";
 
@@ -38,7 +39,7 @@ async function Contenu({ params }: Pick<PageProps<"/admin/demandes/[numero]">, "
       salle: true,
       communaute: { select: { nom: true, slug: true, _count: { select: { evenements: true } } } },
       demandeur: { select: { name: true, email: true, telephone: true } },
-      evenement: { select: { slug: true, debut: true } },
+      evenement: { select: { slug: true, id: true, titre: true, description: true, format: true, themes: true, capacite: true, debut: true, fin: true } },
     },
   });
   if (!d) notFound();
@@ -165,6 +166,14 @@ async function Contenu({ params }: Pick<PageProps<"/admin/demandes/[numero]">, "
             <Link href={`/evenements/${d.evenement.slug}`} className="inline-flex min-h-11 items-center justify-center rounded-full bg-laterite px-5 text-sm font-bold text-white">
               Voir l&apos;événement
             </Link>
+            {d.evenement.debut.getTime() > maintenantMs() && (
+              <GestionEvenement
+                evenement={{ ...d.evenement, debut: versDateLocale(d.evenement.debut), fin: versDateLocale(d.evenement.fin) }}
+                admin
+                formats={FORMATS}
+                themes={THEMES}
+              />
+            )}
             <AnnulationAdmin id={d.id} commence={d.debut.getTime() <= maintenantMs()} />
           </div>
         ) : d.statut === "contre_proposition" && d.contreDebut && d.contreFin ? (

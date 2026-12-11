@@ -118,6 +118,53 @@ export async function notifierAnnulationParSlug(slug: string, prevenirOrganisate
   if (prevenirOrganisateurs) await notifierAnnulationAuxOrganisateurs(ev.id);
 }
 
+// Changement d'horaire d'un événement : inscrits et liste d'attente prévenus.
+export function notifierChangementHoraire(evenementId: string) {
+  return sansErreur(async () => {
+    const ev = await evenement(evenementId);
+    if (!ev) return;
+    const ins = await db.inscription.findMany({ where: { evenementId, statut: { in: ["inscrit", "en_attente"] } }, select: { user: { select: { id: true, name: true, email: true } } } });
+    await deposerEtEnvoyer(
+      ins.map(({ user: u }) => ({
+        cle: `horaire:${ev.id}:${u.id}:${ev.debut.getTime()}`,
+        priorite: PRIORITE.critique,
+        destinataire: u.email,
+        contenu: {
+          sujet: `Nouvel horaire : ${ev.titre}`,
+          titre: "L'horaire a changé",
+          paragraphes: [`Bonjour ${prenom(u.name)},`, `« ${ev.titre} » (${ev.communaute.nom}) change d'horaire. Nouveau rendez-vous :`, quand(ev), "Si tu ne peux plus venir, libère ta place depuis la page de l'événement."],
+          bouton: { texte: "Voir l'événement", url: lienEv(ev) },
+        },
+      })),
+    );
+  });
+}
+
+// Message libre de l'organisateur aux inscrits (et à la liste d'attente si demandé).
+export async function envoyerMessageAuxInscrits(evenementId: string, auteur: string, message: { sujet: string; texte: string; attente: boolean }) {
+  const ev = await evenement(evenementId);
+  if (!ev) return 0;
+  const ins = await db.inscription.findMany({
+    where: { evenementId, statut: { in: message.attente ? ["inscrit", "en_attente"] : ["inscrit"] } },
+    select: { user: { select: { id: true, name: true, email: true } } },
+  });
+  const moment = Date.now();
+  return deposerEtEnvoyer(
+    ins.map(({ user: u }) => ({
+      cle: `message:${ev.id}:${u.id}:${moment}`,
+      priorite: PRIORITE.critique,
+      destinataire: u.email,
+      contenu: {
+        sujet: `${ev.titre} : ${message.sujet}`,
+        titre: message.sujet,
+        paragraphes: [`Bonjour ${prenom(u.name)},`, ...message.texte.split(/\n{2,}/), `${auteur}, pour ${ev.communaute.nom}`],
+        bouton: { texte: "Voir l'événement", url: lienEv(ev) },
+        piedDePage: `Message envoyé aux inscrits de « ${ev.titre} » par l'organisateur, via Agora Tech.`,
+      },
+    })),
+  );
+}
+
 // ─── Organisateurs ──────────────────────────────────────────────────────────
 async function responsables(communauteId: string) {
   const r = await db.responsableCommunaute.findMany({ where: { communauteId }, select: { user: { select: { id: true, name: true, email: true } } } });
