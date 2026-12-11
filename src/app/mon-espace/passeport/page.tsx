@@ -3,7 +3,7 @@ import Link from "next/link";
 import { io } from "next/cache";
 import { Suspense } from "react";
 import { Chargement } from "@/components/chargement";
-import { Carte } from "@/components/ui";
+import { Carte, LogoAgora } from "@/components/ui";
 import { NavigationMobile } from "@/components/entete-public";
 import { db } from "@/lib/db";
 import { heure, jourCourt } from "@/lib/evenements";
@@ -59,8 +59,8 @@ async function Contenu() {
       <div className="relative overflow-hidden rounded-[26px] bg-white text-[#14213d] shadow-[0_30px_60px_rgb(0_0_0/.35)]">
         <div aria-hidden className="h-[5px] bg-gradient-to-r from-[#c2410c] via-[#e2572b] to-[#3a5ba5]" />
         <div className="flex items-center justify-between px-6 pt-5">
-          <span className="font-titre text-[15px] font-extrabold uppercase">
-            Agora<span className="text-[#c2410c]">.</span>Tech
+          <span role="img" aria-label="Agora Tech">
+            <LogoAgora className="h-9" />
           </span>
           <span className="font-mono text-xs text-[#5b6476]">{numeroPasseport(passeport.id)}</span>
         </div>

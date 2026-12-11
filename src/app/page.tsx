@@ -8,7 +8,7 @@ import { Chargement } from "@/components/chargement";
 import { GrilleCommunautes } from "@/components/communautes";
 import { LienCompte, LiensPublics, NavigationMobile, PiedDePage } from "@/components/entete-public";
 import { BoutonTheme } from "@/components/theme";
-import { Carte, LienPilule, Logo } from "@/components/ui";
+import { Carte, LienPilule, Logo, LogoAgora } from "@/components/ui";
 import { chiffresAccueil } from "@/lib/accueil";
 import { initiales, listerCommunautesPubliques, THEMES } from "@/lib/communautes";
 import { evenementsAVenir, heure, jourCourt, maintenantMs } from "@/lib/evenements";
@@ -60,19 +60,22 @@ async function BoutonPasseport() {
 }
 
 // L'appareil du héros : un ordinateur qui affiche les vrais prochains événements, et un téléphone avec le passeport.
+// Le disque orange est dessiné ici, centré derrière l'ordinateur : il reste aligné à toutes les largeurs
+// (il était accroché à la section et l'ordinateur en débordait selon l'écran). Le téléphone est posé en bas
+// à droite, sur la fin des lignes, pour ne jamais cacher l'heure ni le début des titres.
 async function Appareil() {
   await io();
   const maintenant = new Date(maintenantMs());
   maintenant.setUTCMinutes(0, 0, 0);
   const evenements = (await evenementsAVenir(maintenant.toISOString(), 3)).slice(0, 3);
   return (
-    <div aria-hidden className="relative mx-auto w-full max-w-[560px] select-none">
-      <div className="flotte" style={{ ["--delai" as string]: "0.4s" }}>
-        <div className="rounded-[20px] border-[9px] border-[#1d2436] bg-surface shadow-haute">
+    <div aria-hidden className="relative mx-auto w-full max-w-[560px] select-none px-2 pt-6 pb-16 sm:px-6">
+      <div className="pointer-events-none absolute top-1/2 left-1/2 aspect-square h-[108%] max-w-none -translate-x-1/2 -translate-y-1/2 rounded-full lg:h-auto lg:w-[112%] bg-laterite/90" />
+      <div className="pointer-events-none absolute bottom-[6%] left-[2%] h-14 w-14 rounded-full bg-[radial-gradient(circle_at_30%_30%,#f2915f,#c2410c_60%,#7c2d12)] shadow-haute sm:h-16 sm:w-16" />
+      <div className="flotte relative" style={{ ["--delai" as string]: "0.4s" }}>
+        <div className="rounded-[20px] border-[9px] border-[#1d2436] bg-surface shadow-haute ring-1 ring-white/10">
           <div className="flex items-center justify-between border-b border-trait px-4 py-2.5">
-            <span className="font-titre text-sm font-extrabold uppercase">
-              Agora<span className="text-laterite">.</span>Tech
-            </span>
+            <LogoAgora className="h-5" />
             <span className="flex gap-3 text-[11px] font-semibold text-encre-2">
               <span className="text-encre">Agenda</span>
               <span>Communautés</span>
@@ -83,8 +86,8 @@ async function Appareil() {
             <p className="titre text-2xl">
               Prochains <em>événements</em>
             </p>
-            {(evenements.length ? evenements : []).map((e) => (
-              <div key={e.slug} className="grid grid-cols-[44px_minmax(0,1fr)] items-center gap-2.5 rounded-xl bg-fond px-3 py-2">
+            {evenements.map((e) => (
+              <div key={e.slug} className="grid grid-cols-[44px_minmax(0,1fr)] items-center gap-2.5 rounded-xl bg-fond px-3 py-2 pr-[24%]">
                 <span className="text-center">
                   <b className="block font-mono text-xs">{heure(e.debut).replace(" h ", ":")}</b>
                   <span className="block text-[10px] text-encre-2">{jourCourt(e.debut)}</span>
@@ -95,13 +98,23 @@ async function Appareil() {
                 </span>
               </div>
             ))}
-            {evenements.length === 0 && <p className="rounded-xl bg-fond px-3 py-4 text-sm text-encre-2">L&apos;agenda se remplit bientôt.</p>}
+            {/* Agenda encore vide : les formats accueillis, en lignes estompées, plutôt qu'un écran vide. */}
+            {evenements.length === 0 &&
+              ["Ateliers", "Meetups", "Hackathons"].map((f, i) => (
+                <div key={f} className="grid grid-cols-[44px_minmax(0,1fr)] items-center gap-2.5 rounded-xl bg-fond px-3 py-2 pr-[24%]" style={{ opacity: 1 - i * 0.22 }}>
+                  <span className="mx-auto h-5 w-8 rounded bg-trait" />
+                  <span className="min-w-0">
+                    <b className="block font-titre text-sm font-bold uppercase">{f}</b>
+                    <span className="block text-[11px] text-encre-2">{i === 0 ? "Les dates arrivent bientôt" : "À l'Institut français du Togo"}</span>
+                  </span>
+                </div>
+              ))}
           </div>
         </div>
-        <div className="mx-[-6%] h-3.5 rounded-b-[14px] bg-gradient-to-b from-[#3a4256] to-[#1d2436]" />
+        <div className="mx-[-5%] h-3.5 rounded-b-[14px] bg-gradient-to-b from-[#3a4256] to-[#1d2436]" />
       </div>
-      {/* Téléphone avec le passeport : posé devant l'ordinateur, il flotte à son propre rythme. */}
-      <div className="flotte absolute -bottom-10 -left-2 w-[30%] min-w-[110px] sm:-left-8" style={{ ["--delai" as string]: "1.6s" }}>
+      {/* Téléphone avec le passeport : devant l'ordinateur, en bas à droite, il flotte à son propre rythme. */}
+      <div className="flotte absolute right-0 bottom-0 w-[27%] min-w-[96px] rotate-[4deg] sm:right-1" style={{ ["--delai" as string]: "1.6s" }}>
         <div className="rounded-[22px] border-[6px] border-[#1d2436] bg-white p-2.5 shadow-haute">
           <p className="font-titre text-[11px] font-extrabold uppercase text-[#14213d]">Mon passeport</p>
           <svg viewBox="0 0 7 7" className="mt-1.5 w-full" shapeRendering="crispEdges">
@@ -230,9 +243,7 @@ export default function Accueil() {
       <main className="flex-1">
         {/* ─── Héros ─── */}
         <section aria-labelledby="titre-accueil" className="relative overflow-hidden px-5 pt-4 pb-20 sm:px-10 sm:pt-8 sm:pb-28">
-          {/* Décor : grande forme latérite à droite, sphère, trame de points. Purement décoratif. */}
-          <div aria-hidden className="pointer-events-none absolute -right-40 -bottom-24 h-[440px] w-[440px] rounded-full bg-laterite/90 sm:h-[560px] sm:w-[560px] lg:-top-24 lg:-right-24 lg:bottom-auto lg:h-[760px] lg:w-[760px]" />
-          <div aria-hidden className="flotte pointer-events-none absolute right-[6%] bottom-10 hidden h-24 w-24 rounded-full bg-[radial-gradient(circle_at_30%_30%,#f2915f,#c2410c_60%,#7c2d12)] shadow-haute lg:block" />
+          {/* Décor : trame de points. Le disque et la sphère sont dessinés avec l'ordinateur (Appareil). */}
           <div aria-hidden className="pointer-events-none absolute top-6 left-[38%] hidden h-24 w-28 bg-[radial-gradient(circle,var(--laterite)_1.5px,transparent_2px)] bg-[length:14px_14px] opacity-40 lg:block" />
 
           <div className="relative mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[1.05fr_1fr]">
@@ -253,7 +264,7 @@ export default function Accueil() {
               </div>
             </div>
             <div className="entree" style={{ ["--delai" as string]: "0.3s" }}>
-              <Suspense fallback={<div className="mx-auto aspect-[16/11] w-full max-w-[560px] rounded-[20px] bg-surface/60" />}>
+              <Suspense fallback={<div className="mx-auto aspect-[16/12] w-full max-w-[560px] rounded-full bg-laterite/30" />}>
                 <Appareil />
               </Suspense>
             </div>

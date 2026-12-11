@@ -11,6 +11,12 @@ export default function manifest(): MetadataRoute.Manifest {
     background_color: "#14213D",
     theme_color: "#14213D",
     lang: "fr",
-    icons: [{ src: "/icone.svg", sizes: "any", type: "image/svg+xml", purpose: "any" }],
+    // Fabriquées par scripts/icones.mjs à partir du symbole d'Agora Tech.
+    icons: [
+      { src: "/icone.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
+      { src: "/icone-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "/icone-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: "/icone-masquable.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+    ],
   };
 }

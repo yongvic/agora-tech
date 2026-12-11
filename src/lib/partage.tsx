@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { evenementPublic, heure, jourLong } from "@/lib/evenements";
+import { LOGO, logoDataUri } from "@/lib/marque";
 
 // Partage en image (série 9) : l'affiche d'un événement, aux couleurs d'Agora Tech.
 // Même dessin pour l'aperçu des liens (paysage) et l'image à télécharger pour les statuts (portrait).
@@ -45,9 +46,8 @@ export async function afficheEvenement(slug: string, format: "paysage" | "portra
         }}
       >
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: portrait ? 40 : 32, letterSpacing: 2, fontFamily: "Barlow Condensed", fontWeight: 600 }}>
-          <div style={{ display: "flex", fontWeight: 800 }}>
-            AGORA<span style={{ color: "#E2572B" }}>.</span>TECH
-          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element -- image générée par next/og */}
+          <img src={logoDataUri("#F7F3EC")} alt="Agora Tech" height={portrait ? 64 : 50} width={Math.round(((portrait ? 64 : 50) * LOGO.largeur) / LOGO.hauteur)} />
           <div style={{ display: "flex", opacity: 0.75 }}>{e.format.toUpperCase()}</div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: portrait ? 28 : 18 }}>
