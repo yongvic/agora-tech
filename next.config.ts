@@ -5,7 +5,8 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   // Réseau coupé pendant une navigation ou une action : Next.js attend et réessaie au lieu d'échouer.
-  experimental: { useOffline: true },
+  // Affiches d'événements : compressées sur l'appareil avant l'envoi, 4 Mo au plus (Vercel accepte 4,5 Mo).
+  experimental: { useOffline: true, serverActions: { bodySizeLimit: "4mb" } },
   async headers() {
     return [
       {

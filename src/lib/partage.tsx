@@ -19,17 +19,20 @@ function chargerPolices() {
   return polices;
 }
 
+export const afficheLisible = (url: string | null | undefined): url is string => Boolean(url && /\.(jpg|png)$/.test(url));
+
 export async function afficheEvenement(slug: string, format: "paysage" | "portrait") {
   const e = await evenementPublic(slug);
   if (!e) return null;
   const portrait = format === "portrait";
   const taille = portrait ? { width: 1080, height: 1350 } : { width: 1200, height: 630 };
   const titre = e.titre.length > 70 ? `${e.titre.slice(0, 68)}…` : e.titre;
-  return new ImageResponse(
-    (
+  // Aperçu des liens : la vraie affiche à droite quand il y en a une (JPEG ou PNG, lisibles par next/og).
+  const avecAffiche = !portrait && afficheLisible(e.affiche);
+  const texte = (
       <div
         style={{
-          width: "100%",
+          width: avecAffiche ? taille.width - 470 : "100%",
           height: "100%",
           display: "flex",
           flexDirection: "column",
@@ -62,6 +65,16 @@ export async function afficheEvenement(slug: string, format: "paysage" | "portra
           </div>
         </div>
       </div>
+  );
+  return new ImageResponse(
+    avecAffiche ? (
+      <div style={{ width: "100%", height: "100%", display: "flex", background: "#14213D" }}>
+        {texte}
+        {/* eslint-disable-next-line @next/next/no-img-element -- rendu en image par next/og, pas dans une page */}
+        <img src={e.affiche!} alt="" width={470} height={taille.height} style={{ width: 470, height: taille.height, objectFit: "cover" }} />
+      </div>
+    ) : (
+      texte
     ),
     { ...taille, fonts: await chargerPolices() },
   );

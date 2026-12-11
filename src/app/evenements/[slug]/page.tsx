@@ -50,7 +50,16 @@ async function Contenu({ params }: Pick<PageProps<"/evenements/[slug]">, "params
           <p className="etiquette !text-sur-bloc/70">
             {e.format} · {e.themes.join(" · ")}
           </p>
-          <h1 className="titre mt-3 max-w-3xl text-4xl sm:text-6xl">{e.titre}</h1>
+          <div className="flex items-start justify-between gap-4">
+            <h1 className="titre mt-3 max-w-3xl min-w-0 text-4xl sm:text-6xl">{e.titre}</h1>
+            {/* Téléphone : vignette de l'affiche à côté du titre, l'inscription reste juste en dessous. */}
+            {e.affiche && (
+              <a href={e.affiche} target="_blank" rel="noopener" className="mt-3 shrink-0 lg:hidden" aria-label="Voir l'affiche en grand (nouvel onglet)">
+                {/* eslint-disable-next-line @next/next/no-img-element -- affiche déjà compressée à l'envoi */}
+                <img src={e.affiche} alt={`Affiche : ${e.titre}`} className="aspect-[4/5] w-20 rounded-xl object-cover shadow-carte sm:w-28" />
+              </a>
+            )}
+          </div>
           {e.statut === "annule" && <p className="mt-4 inline-block rounded-full bg-danger px-3 py-1 text-sm font-bold">Événement annulé</p>}
           {termine && e.statut !== "annule" && <p className="mt-4 inline-block rounded-full bg-sur-bloc/15 px-3 py-1 font-mono text-xs font-semibold uppercase">Terminé</p>}
         </div>
@@ -83,37 +92,45 @@ async function Contenu({ params }: Pick<PageProps<"/evenements/[slug]">, "params
         </div>
 
         {/* Sur téléphone, l'inscription vient juste sous le titre : c'est l'action principale de la page. */}
-        <Carte className="order-first grid gap-4 p-5 lg:order-none lg:sticky lg:top-6">
-          <div>
-            <div className="flex items-baseline justify-between">
-              <b className="font-titre text-3xl font-extrabold">
-                {inscrits}
-                <span className="text-lg text-encre-2"> / {e.capacite}</span>
-              </b>
-              <span className="font-mono text-xs font-semibold uppercase">{libellePlaces(e.capacite, inscrits)}</span>
-            </div>
-            <div className="mt-2 h-2 overflow-hidden rounded-full bg-trait">
-              <div className="h-full rounded-full bg-laterite" style={{ width: `${remplissage}%` }} />
-            </div>
-          </div>
-          {e.statut === "publie" && !termine ? (
-            <Suspense fallback={<div className="h-12 animate-pulse rounded-full bg-trait" />}>
-              <EtatInscription evenementId={e.id} slug={e.slug} complet={inscrits >= e.capacite} commence={e.debut.getTime() <= maintenantMs()} />
-            </Suspense>
-          ) : termine && e.statut === "publie" ? (
-            <Suspense fallback={<div className="h-12 animate-pulse rounded-full bg-trait" />}>
-              <ActionsParticipant evenementId={e.id} slug={e.slug} />
-            </Suspense>
-          ) : (
-            <p className="text-sm text-encre-2">Les inscriptions sont fermées.</p>
+        <div className="order-first grid gap-4 lg:order-none lg:sticky lg:top-6">
+          {e.affiche && (
+            <a href={e.affiche} target="_blank" rel="noopener" className="hidden lg:block" aria-label="Voir l'affiche en grand (nouvel onglet)">
+              {/* eslint-disable-next-line @next/next/no-img-element -- affiche déjà compressée à l'envoi */}
+              <img src={e.affiche} alt={`Affiche : ${e.titre}`} loading="lazy" className="w-full rounded-carte shadow-carte" />
+            </a>
           )}
-          {apres && apres.presents > 0 && <p className="font-mono text-xs uppercase text-encre-2">{apres.presents} présent{apres.presents > 1 ? "s" : ""} vérifié{apres.presents > 1 ? "s" : ""} à l&apos;entrée</p>}
-          <p className="text-xs text-encre-2">Inscription gratuite. Accueil 30 minutes avant, à partir de {heure(new Date(e.debut.getTime() - 30 * 60_000))}.</p>
-          <div className="border-t border-trait pt-3">
-            <p className="libelle mb-2">Inviter quelqu&apos;un</p>
-            <Partage slug={e.slug} titre={e.titre} />
-          </div>
-        </Carte>
+          <Carte className="grid gap-4 p-5">
+            <div>
+              <div className="flex items-baseline justify-between">
+                <b className="font-titre text-3xl font-extrabold">
+                  {inscrits}
+                  <span className="text-lg text-encre-2"> / {e.capacite}</span>
+                </b>
+                <span className="font-mono text-xs font-semibold uppercase">{libellePlaces(e.capacite, inscrits)}</span>
+              </div>
+              <div className="mt-2 h-2 overflow-hidden rounded-full bg-trait">
+                <div className="h-full rounded-full bg-laterite" style={{ width: `${remplissage}%` }} />
+              </div>
+            </div>
+            {e.statut === "publie" && !termine ? (
+              <Suspense fallback={<div className="h-12 animate-pulse rounded-full bg-trait" />}>
+                <EtatInscription evenementId={e.id} slug={e.slug} complet={inscrits >= e.capacite} commence={e.debut.getTime() <= maintenantMs()} />
+              </Suspense>
+            ) : termine && e.statut === "publie" ? (
+              <Suspense fallback={<div className="h-12 animate-pulse rounded-full bg-trait" />}>
+                <ActionsParticipant evenementId={e.id} slug={e.slug} />
+              </Suspense>
+            ) : (
+              <p className="text-sm text-encre-2">Les inscriptions sont fermées.</p>
+            )}
+            {apres && apres.presents > 0 && <p className="font-mono text-xs uppercase text-encre-2">{apres.presents} présent{apres.presents > 1 ? "s" : ""} vérifié{apres.presents > 1 ? "s" : ""} à l&apos;entrée</p>}
+            <p className="text-xs text-encre-2">Inscription gratuite. Accueil 30 minutes avant, à partir de {heure(new Date(e.debut.getTime() - 30 * 60_000))}.</p>
+            <div className="border-t border-trait pt-3">
+              <p className="libelle mb-2">Inviter quelqu&apos;un</p>
+              <Partage slug={e.slug} titre={e.titre} />
+            </div>
+          </Carte>
+        </div>
       </div>
     </main>
   );

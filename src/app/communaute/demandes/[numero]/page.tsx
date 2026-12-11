@@ -39,7 +39,7 @@ async function Contenu({ params }: Pick<PageProps<"/communaute/demandes/[numero]
     include: {
       salle: { select: { nom: true, capacite: true } },
       communaute: { select: { nom: true } },
-      evenement: { select: { slug: true, id: true, titre: true, description: true, format: true, themes: true, capacite: true, debut: true, fin: true, _count: { select: { inscriptions: { where: { statut: "inscrit" } } } } } },
+      evenement: { select: { slug: true, id: true, titre: true, description: true, format: true, themes: true, capacite: true, affiche: true, debut: true, fin: true, _count: { select: { inscriptions: { where: { statut: "inscrit" } } } } } },
     },
   });
   if (!d) notFound();
@@ -130,6 +130,17 @@ async function Contenu({ params }: Pick<PageProps<"/communaute/demandes/[numero]
           <dd>{d.format} · {d.themes.join(", ")}</dd>
           <dt className="etiquette pt-0.5">Places</dt>
           <dd>{d.capacite} (salle : {d.salle.capacite})</dd>
+          <dt className="etiquette pt-0.5">Affiche</dt>
+          <dd>
+            {d.affiche ? (
+              <a href={d.affiche} target="_blank" rel="noopener" className="inline-block" aria-label="Voir l'affiche en grand (nouvel onglet)">
+                {/* eslint-disable-next-line @next/next/no-img-element -- affiche déjà compressée à l'envoi */}
+                <img src={d.affiche} alt={`Affiche : ${d.titre}`} className="aspect-[4/5] w-28 rounded-xl border border-trait object-cover" />
+              </a>
+            ) : (
+              <span className="text-encre-2">Pas d&apos;affiche : un visuel est généré.</span>
+            )}
+          </dd>
           <dt className="etiquette pt-0.5">Description</dt>
           <dd className="whitespace-pre-line">{d.description}</dd>
           {d.besoins && (

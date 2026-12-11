@@ -260,6 +260,7 @@ model DemandeSalle {
   themes       String[]
   capacite     Int
   besoins      String?
+  affiche      String? // URL de l'affiche (Vercel Blob), reprise par l'événement à la validation
   statut       StatutDemande @default(en_attente)
   contreDebut  DateTime?
   contreFin    DateTime?
@@ -303,6 +304,7 @@ model Evenement {
   debut        DateTime
   fin          DateTime
   capacite     Int
+  affiche      String? // URL de l'affiche (Vercel Blob) ; sans affiche, un visuel est généré
   statut       StatutEvenement  @default(publie)
   origine      OrigineEvenement @default(reservation)
   createdAt    DateTime         @default(now())

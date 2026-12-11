@@ -1,8 +1,10 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
+import { ChoixAffiche } from "@/components/choix-affiche";
+import type { ChampsAffiche } from "@/lib/ia/champs-affiche";
 import { BoutonPilule, Champ, ChoixThemes, MessageErreur, ZoneTexte } from "@/components/ui";
-import { creerDemande, creneauxPris, type EtatDemande } from "../actions";
+import { creerDemande, creneauxPris, envoyerAffiche, type EtatDemande } from "../actions";
 
 type Option = { id: string; libelle: string };
 type SalleOption = { id: string; nom: string; capacite: number; equipements: string[] };
@@ -27,12 +29,15 @@ export function FormulaireDemande({
   salles,
   formats,
   themes,
+  affiches,
 }: {
   communautes: Option[];
   salles: SalleOption[];
   formats: readonly string[];
   themes: readonly string[];
+  affiches: { stockage: boolean; ia: boolean };
 }) {
+  const formulaire = useRef<HTMLFormElement>(null);
   const [etat, action, enCours] = useActionState(creerDemande, {} as EtatDemande);
   // Après une erreur, React remet le formulaire à zéro : les listes déroulantes sont recréées (clé)
   // avec la valeur envoyée, pour que la saisie ne soit pas perdue.
@@ -55,11 +60,46 @@ export function FormulaireDemande({
   }, [salleId, jour]);
   const creneaux = pris?.cle === `${salleId}|${jour}` ? pris.creneaux : null;
 
+  // Champs lus sur l'affiche : seuls les champs encore vides sont remplis, jamais ce que la personne a tapé.
+  function remplirDepuisAffiche(champs: ChampsAffiche): string[] {
+    const f = formulaire.current;
+    if (!f) return [];
+    const remplis: string[] = [];
+    const poser = (nom: string, valeur: string | undefined, libelle: string) => {
+      const el = f.elements.namedItem(nom) as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null;
+      if (!valeur || !el || el.value) return;
+      el.value = valeur;
+      remplis.push(libelle);
+    };
+    poser("titre", champs.titre, "titre");
+    poser("debut", champs.debut, "date et heure");
+    if (champs.debut && (f.elements.namedItem("debut") as HTMLInputElement | null)?.value === champs.debut) setDebut(champs.debut);
+    poser("fin", champs.fin, "fin");
+    poser("format", champs.format, "format");
+    poser("capacite", champs.capacite, "places");
+    poser("description", champs.description, "description");
+    const cases = [...f.querySelectorAll<HTMLInputElement>('input[name="themes"]')];
+    if (champs.themes?.length && !cases.some((c) => c.checked)) {
+      for (const c of cases) c.checked = champs.themes.includes(c.value);
+      remplis.push("thèmes");
+    }
+    return remplis;
+  }
+
   return (
-    <form action={action} className="grid gap-4" noValidate>
+    <form ref={formulaire} action={action} className="grid gap-4" noValidate>
       {etat.message && <MessageErreur>{etat.message}</MessageErreur>}
 
-      <Etape numero={1} titre="Date et salle">
+      {affiches.stockage && (
+        <Etape numero={1} titre="L'affiche (facultatif)">
+          <ChoixAffiche urlInitiale={v("affiche") || undefined} envoyer={envoyerAffiche} onChamps={remplirDepuisAffiche} iaActive={affiches.ia} />
+          <p className="text-xs text-encre-2">
+            Elle illustre l&apos;événement sur l&apos;agenda et dans les partages WhatsApp. Sans affiche, un visuel aux couleurs de ta communauté est créé.
+          </p>
+        </Etape>
+      )}
+
+      <Etape numero={affiches.stockage ? 2 : 1} titre="Date et salle">
         {communautes.length > 1 ? (
           <div className="grid gap-1.5">
             <label htmlFor="communauteId" className="libelle">Communauté</label>
@@ -114,7 +154,7 @@ export function FormulaireDemande({
         <p className="text-xs text-encre-2">Heures de Lomé. Demande au moins 24 h à l&apos;avance.</p>
       </Etape>
 
-      <Etape numero={2} titre="L'événement">
+      <Etape numero={affiches.stockage ? 3 : 2} titre="L'événement">
         <Champ label="Titre" name="titre" required defaultValue={v("titre")} erreur={etat.erreurs?.titre} />
         <div className="grid gap-3 sm:grid-cols-[1fr_160px]">
           <div className="grid gap-1.5">
@@ -150,7 +190,7 @@ export function FormulaireDemande({
         />
       </Etape>
 
-      <Etape numero={3} titre="Besoins et envoi">
+      <Etape numero={affiches.stockage ? 4 : 3} titre="Besoins et envoi">
         <ZoneTexte label="Besoins (facultatif, visible par l'IFT seulement)" name="besoins" rows={3} defaultValue={v("besoins")} erreur={etat.erreurs?.besoins} />
         <p className="text-sm text-encre-2">
           L&apos;IFT examine la demande. Une fois la salle validée, l&apos;événement est publié automatiquement sur Agora Tech.

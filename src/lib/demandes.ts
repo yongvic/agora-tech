@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import { estUrlAffiche } from "@/lib/affiches-regles";
 import { db } from "@/lib/db";
 import type { Prisma, StatutDemande } from "@/generated/prisma/client";
 import { THEMES } from "@/lib/communautes";
@@ -30,6 +31,11 @@ export const schemaDemande = z
     description: z.string().trim().min(40, "Décris l'événement en 40 caractères minimum.").max(3000),
     capacite: z.coerce.number().int().min(1, "Capacité invalide."),
     besoins: z.string().trim().max(1000).optional(),
+    // Adresse d'une affiche déjà envoyée : seules nos propres affiches sont gardées, le reste est ignoré.
+    affiche: z
+      .string()
+      .optional()
+      .transform((v) => (estUrlAffiche(v) ? v : null)),
   })
   .superRefine((d, ctx) => {
     if (d.fin <= d.debut) ctx.addIssue({ code: "custom", path: ["fin"], message: "La fin doit être après le début." });
@@ -98,6 +104,7 @@ export async function validerEtPublier(
         debut,
         fin,
         capacite: d.capacite,
+        affiche: d.affiche,
       },
       select: { slug: true },
     });

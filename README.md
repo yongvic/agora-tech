@@ -57,6 +57,12 @@ Le rôle ne peut jamais être choisi à l'inscription ni modifié par l'utilisat
 
 En local, `npm run build:local` construit sans toucher aux migrations.
 
+### Affiches d'événements
+
+- **Stockage** : Vercel Blob, un espace public par site (`agora-tech-affiches` pour la production, `agora-tech-demo-affiches` pour la démo). Vercel ajoute lui-même `BLOB_READ_WRITE_TOKEN`. Sans ce jeton, l'étape « Affiche » n'apparaît pas.
+- **Lecture par l'IA** (préremplissage de la demande de salle) : ajouter `GEMINI_API_KEY` (clé gratuite sur aistudio.google.com) dans les réglages Vercel, puis redéployer. Facultatif : `GEMINI_MODEL` (par défaut `gemini-3.5-flash-lite`). Sans clé, l'affiche s'envoie quand même et la fiche se remplit à la main.
+- En local, `.env.local` ne doit contenir que le jeton de l'espace **démo**, jamais celui de la production.
+
 ## Démonstration
 
 **En local** : `npm run demo` lance une base séparée remplie de données réalistes et le site sur `http://localhost:3100` (`npm run demo -- --neuf` pour repartir de zéro). Aucun email n'est envoyé, rien n'est écrit dans Notion.

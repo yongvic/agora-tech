@@ -7,6 +7,10 @@ import { db } from "@/lib/db";
 import { annulerEvenementPublie, changerStatutDemande, schemaDemande, validerEtPublier } from "@/lib/demandes";
 import { conflitsSalle, heure, jourCourt, occupationJour, tagEvenement, TAG_EVENEMENTS } from "@/lib/evenements";
 import { exigerRole } from "@/lib/session";
+import { enregistrerAffiche } from "@/lib/affiches";
+import { lireAfficheParIA } from "@/lib/ia/gemini";
+import type { ChampsAffiche } from "@/lib/ia/champs-affiche";
+import { depasse, MINUTE } from "@/lib/limite";
 import { synchroniserApres } from "@/lib/notion/sync";
 import { notifierAnnulationParSlug, notifierNouvelleDemande, notifierReponseContreProposition } from "@/lib/canaux/notifications";
 
@@ -67,6 +71,7 @@ export async function creerDemande(_etat: EtatDemande, formData: FormData): Prom
       description: d.description,
       capacite: d.capacite,
       besoins: d.besoins || null,
+      affiche: d.affiche,
     },
     select: { id: true, numero: true },
   });
@@ -145,4 +150,38 @@ export async function creneauxPris(salleId: string, jour: string): Promise<{ deb
     fin: heure(o.fin),
     statut: o.statut === "validee" ? ("reservee" as const) : ("en_examen" as const),
   }));
+}
+
+export type ResultatAffiche =
+  | { ok: true; url: string; champs: ChampsAffiche | null; message: string }
+  | { ok: false; message: string };
+
+// Envoi d'une affiche depuis le formulaire de demande : elle est enregistrée, puis lue par l'IA pour
+// préremplir la fiche. Rien n'est créé ici : la personne relit et envoie la demande elle-même.
+export async function envoyerAffiche(formData: FormData): Promise<ResultatAffiche> {
+  const { user } = await exigerRole("responsable", "admin_ift");
+  if (await depasse(`affiche:${user.id}`, 20, 60 * MINUTE)) {
+    return { ok: false, message: "Trop d'affiches envoyées en une heure. Réessaie un peu plus tard." };
+  }
+  const fichier = formData.get("affiche");
+  if (!(fichier instanceof File)) return { ok: false, message: "Aucune image reçue." };
+  const stockage = await enregistrerAffiche(fichier);
+  if (!stockage.ok) return stockage;
+  const lecture = await lireAfficheParIA(await fichier.arrayBuffer(), fichier.type);
+  if (!lecture) {
+    return { ok: true, url: stockage.url, champs: null, message: "Affiche ajoutée. Remplis la fiche ci-dessous." };
+  }
+  if (!lecture.estAffiche) {
+    return { ok: true, url: stockage.url, champs: null, message: "Affiche ajoutée, mais l'image ne ressemble pas à une affiche d'événement : remplis la fiche à la main." };
+  }
+  const n = Object.keys(lecture.champs).length;
+  return {
+    ok: true,
+    url: stockage.url,
+    champs: lecture.champs,
+    message:
+      n === 0
+        ? "Affiche ajoutée. Aucune information lisible : remplis la fiche à la main."
+        : "Fiche préremplie depuis l'affiche. Vérifie chaque champ avant d'envoyer.",
+  };
 }

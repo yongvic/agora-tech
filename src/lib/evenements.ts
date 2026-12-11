@@ -87,6 +87,7 @@ const champsCarte = {
   fin: true,
   capacite: true,
   statut: true,
+  affiche: true,
   salle: { select: { nom: true } },
   communaute: { select: { nom: true, slug: true } },
 } as const;

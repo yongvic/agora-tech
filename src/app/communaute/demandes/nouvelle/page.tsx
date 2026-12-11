@@ -9,10 +9,12 @@ import { THEMES } from "@/lib/communautes";
 import { FORMATS } from "@/lib/evenements";
 import { exigerRole } from "@/lib/session";
 import { FormulaireDemande } from "./formulaire";
+import { stockageActif } from "@/lib/affiches";
+import { iaActive } from "@/lib/ia/gemini";
 
 export const metadata: Metadata = { title: "Nouvelle demande de salle" };
 
-// R-02 Nouvelle demande de salle (3 étapes).
+// R-02 Nouvelle demande de salle (affiche facultative lue par l'IA, puis 3 étapes).
 export default function NouvelleDemande() {
   return (
     <div className="mx-auto w-full max-w-3xl px-5 py-6 sm:px-8">
@@ -53,6 +55,7 @@ async function Contenu() {
       salles={salles}
       formats={FORMATS}
       themes={THEMES}
+      affiches={{ stockage: stockageActif, ia: iaActive }}
     />
   );
 }

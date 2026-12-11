@@ -4,10 +4,11 @@ import { revalidatePath, updateTag } from "next/cache";
 import { db } from "@/lib/db";
 import { envoyerMessageAuxInscrits, notifierChangementHoraire, notifierPromotion } from "@/lib/canaux/notifications";
 import { tagEvenement, TAG_EVENEMENTS } from "@/lib/evenements";
-import { depasse } from "@/lib/limite";
+import { depasse, MINUTE } from "@/lib/limite";
 import { modifierEvenement, schemaMessage, schemaModification } from "@/lib/modification";
 import { synchroniserApres } from "@/lib/notion/sync";
 import { exigerRole } from "@/lib/session";
+import { enregistrerAffiche } from "@/lib/affiches";
 
 export type EtatGestion = { ok?: boolean; message?: string; erreurs?: Record<string, string> };
 
@@ -61,4 +62,25 @@ export async function envoyerMessageAction(_e: EtatGestion, formData: FormData):
   if (await depasse(`message-inscrits:${g.ev.id}`, 3, 24 * 3600_000)) return { message: "Trois messages déjà envoyés aujourd'hui pour cet événement." };
   const n = await envoyerMessageAuxInscrits(g.ev.id, g.user.name, { sujet: r.data.sujet, texte: r.data.texte, attente: r.data.attente === "oui" });
   return { ok: true, message: `Message envoyé à ${n} personne${n > 1 ? "s" : ""}.` };
+}
+
+// Ajouter, changer ou retirer l'affiche d'un événement publié (à tout moment : c'est un visuel).
+export async function changerAfficheAction(_e: EtatGestion, formData: FormData): Promise<EtatGestion> {
+  const g = await evenementGere(String(formData.get("evenementId") ?? ""));
+  if (!g) return { message: "Tu ne gères pas cet événement." };
+  let affiche: string | null = null;
+  if (formData.get("retirer") !== "1") {
+    if (await depasse(`affiche:${g.user.id}`, 20, 60 * MINUTE)) return { message: "Trop d'affiches envoyées en une heure. Réessaie un peu plus tard." };
+    const fichier = formData.get("affiche");
+    if (!(fichier instanceof File) || fichier.size === 0) return { message: "Choisis une image." };
+    const r = await enregistrerAffiche(fichier);
+    if (!r.ok) return { message: r.message };
+    affiche = r.url;
+  }
+  await db.$transaction([
+    db.evenement.update({ where: { id: g.ev.id }, data: { affiche } }),
+    db.demandeSalle.updateMany({ where: { evenement: { id: g.ev.id } }, data: { affiche } }),
+  ]);
+  rafraichir(g.ev.slug, g.ev.demande?.numero);
+  return { ok: true, message: affiche ? "Affiche enregistrée." : "Affiche retirée : un visuel est généré à la place." };
 }
