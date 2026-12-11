@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Suspense } from "react";
 import { BoutonDeconnexion } from "@/components/deconnexion";
 import { LiensPublics, NavigationMobile } from "@/components/entete-public";
-import { OngletsEspace } from "@/components/navigation";
+import { FermetureMenu, OngletsEspace } from "@/components/navigation";
 import { BoutonTheme } from "@/components/theme";
 import { Carte, Logo } from "@/components/ui";
 import { db } from "@/lib/db";
@@ -13,12 +13,16 @@ export { BoutonDeconnexion };
 // Rubriques visibles dans l'espace d'une personne : seulement celles auxquelles elle a accès.
 // Une même personne peut être participante, responsable et partenaire : tout est à un onglet.
 export async function ongletsEspace(userId: string, role: Role) {
-  const partenaire = await db.partenaire.findUnique({ where: { userId }, select: { statut: true } });
+  const [partenaire, communautes] = await Promise.all([
+    db.partenaire.findUnique({ where: { userId }, select: { statut: true } }),
+    db.responsableCommunaute.count({ where: { userId } }),
+  ]);
   const onglets = [
     { href: "/mon-espace", libelle: "Mes événements" },
     { href: "/mon-espace/passeport", libelle: "Mon passeport" },
   ];
-  if (role === "responsable" || role === "admin_ift") onglets.push({ href: "/communaute", libelle: "Ma communauté" });
+  // Un admin ne voit « Ma communauté » que s'il gère lui-même une communauté.
+  if (role === "responsable" || (role === "admin_ift" && communautes > 0)) onglets.push({ href: "/communaute", libelle: "Ma communauté" });
   if (partenaire?.statut === "valide") onglets.push({ href: "/partenaire", libelle: "Partenaire" });
   if (role === "admin_ift") onglets.push({ href: "/admin", libelle: "Admin IFT" });
   return onglets;
@@ -26,6 +30,7 @@ export async function ongletsEspace(userId: string, role: Role) {
 
 // Menu du compte : nom, rôle, thème et déconnexion, rangés derrière un appui volontaire
 // (la déconnexion n'est plus le bouton le plus visible de l'écran, là où le pouce cherche le menu).
+// Se ferme en touchant ailleurs ou avec Échap (FermetureMenu).
 export function MenuCompte({ nom, role }: { nom: string; role: Role }) {
   const initiales = nom
     .trim()
@@ -35,7 +40,8 @@ export function MenuCompte({ nom, role }: { nom: string; role: Role }) {
     .join("")
     .toUpperCase();
   return (
-    <details className="group relative">
+    <details id="menu-compte" className="group relative">
+      <FermetureMenu id="menu-compte" />
       <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-full border-[1.5px] border-trait bg-surface py-1 pr-3 pl-1 text-sm font-bold [&::-webkit-details-marker]:hidden">
         <span aria-hidden className="grid h-9 w-9 place-items-center rounded-full bg-laterite font-titre text-base font-extrabold text-white">
           {initiales}

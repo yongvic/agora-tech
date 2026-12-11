@@ -36,6 +36,10 @@ export function MiseEnCacheHorsLigne() {
     caches
       .open(CACHE_PAGES)
       .then(async (cache) => {
+        // Déjà gardée récemment (moins de 10 min) : pas de second téléchargement (data limitée).
+        const deja = await cache.match(location.pathname);
+        const date = deja?.headers.get("date");
+        if (deja && date && Date.now() - new Date(date).getTime() < 10 * 60_000) return;
         const reponse = await fetch(location.pathname, { credentials: "same-origin", cache: "no-store" });
         if (reponse.ok && !reponse.redirected) await cache.put(location.pathname, reponse);
       })

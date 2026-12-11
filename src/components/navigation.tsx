@@ -103,13 +103,17 @@ export function OngletsEspace({ onglets }: { onglets: { href: string; libelle: s
   const chemin = usePathname();
   // L'onglet actif est le plus précis qui correspond (« Mon passeport » plutôt que « Mes événements »).
   const actif = [...onglets].sort((a, b) => b.href.length - a.href.length).find((o) => estActif(chemin, o.href))?.href;
-  // Sur téléphone, la rangée d'onglets défile : l'onglet courant est ramené à l'écran.
+  // Sur téléphone, la rangée d'onglets défile : l'onglet courant est ramené à l'écran, en ne faisant défiler
+  // que la rangée (jamais la page, pour ne pas casser la position retrouvée après un retour arrière).
   const refActif = useRef<HTMLAnchorElement>(null);
+  const refNav = useRef<HTMLElement>(null);
   useEffect(() => {
-    refActif.current?.scrollIntoView({ block: "nearest", inline: "center" });
+    const nav = refNav.current;
+    const onglet = refActif.current;
+    if (nav && onglet) nav.scrollLeft = onglet.offsetLeft - (nav.clientWidth - onglet.clientWidth) / 2;
   }, [actif]);
   return (
-    <nav aria-label="Rubriques de mon espace" className="-mx-5 overflow-x-auto px-5 [scrollbar-width:none] sm:mx-0 sm:px-0">
+    <nav ref={refNav} aria-label="Rubriques de mon espace" className="relative -mx-5 overflow-x-auto px-5 [scrollbar-width:none] sm:mx-0 sm:px-0">
       <ul className="flex gap-1.5">
         {onglets.map((o) => (
           <li key={o.href} className="shrink-0">
@@ -138,4 +142,29 @@ export function Retour({ href, libelle }: { href: string; libelle: string }) {
       {libelle}
     </Link>
   );
+}
+
+// Ferme un menu <details> quand on touche ailleurs ou qu'on appuie sur Échap.
+export function FermetureMenu({ id }: { id: string }) {
+  useEffect(() => {
+    const menu = () => document.getElementById(id) as HTMLDetailsElement | null;
+    const dehors = (e: PointerEvent) => {
+      const m = menu();
+      if (m?.open && !m.contains(e.target as Node)) m.open = false;
+    };
+    const echap = (e: KeyboardEvent) => {
+      const m = menu();
+      if (e.key === "Escape" && m?.open) {
+        m.open = false;
+        m.querySelector("summary")?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", dehors);
+    document.addEventListener("keydown", echap);
+    return () => {
+      document.removeEventListener("pointerdown", dehors);
+      document.removeEventListener("keydown", echap);
+    };
+  }, [id]);
+  return null;
 }
