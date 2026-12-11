@@ -3,14 +3,16 @@ import type { ComponentProps, ReactNode } from "react";
 import { LOGO, ORANGE_MARQUE, SYMBOLE } from "@/lib/marque";
 
 // Logo d'Agora Tech (src/lib/marque.ts) : symbole orange, lettres de la couleur du texte (encre sur fond
-// clair, blanc sur fond sombre). Hauteur réglée par la classe (h-8 par défaut, environ 89 px de large).
-// Les petites lettres « ech » font 17 % de la hauteur : en dessous de 40 px de haut, elles deviennent illisibles.
-export function LogoAgora({ className = "h-8" }: { className?: string }) {
+// clair, blanc sur fond sombre). Hauteur réglée par la classe ; lisible dès 28 px de haut (h-7).
+export function LogoAgora({ className = "h-9" }: { className?: string }) {
   return (
     <svg viewBox={`0 0 ${LOGO.largeur} ${LOGO.hauteur}`} aria-hidden className={`w-auto shrink-0 ${className}`}>
-      <path d={SYMBOLE.d} fill={ORANGE_MARQUE} />
-      {LOGO.lettres.map((d) => (
-        <path key={d.slice(0, 12)} d={d} fill="currentColor" />
+      <path d={LOGO.symbole} fill={ORANGE_MARQUE} />
+      {LOGO.gora.map((d) => (
+        <path key={d.slice(0, 16)} d={d} fill="currentColor" />
+      ))}
+      {LOGO.tech.map((d) => (
+        <path key={d.slice(0, 16)} d={d} fill="currentColor" stroke="currentColor" strokeWidth={LOGO.traitTech} strokeLinejoin="round" />
       ))}
     </svg>
   );
@@ -29,7 +31,7 @@ export function SymboleAgora({ className = "h-6" }: { className?: string }) {
 export function Logo({ surBloc = false }: { surBloc?: boolean }) {
   return (
     <Link href="/" className="inline-flex flex-col items-start gap-1 leading-none" aria-label="Agora Tech, accueil">
-      <LogoAgora className="h-10 sm:h-12" />
+      <LogoAgora className="h-9 sm:h-11" />
       <span className={`flex items-center gap-1.5 text-xs ${surBloc ? "text-sur-bloc/70" : "text-encre-2"}`}>
         <span aria-hidden className="h-2.5 w-3.5 rounded-[2px] border-[1.5px] border-ift" />
         avec l&apos;Institut français du Togo

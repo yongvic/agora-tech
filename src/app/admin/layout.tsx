@@ -136,7 +136,7 @@ export default function MiseEnPageAdmin({ children }: LayoutProps<"/admin">) {
     <div className="grid min-h-screen lg:grid-cols-[248px_1fr]">
       <aside className="flex flex-col gap-3 bg-bloc px-3.5 py-5 text-sur-bloc lg:sticky lg:top-0 lg:h-screen">
         <Link href="/admin" className="px-2.5" aria-label="Agora Tech, espace admin">
-          <LogoAgora className="h-11" />
+          <LogoAgora className="h-10" />
           <span className="etiquette mt-1.5 block !text-sur-bloc/70">Espace admin · IFT</span>
         </Link>
         <Suspense fallback={<span className="block h-12 animate-pulse rounded-2xl bg-sur-bloc/10" />}>

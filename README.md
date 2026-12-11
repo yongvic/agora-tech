@@ -100,3 +100,7 @@ Ne jamais publier le fichier `.env` ni de police sous licence fermée dans ce d�
 ## Licence
 
 Code open source sous licence MIT (voir `LICENSE`).
+
+## Logo
+
+Source unique : `src/lib/marque.ts` (symbole orange #FF3D00, lettres de la couleur du texte). Fichiers prêts à l'emploi dans `marque/` (`logo-fond-sombre.svg`, `logo-fond-clair.svg`, `symbole.svg`), régénérés par `node scripts/marque.mjs`. Icônes du site : `node scripts/icones.mjs`.

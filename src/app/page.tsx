@@ -75,7 +75,7 @@ async function Appareil() {
       <div className="flotte relative" style={{ ["--delai" as string]: "0.4s" }}>
         <div className="rounded-[20px] border-[9px] border-[#1d2436] bg-surface shadow-haute ring-1 ring-white/10">
           <div className="flex items-center justify-between border-b border-trait px-4 py-2.5">
-            <LogoAgora className="h-5" />
+            <LogoAgora className="h-6" />
             <span className="flex gap-3 text-[11px] font-semibold text-encre-2">
               <span className="text-encre">Agenda</span>
               <span>Communautés</span>
