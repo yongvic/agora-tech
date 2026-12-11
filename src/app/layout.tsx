@@ -25,7 +25,8 @@ export const metadata: Metadata = {
 };
 
 // Applique le thème choisi (clair ou sombre) enregistré sur l'appareil, avant le premier affichage.
-const SCRIPT_THEME = `try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`;
+// La classe « js » permet de cacher les éléments à faire apparaître seulement quand JavaScript tourne.
+const SCRIPT_THEME = `document.documentElement.classList.add("js");try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

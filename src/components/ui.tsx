@@ -24,15 +24,15 @@ function Fleche() {
   );
 }
 
-const pilule =
-  "inline-flex min-h-12 items-center justify-between gap-3 rounded-full pl-5 pr-1.5 font-bold transition-transform active:scale-[.98] disabled:opacity-60";
+// Bouton principal : retour visuel au survol et à l'appui (classe bouton-anime, voir globals.css).
+const pilule = "bouton-anime inline-flex min-h-12 items-center justify-between gap-3 rounded-full pl-5 pr-1.5 font-bold disabled:opacity-60";
 
 // Bouton principal arrondi avec flèche dans un rond (style validé en série 9).
 export function BoutonPilule({ children, className = "", ...props }: ComponentProps<"button">) {
   return (
     <button {...props} className={`${pilule} bg-laterite text-white shadow-[0_8px_20px_rgb(194_65_12/.28)] ${className}`}>
       {children}
-      <span className="grid h-9 w-9 place-items-center rounded-full bg-white text-laterite">
+      <span className="fleche grid h-9 w-9 place-items-center rounded-full bg-white text-laterite">
         <Fleche />
       </span>
     </button>
@@ -58,7 +58,7 @@ export function LienPilule({
   return (
     <Link href={href} className={`${pilule} ${couleurs} ${className}`}>
       {children}
-      <span className={`grid h-9 w-9 place-items-center rounded-full ${rond}`}>
+      <span className={`fleche grid h-9 w-9 place-items-center rounded-full ${rond}`}>
         <Fleche />
       </span>
     </Link>
