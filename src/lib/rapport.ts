@@ -99,7 +99,7 @@ export async function pdfRapportAnnuel(i: Impact, conventions: { actives: number
 
   page.drawLine({ start: { x: m, y: 52 }, end: { x: width - m, y: 52 }, thickness: 0.6, color: trait });
   ecrire(
-    "Chiffres calculés à partir des présences enregistrées (QR, express, manuel). Aucune donnée nominative. Part de femmes sur les réponses renseignées.",
+    `Chiffres calculés à partir des présences enregistrées (QR, liste, express)${i.expressNonConfirmees ? `, dont ${i.expressNonConfirmees} passeport(s) express non confirmé(s)` : ""}. Aucune donnée nominative. Part de femmes sur les réponses renseignées.`,
     m,
     38,
     7.5,

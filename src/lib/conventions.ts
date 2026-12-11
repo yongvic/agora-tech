@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { PRESENCE_VERIFIEE } from "@/lib/presences";
 
 // Indicateurs qu'un engagement peut suivre : mesurés automatiquement sur la période de la convention.
 export const INDICATEURS = {
@@ -91,7 +92,8 @@ export async function mesurer(indicateur: Indicateur, communauteId: string, debu
   const periode = { communauteId, statut: "publie" as const, debut: { gte: debut, lt: fin } };
   if (indicateur === "nb_evenements") return db.evenement.count({ where: periode });
   if (indicateur === "participants_uniques") {
-    const p = await db.presence.findMany({ where: { evenement: periode }, distinct: ["userId"], select: { userId: true } });
+    // Présences vérifiées seulement : un passeport express non confirmé ne compte pas pour un engagement.
+    const p = await db.presence.findMany({ where: { evenement: periode, ...PRESENCE_VERIFIEE }, distinct: ["userId"], select: { userId: true } });
     return p.length;
   }
   const r = await db.avis.aggregate({ where: { masque: false, evenement: periode }, _avg: { note: true } });

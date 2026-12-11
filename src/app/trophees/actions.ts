@@ -13,10 +13,10 @@ export async function voter(formData: FormData) {
   if (!session) redirect("/connexion?suite=/trophees");
   if (!profilComplet(session.user)) redirect("/completer-profil");
   const nomineId = String(formData.get("nomineId") ?? "");
-  const n = await db.nomine.findUnique({ where: { id: nomineId }, select: { id: true, categorie: true, editionId: true, edition: { select: { statut: true, voteFin: true } } } });
+  const n = await db.nomine.findUnique({ where: { id: nomineId }, select: { id: true, categorie: true, editionId: true, edition: { select: { statut: true, voteFin: true, annee: true } } } });
   if (!n || n.edition.statut !== "vote_ouvert") return;
   if (n.edition.voteFin && n.edition.voteFin.getTime() < Date.now()) return;
-  if (!(await peutVoter(session.user.id))) return;
+  if (!(await peutVoter(session.user.id, n.edition.annee))) return;
   await db.vote.upsert({
     where: { editionId_categorie_userId: { editionId: n.editionId, categorie: n.categorie, userId: session.user.id } },
     create: { editionId: n.editionId, categorie: n.categorie, nomineId: n.id, userId: session.user.id },

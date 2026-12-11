@@ -47,7 +47,7 @@ async function Contenu() {
   if (!edition) return <Carte className="mt-8 p-6 text-encre-2">La prochaine édition des Trophées sera annoncée ici.</Carte>;
   const ouvert = edition.statut === "vote_ouvert" && (!edition.voteFin || edition.voteFin.getTime() >= maintenantMs());
   const [mesVotes, eligible] = session
-    ? await Promise.all([db.vote.findMany({ where: { editionId: edition.id, userId: session.user.id }, select: { nomineId: true } }), peutVoter(session.user.id)])
+    ? await Promise.all([db.vote.findMany({ where: { editionId: edition.id, userId: session.user.id }, select: { nomineId: true } }), peutVoter(session.user.id, edition.annee)])
     : [[], false];
   const votes = new Set(mesVotes.map((v) => v.nomineId));
   const ids = (t: string) => edition.nomines.filter((n) => n.cibleType === t).map((n) => n.cibleId);
@@ -75,7 +75,7 @@ async function Contenu() {
           <Link href="/connexion?suite=/trophees" className="font-bold text-lien">Connecte-toi</Link> avec ton passeport pour voter.
         </p>
       )}
-      {ouvert && session && !eligible && <p className="text-sm text-encre-2">Pour voter, il faut avoir participé à au moins un événement à l&apos;IFT avec ton passeport.</p>}
+      {ouvert && session && !eligible && <p className="text-sm text-encre-2">Pour voter, il faut avoir participé à au moins un événement à l&apos;IFT en {edition.annee}, présence enregistrée avec ton passeport.</p>}
 
       {ORDRE_CATEGORIES.map((cat) => {
         const nomines = edition.nomines.filter((n) => n.categorie === cat);

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 type Participant = { h: string; n: string; s: "inscrit" | "en_attente" | "present" };
-type Liste = { participants: Participant[]; presents: number; confirmes: number };
+type Liste = { participants: Participant[]; presents: number; confirmes: number; expressRestants?: number };
 type Element =
   | { cle: string; type: "qr"; jeton: string; le: number }
   | { cle: string; type: "manuel"; h: string; le: number }
@@ -81,7 +81,7 @@ export function EcranCheckin({ evenementId, titre }: { evenementId: string; titr
       const r = await fetch(`/api/checkin/${evenementId}`, { cache: "no-store" });
       if (r.ok) {
         const d = await r.json();
-        setListe({ participants: d.participants, presents: d.presents, confirmes: d.confirmes });
+        setListe({ participants: d.participants, presents: d.presents, confirmes: d.confirmes, expressRestants: d.expressRestants });
       } else if (r.status === 401 || r.status === 403) {
         setRetour({ ton: "erreur", titre: "Check-in fermé ou accès refusé", detail: "Il ouvre 24 h avant l'événement." });
         // Check-in fermé et plus rien à envoyer : la liste des inscrits n'a plus à rester sur le téléphone.
@@ -109,9 +109,15 @@ export function EcranCheckin({ evenementId, titre }: { evenementId: string; titr
       const d = await r.json();
       const traites = new Set<string>(d.resultats.map((x: { cle: string }) => x.cle));
       setFile((f) => f.filter((e) => !traites.has(e.cle)));
-      setListe({ participants: d.participants, presents: d.presents, confirmes: d.confirmes });
-      const inconnus = d.resultats.filter((x: { etat: string }) => x.etat === "inconnu" || x.etat === "invalide").length;
-      if (inconnus > 0) setRetour({ ton: "alerte", titre: `${inconnus} entrée(s) non reconnue(s) par le serveur`, detail: "QR expiré ou d'un autre site : vérifiez l'identité." });
+      setListe({ participants: d.participants, presents: d.presents, confirmes: d.confirmes, expressRestants: d.expressRestants });
+      const compte = (etat: string) => d.resultats.filter((x: { etat: string }) => x.etat === etat).length;
+      const plafond = compte("plafond");
+      const inconnus = compte("inconnu") + compte("invalide");
+      if (plafond > 0) {
+        setRetour({ ton: "erreur", titre: `${plafond} passeport(s) express refusé(s) : plafond atteint`, detail: "La personne crée son passeport sur son téléphone, puis vous scannez son QR." });
+      } else if (inconnus > 0) {
+        setRetour({ ton: "alerte", titre: `${inconnus} entrée(s) non reconnue(s) par le serveur`, detail: "QR expiré, autre site, ou email déjà utilisé avec un autre téléphone : vérifiez l'identité." });
+      }
     } catch {
       setEnLigne(false);
     } finally {
@@ -323,7 +329,15 @@ export function EcranCheckin({ evenementId, titre }: { evenementId: string; titr
       </details>
 
       <details className="rounded-[20px] bg-[#f7f3ec]/8 p-4">
-        <summary className="cursor-pointer font-bold">+ Passeport express (personne sans passeport)</summary>
+        <summary className="cursor-pointer font-bold">
+          + Passeport express (personne sans passeport)
+          {typeof liste?.expressRestants === "number" && (
+            <span className="ml-2 font-mono text-[11px] font-normal uppercase text-[#f7f3ec]/65">{liste.expressRestants} restant(s)</span>
+          )}
+        </summary>
+        <p className="mt-2 text-xs text-[#f7f3ec]/70">
+          Nombre limité par événement. Si possible, la personne crée elle-même son passeport sur son téléphone : c&apos;est plus fiable.
+        </p>
         <form action={envoyerExpress} className="mt-3 grid gap-2">
           <input name="nom" placeholder="Nom complet" aria-label="Nom complet" className="min-h-11 rounded-xl bg-white px-3 text-[#14213d]" />
           <input name="email" type="email" placeholder="Email" aria-label="Email" className="min-h-11 rounded-xl bg-white px-3 text-[#14213d]" />

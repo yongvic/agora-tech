@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "@/lib/db";
+import { PRESENCE_VERIFIEE } from "@/lib/presences";
 import { noteBayesienne } from "@/lib/impact";
 
 // Trophées Tech de l'IFT (séries 1, 3, 15) : présélection calculée sur les données de l'année,
@@ -34,7 +35,8 @@ export async function calculerPreselection(editionId: string) {
       titre: true,
       debut: true,
       communaute: { select: { id: true, nom: true, traiteeLe: true } },
-      presences: { select: { userId: true } },
+      // Présences vérifiées seulement : la présélection ne doit pas récompenser des passeports express non confirmés.
+      presences: { where: PRESENCE_VERIFIEE, select: { userId: true } },
       avis: { where: { masque: false }, select: { note: true } },
     },
   });
@@ -111,9 +113,12 @@ export async function calculerPreselection(editionId: string) {
   return Object.fromEntries(ORDRE_CATEGORIES.map((c) => [c, Math.min(NOMINES_PAR_CATEGORIE, selection[c].length)])) as Record<Categorie, number>;
 }
 
-// Qui peut voter : un passeport avec au moins une présence enregistrée (évite les comptes créés pour voter).
-export async function peutVoter(userId: string) {
-  return (await db.presence.count({ where: { userId } })) > 0;
+// Qui peut voter (décision du 11/12) : au moins une présence vérifiée pendant l'année de l'édition.
+// Évite les comptes créés pour voter et les passeports express saisis par un organisateur.
+export async function peutVoter(userId: string, annee: number) {
+  const debut = new Date(Date.UTC(annee, 0, 1));
+  const fin = new Date(Date.UTC(annee + 1, 0, 1));
+  return (await db.presence.count({ where: { userId, ...PRESENCE_VERIFIEE, evenement: { statut: "publie", debut: { gte: debut, lt: fin } } } })) > 0;
 }
 
 export async function editionCourante() {

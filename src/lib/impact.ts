@@ -64,7 +64,7 @@ export async function calculerImpact({ annee, communauteId, theme }: FiltresImpa
       debut: true,
       fin: true,
       communaute: { select: { id: true, nom: true, slug: true } },
-      presences: { select: { userId: true, user: { select: { passeport: { select: { genre: true, trancheAge: true, statut: true } } } } } },
+      presences: { select: { userId: true, mode: true, user: { select: { emailVerified: true, passeport: { select: { genre: true, trancheAge: true, statut: true } } } } } },
       _count: { select: { inscriptions: { where: { statut: "inscrit" } } } },
       avis: { where: { masque: false }, select: { note: true } },
     },
@@ -76,6 +76,8 @@ export async function calculerImpact({ annee, communauteId, theme }: FiltresImpa
   const evenementsParMois = Array(12).fill(0) as number[];
   const parCommunaute = new Map<string, { nom: string; slug: string; evenements: number; participants: Set<string>; somme: number; avis: number }>();
   let presences = 0;
+  // Présences saisies en express par l'organisateur et pas encore confirmées par la personne : montrées à part.
+  let expressNonConfirmees = 0;
   let inscrits = 0;
   let presencesTerminees = 0;
   let sommeNotes = 0;
@@ -93,6 +95,7 @@ export async function calculerImpact({ annee, communauteId, theme }: FiltresImpa
     c.evenements++;
     for (const p of ev.presences) {
       presences++;
+      if (p.mode === "express" && !p.user.emailVerified) expressNonConfirmees++;
       presencesParPersonne.set(p.userId, (presencesParPersonne.get(p.userId) ?? 0) + 1);
       profils.set(p.userId, p.user.passeport ?? {});
       participantsParMois[mois].add(p.userId);
@@ -121,6 +124,7 @@ export async function calculerImpact({ annee, communauteId, theme }: FiltresImpa
     communautesActives: parCommunaute.size,
     participantsUniques: uniques,
     presences,
+    expressNonConfirmees,
     tauxRetour: uniques ? fideles / uniques : null,
     partFemmes: genreConnu ? genres.compte.femme / genreConnu : null,
     genreConnu,

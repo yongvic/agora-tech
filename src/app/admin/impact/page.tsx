@@ -62,7 +62,7 @@ async function Contenu({ searchParams }: { searchParams: PageProps<"/admin/impac
 
       <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-3">
         <Tuile valeur={String(i.evenements)} libelle="Événements" detail={`${i.communautesActives} communauté${i.communautesActives > 1 ? "s" : ""} active${i.communautesActives > 1 ? "s" : ""}`} />
-        <Tuile valeur={String(i.participantsUniques)} libelle="Participants uniques" detail={`${i.presences} présence${i.presences > 1 ? "s" : ""}`} />
+        <Tuile valeur={String(i.participantsUniques)} libelle="Participants uniques" detail={`${i.presences} présence${i.presences > 1 ? "s" : ""}${i.expressNonConfirmees ? `, dont ${i.expressNonConfirmees} express non confirmée${i.expressNonConfirmees > 1 ? "s" : ""}` : ""}`} />
         <Tuile valeur={pourcent(i.tauxRetour)} libelle="Taux de retour" detail="venus au moins 2 fois" />
         <Tuile valeur={pourcent(i.partFemmes)} libelle="Part de femmes" detail={`sur ${i.genreConnu} réponse${i.genreConnu > 1 ? "s" : ""}`} />
         <Tuile valeur={pourcent(i.tauxPresence)} libelle="Taux de présence" detail="présents / inscrits" />

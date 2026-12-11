@@ -11,7 +11,7 @@ export async function GET(request: Request, { params }: RouteContext<"/api/check
   if (!session) return Response.json({ erreur: "Connexion requise." }, { status: 401 });
   const ev = await evenementPourCheckin((await params).id, session.user.id, session.user.role);
   if (!ev) return nonAutorise();
-  const liste = await listeCheckin(ev.id);
+  const liste = await listeCheckin(ev.id, ev.capacite);
   return Response.json(
     { evenement: { id: ev.id, titre: ev.titre, capacite: ev.capacite }, ...liste, genereLe: Date.now() },
     { headers: { "Cache-Control": "no-store" } },
@@ -31,5 +31,5 @@ export async function POST(request: Request, { params }: RouteContext<"/api/chec
     revalidateTag(TAG_EVENEMENTS, { expire: 0 });
     if (ev.slug) revalidateTag(tagEvenement(ev.slug), { expire: 0 });
   }
-  return Response.json({ ...resultat, ...(await listeCheckin(ev.id)) }, { headers: { "Cache-Control": "no-store" } });
+  return Response.json({ ...resultat, ...(await listeCheckin(ev.id, ev.capacite)) }, { headers: { "Cache-Control": "no-store" } });
 }

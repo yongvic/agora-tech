@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { assurerPasseport, PREFIXE_QR } from "@/lib/passeports";
 import { notifierPasseportExpress } from "@/lib/canaux/notifications";
 import { REGEX_TELEPHONE } from "@/lib/validation";
+import { expressCrees, plafondExpress } from "@/lib/presences";
 
 // Empreinte d'un jeton de QR : le téléphone du responsable ne reçoit que des empreintes,
 // il peut reconnaître un QR scanné sans pouvoir fabriquer de QR valides.
@@ -36,7 +37,7 @@ export async function evenementPourCheckin(evenementId: string, userId: string, 
   return ev;
 }
 
-export async function listeCheckin(evenementId: string) {
+export async function listeCheckin(evenementId: string, capacite: number) {
   // Les comptes créés avant les passeports n'en ont pas encore : on les crée pour qu'ils figurent dans la liste.
   const sansPasseport = await db.inscription.findMany({
     where: { evenementId, statut: { in: ["inscrit", "en_attente"] }, user: { passeport: null } },
@@ -44,13 +45,14 @@ export async function listeCheckin(evenementId: string) {
   });
   for (const i of sansPasseport) await assurerPasseport(i.userId);
 
-  const [inscriptions, presences] = await Promise.all([
+  const [inscriptions, presences, express] = await Promise.all([
     db.inscription.findMany({
       where: { evenementId, statut: { in: ["inscrit", "en_attente"] } },
       select: { statut: true, user: { select: { id: true, name: true, passeport: { select: { qrToken: true } } } } },
       orderBy: { user: { name: "asc" } },
     }),
     db.presence.findMany({ where: { evenementId }, select: { userId: true } }),
+    expressCrees(evenementId),
   ]);
   const presents = new Set(presences.map((p) => p.userId));
   return {
@@ -63,6 +65,7 @@ export async function listeCheckin(evenementId: string) {
       })),
     presents: presents.size,
     confirmes: inscriptions.filter((i) => i.statut === "inscrit").length,
+    expressRestants: Math.max(0, plafondExpress(capacite) - express),
   };
 }
 
@@ -87,10 +90,10 @@ const schemaSync = z.object({
   elements: z.array(z.unknown()).max(500),
 });
 
-export type ResultatElement = { cle: string; etat: "present" | "deja" | "inconnu" | "invalide"; nom?: string };
+export type ResultatElement = { cle: string; etat: "present" | "deja" | "inconnu" | "invalide" | "plafond"; nom?: string };
 
 export async function synchroniser(
-  ev: { id: string; debut: Date; fin: Date },
+  ev: { id: string; debut: Date; fin: Date; capacite: number },
   scanneurId: string,
   corps: unknown,
 ): Promise<{ resultats: ResultatElement[] } | null> {
@@ -102,6 +105,7 @@ export async function synchroniser(
 
   const resultats: ResultatElement[] = [];
   let empreintesInscrits: Map<string, string> | null = null;
+  let expressRestants = plafondExpress(ev.capacite) - (await expressCrees(ev.id));
 
   for (const brut of bruts) {
     const v = schemaElement.safeParse(brut);
@@ -151,6 +155,10 @@ export async function synchroniser(
         }
         userId = existant.id;
         nom = existant.name;
+      } else if (expressRestants <= 0) {
+        // Plafond atteint : la personne doit créer son passeport elle-même (ou se faire scanner avec un QR).
+        resultats.push({ cle: el.cle, etat: "plafond" });
+        continue;
       } else {
         try {
           // Création directe du compte, SANS ouvrir de session : l'inscription normale connecterait
@@ -175,6 +183,7 @@ export async function synchroniser(
           await db.passeport.update({ where: { userId }, data: { origine: "express_sur_place" } });
           // Sans mot de passe, la personne doit savoir comment retrouver son passeport.
           await notifierPasseportExpress(userId);
+          expressRestants--;
         } catch (e) {
           console.error("Passeport express :", e);
           userId = null;
