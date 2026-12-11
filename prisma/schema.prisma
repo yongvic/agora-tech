@@ -548,20 +548,27 @@ model Historique {
 // File d'envoi : le site y dépose les messages, ils partent ensuite (email maintenant, WhatsApp plus tard).
 // La clé rend chaque message unique : un même rappel n'est jamais envoyé deux fois.
 model FileMessage {
-  id           String    @id @default(cuid())
-  canal        String    @default("email") // email | whatsapp
-  destinataire String
-  sujet        String
-  texte        String
-  html         String?
-  cle          String    @unique
-  statut       String    @default("en_attente") // en_attente | envoye | echec
-  tentatives   Int       @default(0)
-  erreur       String?
-  envoyeLe     DateTime?
-  createdAt    DateTime  @default(now())
+  id            String    @id @default(cuid())
+  canal         String    @default("email") // email | email_direct (trace seule) | whatsapp
+  destinataire  String
+  sujet         String
+  texte         String
+  html          String?
+  cle           String    @unique
+  // 0 = critique (confirmation, annulation, place libérée), 1 = normal, 2 = lettre d'info.
+  // Les critiques passent d'abord ; la lettre n'utilise jamais la réserve du quota Gmail.
+  priorite      Int       @default(1)
+  // Lien de désabonnement en un clic (en-têtes List-Unsubscribe), pour la lettre d'info.
+  desabonnement String?
+  statut        String    @default("en_attente") // en_attente | envoi | envoye | echec
+  tentatives    Int       @default(0)
+  prochainEssai DateTime  @default(now()) // après un échec, l'essai suivant attend de plus en plus longtemps
+  erreur        String?
+  envoyeLe      DateTime?
+  createdAt     DateTime  @default(now())
 
-  @@index([statut, createdAt])
+  @@index([statut, priorite, createdAt])
+  @@index([envoyeLe])
   @@map("file_message")
 }
 

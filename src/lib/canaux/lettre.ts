@@ -1,7 +1,7 @@
 import "server-only";
 import { db } from "@/lib/db";
-import { deposer, envoyerApres } from "@/lib/canaux/envoi";
-import { lienDesabonnement } from "@/lib/canaux/notifications";
+import { deposer, envoyerApres, PRIORITE } from "@/lib/canaux/envoi";
+import { lienDesabonnement, lienDesabonnementUnClic } from "@/lib/canaux/notifications";
 import { jourLong, plage, STATUTS_ORGANISATRICE } from "@/lib/evenements";
 import { origineSite } from "@/lib/site";
 
@@ -72,8 +72,11 @@ export async function envoyerLettre(id: string, adminId: string) {
         titre: lettre.sujet,
         paragraphes: lettre.contenu.split(/\n{2,}/),
         bouton: { texte: "Voir l'agenda", url: `${origineSite()}/agenda` },
-        piedDePage: `Tu reçois cette lettre car tu l'as demandé dans ton passeport Agora Tech. Se désabonner : ${lienDesabonnement(u.id)}`,
+        piedDePage: "Tu reçois cette lettre car tu l'as demandée dans ton passeport Agora Tech.",
+        desabonnement: lienDesabonnement(u.id),
       },
+      priorite: PRIORITE.lettre,
+      desabonnement: lienDesabonnementUnClic(u.id),
     })),
   );
   await db.lettreInfo.update({ where: { id }, data: { statut: "envoyee", envoyeeLe: new Date(), valideePar: adminId } });

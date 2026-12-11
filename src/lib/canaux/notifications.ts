@@ -1,6 +1,6 @@
 import "server-only";
 import { db } from "@/lib/db";
-import { deposerEtEnvoyer, envoyerDirect, type Message } from "@/lib/canaux/envoi";
+import { deposerEtEnvoyer, envoyerDirect, PRIORITE, type Message } from "@/lib/canaux/envoi";
 import { creerJeton } from "@/lib/canaux/jetons";
 import { jourLong, numeroDemande, plage } from "@/lib/evenements";
 import { origineSite } from "@/lib/site";
@@ -72,6 +72,7 @@ export function notifierPromotion(userId: string, evenementId: string) {
     await deposerEtEnvoyer([
       {
         cle: `promotion:${ins.id}:${ins.createdAt.getTime()}`,
+        priorite: PRIORITE.critique,
         destinataire: u.email,
         contenu: {
           sujet: `Une place s'est libérée : ${ev.titre}`,
@@ -96,6 +97,7 @@ export function notifierAnnulation(evenementId: string) {
     await deposerEtEnvoyer(
       ins.map(({ user: u }) => ({
         cle: `annulation:${ev.id}:${u.id}`,
+        priorite: PRIORITE.critique,
         destinataire: u.email,
         contenu: {
           sujet: `Annulé : ${ev.titre}`,
@@ -169,6 +171,7 @@ export function notifierAnnulationAuxOrganisateurs(evenementId: string) {
     await deposerEtEnvoyer(
       (await responsables(ev.communauteId)).map((u) => ({
         cle: `annulation-orga:${ev.id}:${u.id}`,
+        priorite: PRIORITE.critique,
         destinataire: u.email,
         contenu: {
           sujet: `Événement annulé : ${ev.titre}`,
@@ -178,6 +181,41 @@ export function notifierAnnulationAuxOrganisateurs(evenementId: string) {
         },
       })),
     );
+  });
+}
+
+// Décision de l'IFT sur une candidature : le contact déclaré est prévenu (il n'a souvent pas encore de compte).
+export function notifierDecisionCommunaute(communauteId: string, decision: "validee" | "refusee") {
+  return sansErreur(async () => {
+    const c = await db.communaute.findUnique({ where: { id: communauteId }, select: { id: true, nom: true, slug: true, contactNom: true, contactEmail: true, motifRefus: true, responsables: { select: { userId: true } } } });
+    if (!c) return;
+    const origine = origineSite();
+    const contenu =
+      decision === "validee"
+        ? {
+            sujet: `${c.nom} est sur Agora Tech`,
+            titre: "Votre communauté est validée",
+            paragraphes: [
+              `Bonjour ${prenom(c.contactNom)},`,
+              `L'Institut français du Togo a validé « ${c.nom} ». Sa page publique est en ligne et vous pouvez réserver les salles de l'IFT pour vos événements.`,
+              c.responsables.length > 0
+                ? "Votre compte est déjà relié à la communauté : connectez-vous pour gérer sa page."
+                : `Dernière étape : créez votre passeport avec cette adresse email (${c.contactEmail}), puis confirmez-la avec le lien reçu. Votre compte sera relié automatiquement à la communauté.`,
+            ],
+            bouton: c.responsables.length > 0 ? { texte: "Gérer ma communauté", url: `${origine}/communaute` } : { texte: "Créer mon passeport", url: `${origine}/inscription` },
+            boutonSecondaire: { texte: "Voir la page publique", url: `${origine}/communautes/${c.slug}` },
+          }
+        : {
+            sujet: `Votre candidature : ${c.nom}`,
+            titre: "Candidature non retenue",
+            paragraphes: [
+              `Bonjour ${prenom(c.contactNom)},`,
+              `L'Institut français du Togo n'a pas retenu la candidature de « ${c.nom} » pour le moment.`,
+              c.motifRefus ? `Motif : ${c.motifRefus}` : "",
+              "Vous pouvez répondre à cet email ou contacter l'IFT pour en parler.",
+            ].filter(Boolean),
+          };
+    await deposerEtEnvoyer([{ cle: `communaute:${c.id}:${decision}:${Date.now()}`, destinataire: c.contactEmail, contenu }]);
   });
 }
 
@@ -210,6 +248,24 @@ export function notifierNouvelleDemande(demandeId: string) {
         titre: "Nouvelle demande de salle",
         paragraphes: [`${d.communaute.nom} demande une salle pour « ${d.titre} ».`, `${jourLong(d.debut)}, ${plage(d.debut, d.fin)}.`],
         bouton: { texte: "Traiter la demande", url: `${origineSite()}/admin/demandes/${d.numero}` },
+      }),
+    );
+  });
+}
+
+// Réponse du responsable à une contre-proposition : l'IFT est prévenu dans les deux cas.
+export function notifierReponseContreProposition(demandeId: string, acceptee: boolean, message?: string) {
+  return sansErreur(async () => {
+    const d = await db.demandeSalle.findUnique({ where: { id: demandeId }, select: { id: true, numero: true, titre: true, communaute: { select: { nom: true } } } });
+    if (!d) return;
+    await deposerEtEnvoyer(
+      await messagesAdmins(`contre-proposition:${d.id}:${acceptee ? "acceptee" : "a-revoir"}:${Date.now()}`, {
+        sujet: acceptee ? `Créneau accepté : ${d.titre}` : `Demande à réexaminer : ${d.titre}`,
+        titre: acceptee ? "Contre-proposition acceptée" : "Contre-proposition impossible",
+        paragraphes: acceptee
+          ? [`${d.communaute.nom} accepte le créneau proposé pour « ${d.titre} ». L'événement est publié.`]
+          : [`${d.communaute.nom} a voulu accepter le créneau proposé pour « ${d.titre} », mais il n'est plus disponible.`, message ?? "", "La demande est revenue en attente."].filter(Boolean),
+        bouton: { texte: "Voir la demande", url: `${origineSite()}/admin/demandes/${d.numero}` },
       }),
     );
   });
@@ -278,3 +334,5 @@ export function notifierPasseportExpress(userId: string) {
 // ─── Lien de confirmation J-2 ───────────────────────────────────────────────
 export const lienConfirmation = (inscriptionId: string) => `${origineSite()}/confirmer/${creerJeton("confirmer", inscriptionId)}`;
 export const lienDesabonnement = (userId: string) => `${origineSite()}/desabonner/${creerJeton("desabonner", userId)}`;
+// Adresse appelée directement par la messagerie (POST, sans page) : en-tête List-Unsubscribe.
+export const lienDesabonnementUnClic = (userId: string) => `${origineSite()}/api/desabonner/${creerJeton("desabonner", userId)}`;

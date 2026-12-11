@@ -8,7 +8,7 @@ import { annulerEvenementPublie, changerStatutDemande, schemaDemande, validerEtP
 import { conflitsSalle, heure, jourCourt, tagEvenement, TAG_EVENEMENTS } from "@/lib/evenements";
 import { exigerRole } from "@/lib/session";
 import { synchroniserApres } from "@/lib/notion/sync";
-import { notifierAnnulationParSlug, notifierNouvelleDemande } from "@/lib/canaux/notifications";
+import { notifierAnnulationParSlug, notifierNouvelleDemande, notifierReponseContreProposition } from "@/lib/canaux/notifications";
 
 export type EtatAnnulation = { message?: string };
 
@@ -93,8 +93,11 @@ export async function accepterContreProposition(formData: FormData) {
   const res = await validerEtPublier(d.id, null, { statutsAttendus: ["contre_proposition"], creneau: { debut: d.contreDebut, fin: d.contreFin } });
   if (!res.ok && !res.dejaTraitee) {
     // Le créneau proposé a été pris entre-temps : on revient à l'IFT (seulement si personne n'a agi entre-temps).
-    await changerStatutDemande(d.id, ["contre_proposition"], { statut: "en_attente", motif: `${res.message} L'IFT va réexaminer la demande.` });
+    if (await changerStatutDemande(d.id, ["contre_proposition"], { statut: "en_attente", motif: `${res.message} L'IFT va réexaminer la demande.` })) {
+      await notifierReponseContreProposition(d.id, false, res.message);
+    }
   } else if (res.ok) {
+    await notifierReponseContreProposition(d.id, true);
     synchroniserApres();
     updateTag(TAG_EVENEMENTS);
   }

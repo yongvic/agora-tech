@@ -6,7 +6,7 @@ import { db } from "@/lib/db";
 import { TAG_COMMUNAUTES, tagCommunaute } from "@/lib/communautes";
 import { rattacherResponsable } from "@/lib/responsables";
 import { deciderCommunaute } from "@/lib/decisions-communaute";
-import { notifierAnnulationParSlug } from "@/lib/canaux/notifications";
+import { notifierAnnulationParSlug, notifierDecisionCommunaute } from "@/lib/canaux/notifications";
 import { tagEvenement, TAG_EVENEMENTS } from "@/lib/evenements";
 import { exigerRole } from "@/lib/session";
 import { synchroniserApres } from "@/lib/notion/sync";
@@ -30,6 +30,7 @@ export async function decider(_e: EtatDecisionCommunaute, formData: FormData): P
   revalidatePath("/admin/communautes");
   if (!res.ok) return { message: res.message };
 
+  if (decision === "valider" || decision === "refuser") await notifierDecisionCommunaute(id, decision === "valider" ? "validee" : "refusee");
   for (const slug of res.evenementsAnnules) {
     await notifierAnnulationParSlug(slug, true);
     updateTag(tagEvenement(slug));

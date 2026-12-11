@@ -1,6 +1,6 @@
 import "server-only";
 import { db } from "@/lib/db";
-import { deposer, traiterFile, type Message } from "@/lib/canaux/envoi";
+import { deposer, PRIORITE, traiterFile, type Message } from "@/lib/canaux/envoi";
 import { preparerLettre } from "@/lib/canaux/lettre";
 import { lienConfirmation, messagesAdmins, notifierPromotion } from "@/lib/canaux/notifications";
 import { PREAVIS_JOURS } from "@/lib/conventions";
@@ -30,6 +30,7 @@ export async function tacheQuotidienne(maintenant = Date.now()) {
     const ev = i.evenement;
     messages.push({
       cle: `confirmer:${i.id}`,
+      priorite: PRIORITE.critique,
       destinataire: i.user.email,
       contenu: {
         sujet: `Confirme ta venue : ${ev.titre}`,
@@ -70,6 +71,7 @@ export async function tacheQuotidienne(maintenant = Date.now()) {
     const ev = i.evenement;
     messages.push({
       cle: `rappel:${i.id}`,
+      priorite: PRIORITE.critique,
       destinataire: i.user.email,
       contenu: {
         sujet: `Demain : ${ev.titre}`,
