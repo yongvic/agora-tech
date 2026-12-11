@@ -105,6 +105,14 @@ export function EcranCheckin({ evenementId, titre }: { evenementId: string; titr
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ appareilId: appareilId(), elements: aEnvoyer }),
       });
+      if (r.status === 401) {
+        setRetour({ ton: "erreur", titre: "Session expirée", detail: "Reconnecte-toi : les présences restent sur ce téléphone et partiront ensuite." });
+        return;
+      }
+      if (r.status === 403) {
+        setRetour({ ton: "erreur", titre: "Envoi refusé", detail: "L'envoi ferme 72 h après l'événement. Préviens l'IFT avant d'effacer la file." });
+        return;
+      }
       if (!r.ok) return;
       const d = await r.json();
       const traites = new Set<string>(d.resultats.map((x: { cle: string }) => x.cle));
@@ -318,7 +326,7 @@ export function EcranCheckin({ evenementId, titre }: { evenementId: string; titr
                     marquerPresent(p.h);
                     setRetour({ ton: "ok", titre: p.n, detail: "Présence cochée à la main" });
                   }}
-                  className="min-h-9 rounded-full bg-laterite px-3 text-sm font-bold text-white"
+                  className="min-h-11 rounded-full bg-laterite px-4 text-sm font-bold text-white"
                 >
                   Présent
                 </button>
@@ -361,15 +369,16 @@ export function EcranCheckin({ evenementId, titre }: { evenementId: string; titr
       {/* Données personnelles : la liste des inscrits ne reste pas sur le téléphone après l'événement. */}
       <button
         type="button"
-        disabled={file.length > 0}
         onClick={() => {
+          // Des présences pas encore envoyées seraient perdues : on demande confirmation.
+          if (file.length > 0 && !window.confirm(`${file.length} présence(s) n'ont pas encore été envoyées et seront perdues. Effacer quand même ?`)) return;
           localStorage.removeItem(cleListe);
           localStorage.removeItem(cleFile);
           router.push("/communaute");
         }}
-        className="min-h-11 rounded-full border border-[#f7f3ec]/25 px-4 text-sm font-bold disabled:opacity-40"
+        className="min-h-11 rounded-full border border-[#f7f3ec]/25 px-4 text-sm font-bold"
       >
-        {file.length > 0 ? "Terminer le check-in (envoi en attente)" : "Terminer le check-in et effacer la liste du téléphone"}
+        {file.length > 0 ? `Terminer et effacer (${file.length} non envoyée${file.length > 1 ? "s" : ""})` : "Terminer le check-in et effacer la liste du téléphone"}
       </button>
     </div>
   );

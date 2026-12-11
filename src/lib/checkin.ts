@@ -15,8 +15,11 @@ export const empreinte = (jeton: string) => createHash("sha256").update(`${PREFI
 const H = 3600_000;
 
 // Le responsable de la communauté organisatrice (ou l'admin IFT) peut faire le check-in.
-// Liste téléchargeable dès 24 h avant (préparation hors ligne) ; envoi des présences jusqu'à 12 h après la fin.
-export async function evenementPourCheckin(evenementId: string, userId: string, role: unknown) {
+// Liste téléchargeable de 24 h avant à 12 h après la fin (préparation hors ligne).
+// Envoi des présences jusqu'à 72 h après la fin : un téléphone resté sans réseau peut encore vider sa file
+// (l'heure de chaque scan doit toujours tomber pendant l'événement, voir synchroniser).
+export const ENVOI_TARDIF_H = 72;
+export async function evenementPourCheckin(evenementId: string, userId: string, role: unknown, usage: "liste" | "envoi" = "liste") {
   const ev = await db.evenement.findUnique({
     where: { id: evenementId },
     select: {
@@ -33,7 +36,8 @@ export async function evenementPourCheckin(evenementId: string, userId: string, 
   if (!ev || ev.statut !== "publie") return null;
   if (role !== "admin_ift" && ev.communaute.responsables.length === 0) return null;
   const maintenant = Date.now();
-  if (maintenant < ev.debut.getTime() - 24 * H || maintenant > ev.fin.getTime() + 12 * H) return null;
+  const finFenetre = ev.fin.getTime() + (usage === "envoi" ? ENVOI_TARDIF_H : 12) * H;
+  if (maintenant < ev.debut.getTime() - 24 * H || maintenant > finFenetre) return null;
   return ev;
 }
 

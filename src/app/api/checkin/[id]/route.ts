@@ -22,7 +22,7 @@ export async function GET(request: Request, { params }: RouteContext<"/api/check
 export async function POST(request: Request, { params }: RouteContext<"/api/checkin/[id]">) {
   const session = await auth.api.getSession({ headers: request.headers });
   if (!session) return Response.json({ erreur: "Connexion requise." }, { status: 401 });
-  const ev = await evenementPourCheckin((await params).id, session.user.id, session.user.role);
+  const ev = await evenementPourCheckin((await params).id, session.user.id, session.user.role, "envoi");
   if (!ev) return nonAutorise();
   const resultat = await synchroniser(ev, session.user.id, await request.json().catch(() => null));
   if (!resultat) return Response.json({ erreur: "Données invalides." }, { status: 400 });

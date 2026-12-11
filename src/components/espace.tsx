@@ -1,18 +1,10 @@
 import type { ReactNode } from "react";
-import { deconnecter } from "@/app/(auth)/actions";
+import { BoutonDeconnexion } from "@/components/deconnexion";
 import { Carte, Logo } from "@/components/ui";
 import { LIBELLE_ROLE, type Role } from "@/lib/roles";
 import { BoutonTheme } from "@/components/theme";
 
-export function BoutonDeconnexion({ className = "" }: { className?: string }) {
-  return (
-    <form action={deconnecter}>
-      <button type="submit" className={`min-h-11 rounded-full px-4 text-sm font-bold ${className}`}>
-        Se déconnecter
-      </button>
-    </form>
-  );
-}
+export { BoutonDeconnexion };
 
 // Coquille des espaces participant, responsable et partenaire (mobile d'abord).
 export function CoquilleEspace({

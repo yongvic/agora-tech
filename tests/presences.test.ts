@@ -71,3 +71,22 @@ describe("chiffres fiables", () => {
     expect(await peutVoter(exp.id, annee)).toBe(false);
   });
 });
+
+describe("fenêtre du check-in", () => {
+  it("la liste ferme 12 h après la fin, l'envoi des présences 72 h après", async () => {
+    const { evenementPourCheckin } = await import("@/lib/checkin");
+    const { evenement, responsable } = await scenarioEvenement();
+    await deplacerEvenement(evenement.id, -24); // fini depuis 22 h
+    expect(await evenementPourCheckin(evenement.id, responsable.id, "responsable", "liste")).toBeNull();
+    expect(await evenementPourCheckin(evenement.id, responsable.id, "responsable", "envoi")).not.toBeNull();
+    await deplacerEvenement(evenement.id, -80);
+    expect(await evenementPourCheckin(evenement.id, responsable.id, "responsable", "envoi")).toBeNull();
+  });
+
+  it("refuse un organisateur d'une autre communauté", async () => {
+    const { evenementPourCheckin } = await import("@/lib/checkin");
+    const { evenement } = await scenarioEvenement({ dansHeures: 1 });
+    const autre = await creerUser({ role: "responsable" });
+    expect(await evenementPourCheckin(evenement.id, autre.id, "responsable")).toBeNull();
+  });
+});
