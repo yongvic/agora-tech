@@ -63,6 +63,9 @@ En local, `npm run build:local` construit sans toucher aux migrations.
 - **Lecture par l'IA** (préremplissage de la demande de salle) : ajouter `GEMINI_API_KEY` (clé gratuite sur aistudio.google.com) dans les réglages Vercel, puis redéployer. Le script `scripts/gemini.ps1` le fait pour toi (clé vérifiée, écrite dans `.env` et dans Vercel, redéploiement). Modèles essayés dans l'ordre : `gemini-3.5-flash-lite`, `gemini-3.1-flash-lite`, `gemini-3.8-flash`, `gemini-4-hydrogen` ; quand l'un a atteint son quota (ou est retiré, en panne, trop lent), le suivant prend le relais, et le modèle épuisé est mis de côté 10 minutes. Liste réglable par `GEMINI_MODELES` (séparée par des virgules). Sans clé, l'affiche s'envoie quand même et la fiche se remplit à la main.
 - En local, `.env.local` ne doit contenir que le jeton de l'espace **démo**, jamais celui de la production.
 
+
+Affiches du site de démonstration : `node scripts/affiches-demo.mjs` les dessine (une par événement de `scripts/donnees-demo.mjs`, aux couleurs de chaque communauté, sans date puisque les dates de la démo bougent chaque nuit) et les dépose sous des noms fixes dans l'espace Blob de la **démo** (jeton de `.env.local`). À relancer seulement si l'on ajoute ou renomme un événement de démo ; `--local` dessine sans déposer (dossier `AFFICHES_SORTIE`).
+
 ## Démonstration
 
 **En local** : `npm run demo` lance une base séparée remplie de données réalistes et le site sur `http://localhost:3100` (`npm run demo -- --neuf` pour repartir de zéro). Aucun email n'est envoyé, rien n'est écrit dans Notion.

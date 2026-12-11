@@ -5,6 +5,7 @@
 // Comptes (mot de passe commun MOT_DE_PASSE_DEMO) :
 //   admin@demo.test (admin IFT) · awa@demo.test (responsable) · kodjo@demo.test (responsable)
 //   kossi@demo.test (participant) · sena@demo.test (partenaire validé)
+//   elom@demo.test (responsable de Cyber Togo) · yawo@demo.test (partenaire en attente)
 import { randomBytes, randomUUID } from "node:crypto";
 import { hashPassword } from "better-auth/crypto";
 
@@ -12,6 +13,73 @@ export const MOT_DE_PASSE_DEMO = "agora-demo-2026";
 const MOT_DE_PASSE = MOT_DE_PASSE_DEMO;
 const H = 3600_000;
 const J = 24 * H;
+
+// Espace Blob de la démo, où scripts/affiches-demo.mjs dépose les affiches sous des noms fixes.
+// Vide : les événements de démo n'ont pas d'affiche (le visuel généré prend le relais).
+export const ESPACE_AFFICHES_DEMO = "https://drrwgq3h4cdulnia.public.blob.vercel-storage.com";
+const afficheDemo = (cle) => (ESPACE_AFFICHES_DEMO ? `${ESPACE_AFFICHES_DEMO}/affiches/demo-${cle}.png` : null);
+
+const COMMUNAUTES = { gdg: ["gdg-lome", "GDG Lomé"], femmes: ["femmes-code-togo", "Femmes & Code Togo"], data: ["data-lome", "Data Lomé"], cyber: ["cyber-togo", "Cyber Togo"] };
+
+// Événements de démo. jours : décalage par rapport à aujourd'hui ; quand : a_venir, jour_j, passe, en_attente.
+// accroche : la phrase de l'affiche ; description : la fiche complète.
+export const EVENEMENTS_DEMO = [
+  { cle: "flutter", c: "gdg", salle: 0, jours: 3, heure: 14, quand: "a_venir", titre: "Atelier Flutter pour débuter", format: "Atelier", themes: ["Mobile"], capacite: 30, inscrits: 18,
+    accroche: "Ta première appli Android et iOS en un après-midi, avec un seul code.",
+    description: "On installe Flutter ensemble, puis on construit pas à pas une petite appli de liste de courses : écrans, navigation, stockage sur le téléphone. Aucune expérience mobile demandée, il suffit de connaître les bases d'un langage de programmation. Apportez votre ordinateur chargé (8 Go de mémoire conseillés)." },
+  { cle: "premier-site", c: "femmes", salle: 2, jours: 6, heure: 9, quand: "a_venir", titre: "Mon premier site web", format: "Formation", themes: ["Web"], capacite: 12, inscrits: 12, attente: 2,
+    accroche: "Une matinée pour mettre en ligne ton propre site, sans rien installer.",
+    description: "Formation réservée aux débutantes : HTML pour le contenu, CSS pour la mise en forme, puis mise en ligne gratuite. Chacune repart avec son site personnel publié. Petits groupes, trois mentores sur place." },
+  { cle: "git", c: "femmes", salle: 0, jours: 8, heure: 15, quand: "a_venir", titre: "Git et GitHub en pratique", format: "Atelier", themes: ["Web"], capacite: 25, inscrits: 9,
+    accroche: "Ne plus jamais perdre son code : versions, branches et travail à plusieurs.",
+    description: "Atelier pratique : enregistrer ses versions, revenir en arrière, travailler en branches, proposer une modification sur le projet d'une autre personne. Exercices en binômes sur un vrai projet partagé." },
+  { cle: "ctf", c: "cyber", salle: 2, jours: 9, heure: 9, duree: 7, quand: "a_venir", titre: "CTF débutants", format: "Hackathon", themes: ["Cyber"], capacite: 24, inscrits: 15,
+    accroche: "Une journée de défis de sécurité en équipe, des premiers pas aux failles web.",
+    description: "Capture the flag pensé pour les débutants : défis de cryptographie, d'analyse de fichiers et de failles web, par équipes de trois. Un temps d'explication suit chaque défi. Déjeuner offert, prix pour les trois premières équipes." },
+  { cle: "ia-langues", c: "data", salle: 1, jours: 10, heure: 17, quand: "a_venir", titre: "Meetup IA et langues africaines", format: "Meetup", themes: ["IA", "Data"], capacite: 150, inscrits: 6,
+    accroche: "Traduction en éwé et en kabiyè, voix et jeux de données ouverts.",
+    description: "Trois courtes présentations sur la traduction automatique en éwé et en kabiyè, la reconnaissance vocale et la constitution de jeux de données ouverts, puis une table ronde avec des chercheuses de l'Université de Lomé. Échanges autour d'un verre pour finir." },
+  { cle: "pme-arnaques", c: "cyber", salle: 1, jours: 13, heure: 18, duree: 2, quand: "a_venir", titre: "Protéger sa PME des arnaques en ligne", format: "Conférence", themes: ["Cyber"], capacite: 120, inscrits: 31,
+    accroche: "Faux virements, comptes piratés, rançongiciels : les réflexes qui sauvent.",
+    description: "Conférence ouverte aux commerçants, aux PME et aux associations. Cas réels vus au Togo, réflexes simples à mettre en place dès le lendemain, et questions-réponses avec deux spécialistes de la sécurité." },
+  { cle: "cloud-api", c: "gdg", salle: 0, jours: 17, heure: 14, quand: "a_venir", titre: "Cloud : déployer son API", format: "Atelier", themes: ["Cloud"], capacite: 35, inscrits: 4,
+    accroche: "De ton ordinateur à Internet : mettre une API en ligne, pas à pas.",
+    description: "On part d'une petite API déjà écrite et on la met en ligne : conteneur, base de données, variables secrètes, surveillance. Prérequis : savoir lancer un programme en ligne de commande." },
+  { cle: "data-sante", c: "data", salle: 0, jours: 24, heure: 16, duree: 2, quand: "a_venir", titre: "Data et santé publique", format: "Table ronde", themes: ["Data"], capacite: 40, inscrits: 11,
+    accroche: "Ce que les données peuvent changer pour les centres de santé du Togo.",
+    description: "Table ronde avec une épidémiologiste, un développeur de logiciels de santé et une responsable de district sanitaire : quelles données collecter, comment les protéger, et comment les rendre utiles sur le terrain." },
+  { cle: "hackathon-marches", c: "femmes", salle: 1, jours: 31, heure: 9, duree: 9, quand: "a_venir", titre: "Hackathon : applis pour les marchés", format: "Hackathon", themes: ["Mobile", "Web"], capacite: 60, inscrits: 22,
+    accroche: "Une journée pour imaginer les outils des commerçantes du grand marché.",
+    description: "Par équipes mixtes, imaginez et prototypez une appli utile aux commerçantes de Lomé : stocks, crédit client, commandes par WhatsApp. Des commerçantes viennent présenter leurs besoins le matin et choisissent le prix du public le soir." },
+  { cle: "projets-etudiants", c: "gdg", salle: 2, jours: 0, heure: 18, duree: 2, quand: "jour_j", titre: "Soirée projets étudiants", format: "Meetup", themes: ["Web", "Mobile"], capacite: 25, inscrits: 11,
+    accroche: "Cinq équipes étudiantes présentent leur projet. À toi de voter.",
+    description: "Cinq équipes étudiantes présentent en cinq minutes le projet sur lequel elles travaillent, puis le public vote pour celui qu'il aimerait voir aboutir. L'équipe gagnante est accompagnée par la communauté pendant trois mois." },
+  { cle: "hackathon-donnees", c: "data", salle: 1, jours: -12, heure: 9, duree: 8, quand: "passe", titre: "Hackathon données ouvertes", format: "Hackathon", themes: ["Data"], capacite: 60,
+    accroche: "Une journée pour faire parler les données publiques du Togo.",
+    description: "Une journée pour explorer les données publiques du Togo (transports, éducation, météo) et en tirer des visualisations utiles. Équipes formées sur place." },
+  { cle: "figma", c: "femmes", salle: 0, jours: -25, heure: 10, quand: "passe", titre: "Atelier Figma pour développeurs", format: "Atelier", themes: ["Design"], capacite: 30,
+    accroche: "Lire une maquette, la découper et l'intégrer sans deviner.",
+    description: "Comprendre une maquette Figma quand on est développeuse ou développeur : mesures, couleurs, composants, export des images, et échanges plus fluides avec les designers." },
+  { cle: "kotlin", c: "gdg", salle: 0, jours: -40, heure: 10, quand: "passe", titre: "Introduction à Kotlin", format: "Formation", themes: ["Mobile"], capacite: 30,
+    accroche: "Le langage des applis Android modernes, expliqué depuis zéro.",
+    description: "Les bases du langage Kotlin : variables, fonctions, classes, listes et gestion des valeurs vides, avec des exercices courts corrigés ensemble." },
+  { cle: "mots-de-passe", c: "cyber", salle: 2, jours: -55, heure: 17, duree: 2, quand: "passe", titre: "Mots de passe : le grand ménage", format: "Atelier", themes: ["Cyber"], capacite: 25,
+    accroche: "Gestionnaire de mots de passe et double vérification, installés ensemble.",
+    description: "Atelier pratique : installer un gestionnaire de mots de passe, activer la double vérification sur ses comptes importants et repérer un message d'hameçonnage." },
+  { cle: "python-meetup", c: "data", salle: 1, jours: -70, heure: 17, duree: 2, quand: "passe", titre: "Meetup Python Lomé", format: "Meetup", themes: ["Data", "IA"], capacite: 80,
+    accroche: "Trois retours d'expérience Python, du script au modèle en production.",
+    description: "Trois retours d'expérience : automatiser la comptabilité d'une coopérative, prédire les pannes d'un réseau électrique, et mettre un modèle d'IA en production à petit budget." },
+  { cle: "accessibilite", c: "femmes", salle: 0, jours: 3, heure: 15, quand: "en_attente", titre: "Atelier accessibilité web", format: "Atelier", themes: ["Web", "Design"], capacite: 20,
+    accroche: "Des sites utilisables par tout le monde, lecteurs d'écran compris.",
+    description: "Rendre un site utilisable par tout le monde : contrastes, navigation au clavier, textes pour les lecteurs d'écran. Tests en direct avec une personne malvoyante." },
+  { cle: "python-analyse", c: "data", salle: 2, jours: 21, heure: 9, quand: "en_attente", titre: "Python pour l'analyse de données", format: "Formation", themes: ["Data"], capacite: 20,
+    accroche: "Tableaux, graphiques et premières analyses avec pandas.",
+    description: "Formation d'une matinée : charger un fichier de données, le nettoyer, calculer des indicateurs et tracer des graphiques avec pandas." },
+  { cle: "osint", c: "cyber", salle: 0, jours: 15, heure: 14, quand: "en_attente", titre: "OSINT : enquêter en ligne", format: "Atelier", themes: ["Cyber"], capacite: 20,
+    accroche: "Retrouver une information publique, vérifier une photo, démasquer un faux profil.",
+    description: "Méthodes d'enquête en sources ouvertes : vérifier l'origine d'une photo, retrouver la trace d'un faux profil, protéger ses propres informations publiques. Exercices sur des cas fictifs." },
+];
+export const AFFICHES_DEMO = EVENEMENTS_DEMO.map((e) => ({ ...e, communauteSlug: COMMUNAUTES[e.c][0], communauteNom: COMMUNAUTES[e.c][1] }));
 
 // Garde-fou : on ne vide une base que si elle est vide ou si c'est déjà une base de démonstration
 // (le compte admin@demo.test existe). Une base de production n'a jamais ce compte.
@@ -52,6 +120,8 @@ export async function remplirDemo(client) {
   const kodjo = await compte("Kodjo Adjovi", "kodjo@demo.test", "responsable");
   const kossi = await compte("Kossi Amegah", "kossi@demo.test", "participant");
   const sena = await compte("Sena Lawson", "sena@demo.test", "partenaire");
+  const elom = await compte("Elom Tchalla", "elom@demo.test", "responsable");
+  const yawo = await compte("Yawo Kpodar", "yawo@demo.test", "partenaire");
   const prenoms = ["Ama", "Yao", "Akossiwa", "Komlan", "Esi", "Edem", "Mawuli", "Dzifa", "Kafui", "Selom", "Abla", "Kwami", "Enyonam", "Delali", "Yawa", "Koffi", "Mensah", "Elikem", "Atsu", "Sika"];
   const foule = [];
   for (const [i, p] of prenoms.entries()) foule.push(await compte(`${p} ${["Agbeko", "Dossou", "Tetteh", "Ayivi"][i % 4]}`, `${p.toLowerCase()}${i}@demo.test`, "participant", { verifie: i % 3 !== 0 }));
@@ -76,64 +146,78 @@ export async function remplirDemo(client) {
   const gdg = await communaute("GDG Lomé", "gdg-lome", "Les développeurs Google de Lomé : ateliers Android, Flutter, cloud et IA, un samedi sur deux à l'IFT.", ["Mobile", "Cloud", "IA"], "validee", awa, "awa@demo.test");
   const femmes = await communaute("Femmes & Code Togo", "femmes-code-togo", "Initier et accompagner les filles et les femmes vers les métiers du numérique, du premier programme au premier emploi.", ["Web", "Design"], "validee", awa, "awa@demo.test");
   const data = await communaute("Data Lomé", "data-lome", "Communauté data et IA : meetups, études de cas locales et hackathons de données ouvertes.", ["Data", "IA"], "validee", kodjo, "kodjo@demo.test");
-  await communaute("Cyber Togo", "cyber-togo", "Sécurité informatique pour les étudiants et les PME : CTF, conférences et bonnes pratiques.", ["Cyber"], "validee", null, "cyber@demo.test");
+  const cyber = await communaute("Cyber Togo", "cyber-togo", "Sécurité informatique pour les étudiants et les PME : CTF, conférences et bonnes pratiques.", ["Cyber"], "validee", elom, "elom@demo.test");
   await communaute("Robotique Jeunes", "robotique-jeunes", "Clubs de robotique pour lycéens, avec des compétitions régionales chaque année.", ["Robotique", "Hardware"], "candidature", null, "robot@demo.test");
+  await communaute("Makers de Kara", "makers-kara", "Électronique, impression 3D et réparation : un atelier partagé ouvert aux jeunes de Kara, qui veut organiser des sessions à Lomé.", ["Hardware", "Robotique"], "candidature", null, "makers@demo.test");
   await communaute("Design Lomé", "design-lome", "Designers UX et UI de Lomé : revues de portfolio et ateliers de prototypage.", ["Design"], "candidature", null, "design@demo.test");
 
-  async function evenement({ communaute: c, salle, demandeur, jours, heure, duree = 3, titre, format, themes, capacite, statutDemande = "validee", publier = true }) {
-    const debut = jourA(jours, heure);
-    const fin = new Date(debut.getTime() + duree * H);
+  const communautes = { gdg, femmes, data, cyber };
+  const responsables = { gdg: awa, femmes: awa, data: kodjo, cyber: elom };
+  async function evenement(e) {
+    const debut = jourA(e.jours, e.heure);
+    const fin = new Date(debut.getTime() + (e.duree ?? 3) * H);
+    const c = communautes[e.c];
+    const demandeur = responsables[e.c];
+    const statutDemande = e.quand === "en_attente" ? "en_attente" : "validee";
+    const affiche = afficheDemo(e.cle);
     const d = id();
     await q(
-      `INSERT INTO demande_salle(id,"communauteId","salleId","demandeurId",debut,fin,titre,description,format,themes,capacite,statut,"traiteePar","traiteeLe","updatedAt")
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,now())`,
-      [d, c, salle.id, demandeur, debut, fin, titre, `${titre} : programme détaillé, intervenants de la communauté, échanges et réseautage. Apportez votre ordinateur si vous en avez un.`, format, themes, capacite, statutDemande, statutDemande === "en_attente" ? null : admin, statutDemande === "en_attente" ? null : new Date()],
+      `INSERT INTO demande_salle(id,"communauteId","salleId","demandeurId",debut,fin,titre,description,format,themes,capacite,statut,"traiteePar","traiteeLe",affiche,"updatedAt")
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,now())`,
+      [d, c, salles[e.salle].id, demandeur, debut, fin, e.titre, e.description, e.format, e.themes, e.capacite, statutDemande, statutDemande === "en_attente" ? null : admin, statutDemande === "en_attente" ? null : new Date(), affiche],
     );
-    if (!publier) return { demande: d };
-    const e = id();
-    const slug = `${titre.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}-${debut.toISOString().slice(0, 10)}`;
+    if (statutDemande === "en_attente") return null;
+    const ev = id();
+    const slug = `${e.titre.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}-${debut.toISOString().slice(0, 10)}`;
     await q(
-      `INSERT INTO evenement(id,slug,"demandeId","communauteId","salleId",titre,description,format,themes,debut,fin,capacite,"updatedAt")
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,now())`,
-      [e, slug, d, c, salle.id, titre, `${titre} : programme détaillé, intervenants de la communauté, échanges et réseautage. Apportez votre ordinateur si vous en avez un.`, format, themes, debut, fin, capacite],
+      `INSERT INTO evenement(id,slug,"demandeId","communauteId","salleId",titre,description,format,themes,debut,fin,capacite,affiche,"updatedAt")
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,now())`,
+      [ev, slug, d, c, salles[e.salle].id, e.titre, e.description, e.format, e.themes, debut, fin, e.capacite, affiche],
     );
-    return { id: e, demande: d, debut, fin };
+    return { id: ev, debut, responsable: demandeur };
   }
   async function inscrits(e, personnes, statut = "inscrit") {
     for (const p of personnes) await q(`INSERT INTO inscription(id,"evenementId","userId",statut,"confirmeLe","updatedAt") VALUES ($1,$2,$3,$4,now(),now())`, [id(), e, p, statut]);
   }
 
-  // À venir
-  const atelier = await evenement({ communaute: gdg, salle: salles[0], demandeur: awa, jours: 3, heure: 14, titre: "Atelier Flutter pour débuter", format: "Atelier", themes: ["Mobile"], capacite: 30 });
-  await inscrits(atelier.id, [kossi, ...foule.slice(0, 17)]);
-  const plein = await evenement({ communaute: femmes, salle: salles[2], demandeur: awa, jours: 6, heure: 9, titre: "Mon premier site web", format: "Formation", themes: ["Web"], capacite: 12 });
-  await inscrits(plein.id, foule.slice(0, 12));
-  await inscrits(plein.id, [kossi, foule[12]], "en_attente");
-  const meetup = await evenement({ communaute: data, salle: salles[1], demandeur: kodjo, jours: 10, heure: 17, titre: "Meetup IA et langues africaines", format: "Meetup", themes: ["IA", "Data"], capacite: 150 });
-  await inscrits(meetup.id, foule.slice(3, 9));
-  await evenement({ communaute: gdg, salle: salles[0], demandeur: awa, jours: 17, heure: 14, titre: "Cloud : déployer son API", format: "Atelier", themes: ["Cloud"], capacite: 35 });
-  // Aujourd'hui (check-in ouvert)
-  const jourJ = await evenement({ communaute: gdg, salle: salles[2], demandeur: awa, jours: 0, heure: 18, duree: 2, titre: "Soirée projets étudiants", format: "Meetup", themes: ["Web", "Mobile"], capacite: 25 });
-  await inscrits(jourJ.id, [kossi, ...foule.slice(0, 10)]);
-  // Passés, avec présences, avis et compte rendu
-  for (const [jours, titre, c, resp, salle] of [[-12, "Hackathon données ouvertes", data, kodjo, salles[1]], [-25, "Atelier Figma pour développeurs", femmes, awa, salles[0]], [-40, "Introduction à Kotlin", gdg, awa, salles[0]]]) {
-    const e = await evenement({ communaute: c, salle, demandeur: resp, jours, heure: 10, titre, format: "Atelier", themes: ["Web"], capacite: 40 });
-    const venus = [kossi, ...foule.slice(0, 14)];
-    await inscrits(e.id, venus);
-    for (const [i, p] of venus.entries()) {
-      await q(`INSERT INTO presence(id,"evenementId","userId",mode,"scanneeLe","scanneePar") VALUES ($1,$2,$3,$4,$5,$6)`, [id(), e.id, p, i % 7 === 6 ? "express" : "qr", e.debut, resp]);
-      if (i < 8) await q(`INSERT INTO avis(id,"evenementId","userId",note,commentaire,recommande,"updatedAt") VALUES ($1,$2,$3,$4,$5,true,now())`, [id(), e.id, p, 3 + (i % 3), i % 2 ? "Très clair, et des intervenants disponibles pour les questions." : null]);
+  const commentaires = [
+    "Très clair, et des intervenants disponibles pour les questions.",
+    "J'ai enfin compris ce que je n'arrivais pas à apprendre seul.",
+    "Un peu court : une deuxième séance serait bienvenue.",
+    "Super ambiance, j'ai rencontré mon binôme de projet.",
+  ];
+  for (const [n, e] of EVENEMENTS_DEMO.entries()) {
+    const ev = await evenement(e);
+    if (!ev) continue;
+    if (e.quand !== "passe") {
+      // Kossi (le compte participant) est inscrit aux événements les plus proches.
+      const liste = [...(e.jours <= 10 && e.inscrits < e.capacite ? [kossi] : []), ...foule].slice(0, Math.min(e.inscrits, e.capacite));
+      await inscrits(ev.id, liste);
+      if (e.attente) await inscrits(ev.id, [kossi, foule[foule.length - 1]].slice(0, e.attente), "en_attente");
+      continue;
     }
-    await q(`INSERT INTO compte_rendu(id,"evenementId",contenu,publie,"publieLe","updatedAt") VALUES ($1,$2,$3,true,now(),now())`, [id(), e.id, `${titre} a réuni ${venus.length} personnes. Les participants ont travaillé en petits groupes, puis présenté leurs résultats. Les supports sont disponibles ci-dessous.`]);
+    // Passés : présences, avis et compte rendu.
+    const venus = [kossi, ...foule.slice(n % 4, n % 4 + 12 + (n % 3) * 2)];
+    await inscrits(ev.id, venus);
+    for (const [i, p] of venus.entries()) {
+      await q(`INSERT INTO presence(id,"evenementId","userId",mode,"scanneeLe","scanneePar") VALUES ($1,$2,$3,$4,$5,$6)`, [id(), ev.id, p, i % 7 === 6 ? "express" : "qr", ev.debut, ev.responsable]);
+      if (i < 8) await q(`INSERT INTO avis(id,"evenementId","userId",note,commentaire,recommande,"updatedAt") VALUES ($1,$2,$3,$4,$5,$6,now())`, [id(), ev.id, p, 3 + ((i + n) % 3), i % 2 ? commentaires[(i + n) % commentaires.length] : null, (i + n) % 5 !== 0]);
+    }
+    await q(`INSERT INTO compte_rendu(id,"evenementId",contenu,publie,"publieLe","updatedAt") VALUES ($1,$2,$3,true,now(),now())`, [id(), ev.id, `${e.titre} a réuni ${venus.length} personnes. ${e.description} Les participants ont travaillé en petits groupes, puis présenté leurs résultats.`]);
   }
-  // Demandes à traiter par l'IFT (une en conflit avec l'atelier Flutter)
-  await evenement({ communaute: femmes, salle: salles[0], demandeur: awa, jours: 3, heure: 15, titre: "Atelier accessibilité web", format: "Atelier", themes: ["Web", "Design"], capacite: 20, statutDemande: "en_attente", publier: false });
-  await evenement({ communaute: data, salle: salles[2], demandeur: kodjo, jours: 21, heure: 9, titre: "Python pour l'analyse de données", format: "Formation", themes: ["Data"], capacite: 20, statutDemande: "en_attente", publier: false });
 
   // Partenaire, opportunités, convention
-  await q(`INSERT INTO partenaire(id,"userId",nom,secteur,description,statut,"traiteLe","updatedAt") VALUES ($1,$2,'Banque Atlantique Tech','Banque','Programme de soutien aux communautés tech du Togo : matériel, salles et bourses pour les jeunes développeuses.','valide',now(),now())`, [id(), sena]);
-  for (const [titre, type, jours] of [["Bourse Femmes du numérique 2027", "bourse", 20], ["Appel à projets IA pour l'agriculture", "appel_projets", 5], ["Résidence de création numérique", "residence", null]]) {
-    await q(`INSERT INTO opportunite(id,slug,titre,type,description,themes,"dateLimite","publieePar","updatedAt") VALUES ($1,$2,$3,$4,$5,$6,$7,$8,now())`, [id(), titre.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-"), titre, type, `${titre} : conditions, calendrier et dossier à déposer. Ouvert aux jeunes de 18 à 30 ans résidant au Togo.`, ["IA"], jours === null ? null : jourA(jours, 0), admin]);
+  const banque = id();
+  await q(`INSERT INTO partenaire(id,"userId",nom,secteur,description,statut,"traiteLe","updatedAt") VALUES ($1,$2,'Banque Atlantique Tech','Banque','Programme de soutien aux communautés tech du Togo : matériel, salles et bourses pour les jeunes développeuses.','valide',now(),now())`, [banque, sena]);
+  await q(`INSERT INTO partenaire(id,"userId",nom,secteur,description,statut,"updatedAt") VALUES ($1,$2,'Lomé Digital Lab','Incubateur','Incubateur de jeunes entreprises du numérique : accompagnement, bureaux partagés et mise en relation avec des investisseurs.','candidature',now())`, [id(), yawo]);
+  for (const [titre, type, jours, themes, partenaire] of [
+    ["Bourse Femmes du numérique 2027", "bourse", 20, ["Web", "IA"], banque],
+    ["Appel à projets IA pour l'agriculture", "appel_projets", 5, ["IA", "Data"], null],
+    ["Résidence de création numérique", "residence", null, ["Design"], null],
+    ["Concours d'applis mobiles citoyennes", "concours", 45, ["Mobile"], banque],
+    ["Formation certifiante en cybersécurité", "formation", 12, ["Cyber"], null],
+  ]) {
+    await q(`INSERT INTO opportunite(id,slug,titre,type,description,themes,"dateLimite","publieePar","partenaireId","updatedAt") VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,now())`, [id(), titre.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-"), titre, type, `${titre} : conditions, calendrier et dossier à déposer. Ouvert aux jeunes de 18 à 30 ans résidant au Togo.`, themes, jours === null ? null : jourA(jours, 0), admin, partenaire]);
   }
   await q(`INSERT INTO convention(id,"communauteId",objet,"dateEffet","dateEcheance",statut,"updatedAt") VALUES ($1,$2,'Accueil des ateliers mensuels et visibilité IFT',$3,$4,'active',now())`, [id(), gdg, jourA(-320, 0), jourA(40, 0)]);
   console.log("Données de démonstration créées.");

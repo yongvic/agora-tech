@@ -8,6 +8,7 @@ type EvenementCarte = {
   debut: Date;
   fin: Date;
   capacite: number;
+  affiche?: string | null;
   themes?: string[];
   salle: { nom: string } | null;
   communaute: { nom: string };
@@ -31,12 +32,13 @@ function Places({ e }: { e: EvenementCarte }) {
 
 // Ligne d'agenda (décision UX du 11/12) : heure, titre, organisateur, salle, places. ~80 px de haut,
 // deux fois plus d'événements visibles par écran que les anciennes cartes. `avecDate` quand la liste
-// n'est pas déjà rangée par jour (recherche, page communauté).
+// n'est pas déjà rangée par jour (recherche, page communauté). L'affiche, quand il y en a une, en vignette à
+// droite : décorative (le titre est déjà écrit), elle ne change pas la hauteur de la ligne.
 export function LigneEvenement({ e, avecDate = false }: { e: EvenementCarte; avecDate?: boolean }) {
   return (
     <Link
       href={`/evenements/${e.slug}`}
-      className="group grid grid-cols-[56px_minmax(0,1fr)] items-start gap-3 rounded-2xl bg-surface px-3.5 py-3 shadow-carte hover:ring-2 hover:ring-laterite/40"
+      className={`group grid ${e.affiche ? "grid-cols-[56px_minmax(0,1fr)_auto]" : "grid-cols-[56px_minmax(0,1fr)]"} items-start gap-3 rounded-2xl bg-surface px-3.5 py-3 shadow-carte hover:ring-2 hover:ring-laterite/40`}
     >
       <span className="pt-0.5 text-center">
         {avecDate ? (
@@ -58,6 +60,10 @@ export function LigneEvenement({ e, avecDate = false }: { e: EvenementCarte; ave
           <Places e={e} />
         </span>
       </span>
+      {e.affiche && (
+        // eslint-disable-next-line @next/next/no-img-element -- image distante déjà compressée, vignette décorative
+        <img src={e.affiche} alt="" loading="lazy" decoding="async" className="aspect-[4/5] w-12 rounded-lg object-cover shadow-carte sm:w-14" />
+      )}
     </Link>
   );
 }
