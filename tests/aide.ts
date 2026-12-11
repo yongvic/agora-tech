@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { db } from "@/lib/db";
+import type { Role } from "@/generated/prisma/client";
 
 const H = 3600_000;
 const id = () => randomBytes(8).toString("hex");
@@ -12,7 +13,7 @@ export async function viderBase() {
   await db.$executeRawUnsafe(`TRUNCATE ${tables.map((t) => `"${t.tablename}"`).join(", ")} RESTART IDENTITY CASCADE`);
 }
 
-export async function creerUser(donnees: { nom?: string; email?: string; role?: string; emailVerified?: boolean } = {}) {
+export async function creerUser(donnees: { nom?: string; email?: string; role?: Role; emailVerified?: boolean } = {}) {
   return db.user.create({
     data: {
       id: id(),

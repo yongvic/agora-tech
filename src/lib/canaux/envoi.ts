@@ -70,7 +70,7 @@ export async function envoyerDirect(destinataire: string, contenu: Contenu, cle:
   const { sujet, html, texte } = rendre(contenu);
   const trace = { canal: "email_direct", destinataire: destinataire.toLowerCase(), sujet, texte: "(contenu non conservé : lien personnel)", cle };
   // La trace ne doit jamais faire échouer la demande (ni la faire croire échouée après un envoi réussi).
-  const tracer = async (data: { statut: string; erreur?: string; envoyeLe?: Date }) => {
+  const tracer = async (data: { statut: "envoye" | "echec"; erreur?: string; envoyeLe?: Date }) => {
     try {
       await db.fileMessage.create({ data: { ...trace, ...data, tentatives: emailActif ? 1 : 0 } });
     } catch (e) {

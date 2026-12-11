@@ -1,8 +1,9 @@
 import "server-only";
 import { db } from "@/lib/db";
 
-// Rattache un compte à une communauté validée comme responsable principal,
-// et lui donne le rôle « responsable » s'il était simple participant (un admin garde son rôle).
+// Rattache un compte à une communauté validée comme responsable principal, et lui donne le rôle
+// « responsable » s'il était participant ou partenaire (un partenaire validé garde l'accès à son espace
+// partenaire avec ce rôle ; un admin garde le sien).
 export async function rattacherResponsable(communauteId: string, userId: string) {
   await db.$transaction([
     db.responsableCommunaute.upsert({
@@ -10,7 +11,7 @@ export async function rattacherResponsable(communauteId: string, userId: string)
       create: { communauteId, userId, principal: true },
       update: {},
     }),
-    db.user.updateMany({ where: { id: userId, role: "participant" }, data: { role: "responsable" } }),
+    db.user.updateMany({ where: { id: userId, role: { in: ["participant", "partenaire"] } }, data: { role: "responsable" } }),
   ]);
 }
 

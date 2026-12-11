@@ -1,6 +1,10 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
+import { redirect } from "next/navigation";
+import { notifierPromotion } from "@/lib/canaux/notifications";
+import { anonymiserCompte, modifierCoordonnees, schemaCoordonnees } from "@/lib/comptes";
+import { TAG_EVENEMENTS } from "@/lib/evenements";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { assurerPasseport, GENRES, renouvelerJeton, STATUTS, TRANCHES_AGE } from "@/lib/passeports";
@@ -42,4 +46,32 @@ export async function nouveauQr() {
   await assurerPasseport(session.user.id);
   await renouvelerJeton(session.user.id);
   revalidatePath("/mon-espace/passeport");
+}
+
+// Nom et téléphone (les attestations déjà délivrées gardent le nom de leur émission).
+export type EtatCoordonnees = { ok?: boolean; message?: string; erreurs?: Record<string, string> };
+export async function modifierMesCoordonnees(_e: EtatCoordonnees, formData: FormData): Promise<EtatCoordonnees> {
+  const session = await lireSession();
+  if (!session) return { message: "Session expirée : reconnecte-toi." };
+  const r = schemaCoordonnees.safeParse(Object.fromEntries(formData));
+  if (!r.success) {
+    const erreurs: Record<string, string> = {};
+    for (const i of r.error.issues) erreurs[String(i.path[0])] ??= i.message;
+    return { erreurs };
+  }
+  await modifierCoordonnees(session.user.id, r.data);
+  revalidatePath("/mon-espace/passeport");
+  return { ok: true, message: "Coordonnées enregistrées." };
+}
+
+// Suppression de son propre compte : il faut retaper « SUPPRIMER » (action définitive).
+export async function supprimerMonCompte(_e: EtatCoordonnees, formData: FormData): Promise<EtatCoordonnees> {
+  const session = await lireSession();
+  if (!session) return { message: "Session expirée : reconnecte-toi." };
+  if (String(formData.get("confirmation") ?? "").trim().toUpperCase() !== "SUPPRIMER") return { erreurs: { confirmation: "Tape SUPPRIMER pour confirmer." } };
+  const r = await anonymiserCompte(session.user.id);
+  if (!r.ok) return { message: r.message };
+  for (const p of r.promus ?? []) await notifierPromotion(p.userId, p.evenementId);
+  updateTag(TAG_EVENEMENTS);
+  redirect("/?compte=supprime");
 }

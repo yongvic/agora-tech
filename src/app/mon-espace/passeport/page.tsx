@@ -10,6 +10,7 @@ import { assurerPasseport, GENRES, numeroPasseport, qrSvg, STATUTS, TRANCHES_AGE
 import { exigerRole } from "@/lib/session";
 import { changerLettre, nouveauQr } from "./actions";
 import { FormulaireProfil } from "./formulaire-profil";
+import { FormulaireCoordonnees, SuppressionCompte } from "./compte";
 
 export const metadata: Metadata = { title: "Mon passeport" };
 
@@ -42,8 +43,9 @@ async function Contenu() {
       orderBy: { evenement: { debut: "asc" } },
       select: { evenement: { select: { titre: true, debut: true, salle: { select: { nom: true } } } } },
     }),
-    db.user.findUnique({ where: { id: user.id }, select: { lettreInfo: true } }),
+    db.user.findUnique({ where: { id: user.id }, select: { lettreInfo: true, telephone: true } }),
   ]);
+  const coordonnees = abonnement;
   const profilComplet = Boolean(passeport.genre && passeport.trancheAge && passeport.statut);
 
   return (
@@ -98,6 +100,18 @@ async function Contenu() {
             {abonnement?.lettreInfo ? "Abonné·e : me désabonner" : "Recevoir la lettre d'info"}
           </button>
         </form>
+      </Carte>
+
+      <Carte className="p-5 text-encre">
+        <h2 className="titre text-xl">
+          Mes <em>coordonnées</em>
+        </h2>
+        <div className="mt-3">
+          <FormulaireCoordonnees nom={user.name} telephone={coordonnees?.telephone ?? ""} email={user.email} />
+        </div>
+        <div className="mt-5 border-t border-trait pt-4">
+          <SuppressionCompte />
+        </div>
       </Carte>
 
       <form action={nouveauQr} className="text-center">

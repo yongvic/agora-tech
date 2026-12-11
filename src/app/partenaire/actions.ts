@@ -24,7 +24,7 @@ export async function candidaterPartenaire(_e: EtatPartenaire, formData: FormDat
   if (!r.success) return { erreurs: erreursDe(r.error.issues), message: "Vérifie les champs signalés." };
   const existant = await db.partenaire.findUnique({ where: { userId: user.id }, select: { statut: true } });
   if (existant && existant.statut !== "refuse") return { message: "Une candidature existe déjà pour ce compte." };
-  const data = { ...r.data, siteWeb: r.data.siteWeb ?? null, statut: "candidature", traiteLe: null };
+  const data = { ...r.data, siteWeb: r.data.siteWeb ?? null, statut: "candidature" as const, traiteLe: null };
   await db.partenaire.upsert({ where: { userId: user.id }, create: { userId: user.id, ...data }, update: data });
   try {
     await deposerEtEnvoyer(

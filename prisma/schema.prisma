@@ -12,6 +12,51 @@ datasource db {
   provider = "postgresql"
 }
 
+// Statuts : listes fermées, vérifiées par la base et par TypeScript (une faute de frappe ne passe plus).
+enum Role {
+  admin_ift
+  responsable
+  partenaire
+  participant
+}
+
+enum StatutMessage {
+  en_attente
+  envoi
+  envoye
+  echec
+}
+
+enum StatutLettre {
+  brouillon
+  validee
+  envoyee
+}
+
+enum StatutPartenaire {
+  candidature
+  valide
+  refuse
+}
+
+enum StatutProposition {
+  envoyee
+  acceptee
+  declinee
+}
+
+enum StatutOpportunite {
+  publiee
+  retiree
+}
+
+enum StatutTrophees {
+  preparation
+  vote_ouvert
+  close
+  publiee
+}
+
 // Tables attendues par Better Auth (noms de modèles imposés : user, session, account, verification).
 
 model User {
@@ -24,7 +69,7 @@ model User {
   updatedAt     DateTime @updatedAt
 
   // Champs propres à Agora Tech
-  role           String    @default("participant") // admin_ift | responsable | partenaire | participant
+  role           Role      @default(participant)
   telephone      String?
   langue         String    @default("fr") // fr | en
   consentementLe DateTime?
@@ -548,24 +593,24 @@ model Historique {
 // File d'envoi : le site y dépose les messages, ils partent ensuite (email maintenant, WhatsApp plus tard).
 // La clé rend chaque message unique : un même rappel n'est jamais envoyé deux fois.
 model FileMessage {
-  id            String    @id @default(cuid())
-  canal         String    @default("email") // email | email_direct (trace seule) | whatsapp
+  id            String        @id @default(cuid())
+  canal         String        @default("email") // email | email_direct (trace seule) | whatsapp
   destinataire  String
   sujet         String
   texte         String
   html          String?
-  cle           String    @unique
+  cle           String        @unique
   // 0 = critique (confirmation, annulation, place libérée), 1 = normal, 2 = lettre d'info.
   // Les critiques passent d'abord ; la lettre n'utilise jamais la réserve du quota Gmail.
-  priorite      Int       @default(1)
+  priorite      Int           @default(1)
   // Lien de désabonnement en un clic (en-têtes List-Unsubscribe), pour la lettre d'info.
   desabonnement String?
-  statut        String    @default("en_attente") // en_attente | envoi | envoye | echec
-  tentatives    Int       @default(0)
-  prochainEssai DateTime  @default(now()) // après un échec, l'essai suivant attend de plus en plus longtemps
+  statut        StatutMessage @default(en_attente)
+  tentatives    Int           @default(0)
+  prochainEssai DateTime      @default(now()) // après un échec, l'essai suivant attend de plus en plus longtemps
   erreur        String?
   envoyeLe      DateTime?
-  createdAt     DateTime  @default(now())
+  createdAt     DateTime      @default(now())
 
   @@index([statut, priorite, createdAt])
   @@index([envoyeLe])
@@ -573,15 +618,15 @@ model FileMessage {
 }
 
 model LettreInfo {
-  id         String    @id @default(cuid())
-  semaine    DateTime  @unique // lundi de la semaine, 0 h (Lomé = UTC)
+  id         String       @id @default(cuid())
+  semaine    DateTime     @unique // lundi de la semaine, 0 h (Lomé = UTC)
   sujet      String
   contenu    String
-  statut     String    @default("brouillon") // brouillon | validee | envoyee
+  statut     StatutLettre @default(brouillon)
   valideePar String?
   envoyeeLe  DateTime?
-  createdAt  DateTime  @default(now())
-  updatedAt  DateTime  @updatedAt
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
 
   @@map("lettre_info")
 }
@@ -589,16 +634,16 @@ model LettreInfo {
 // ─── Animation (étape 9) ────────────────────────────────────────────────────
 // Partenaire / sponsor : organisation liée à un compte, validée par l'IFT (série 6).
 model Partenaire {
-  id          String    @id @default(cuid())
-  userId      String    @unique
+  id          String           @id @default(cuid())
+  userId      String           @unique
   nom         String
   secteur     String
   siteWeb     String?
   description String
-  statut      String    @default("candidature") // candidature | valide | refuse
+  statut      StatutPartenaire @default(candidature)
   traiteLe    DateTime?
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
 
   user         User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
   propositions PropositionSoutien[]
@@ -609,14 +654,14 @@ model Partenaire {
 
 // Mise en relation directe partenaire → communauté ; l'IFT n'en est pas informé (série 6).
 model PropositionSoutien {
-  id           String    @id @default(cuid())
+  id           String            @id @default(cuid())
   partenaireId String
   communauteId String
   type         String // financement | salle | materiel | intervenants | autre
   message      String
-  statut       String    @default("envoyee") // envoyee | acceptee | declinee
+  statut       StatutProposition @default(envoyee)
   reponduLe    DateTime?
-  createdAt    DateTime  @default(now())
+  createdAt    DateTime          @default(now())
 
   partenaire Partenaire @relation(fields: [partenaireId], references: [id], onDelete: Cascade)
   communaute Communaute @relation(fields: [communauteId], references: [id], onDelete: Cascade)
@@ -627,19 +672,19 @@ model PropositionSoutien {
 }
 
 model Opportunite {
-  id           String    @id @default(cuid())
-  slug         String    @unique
+  id           String            @id @default(cuid())
+  slug         String            @unique
   titre        String
   type         String // appel_projets | bourse | residence | concours | formation | autre
   description  String
   themes       String[]
   lien         String?
   dateLimite   DateTime?
-  statut       String    @default("publiee") // publiee | retiree
+  statut       StatutOpportunite @default(publiee)
   publieePar   String?
   partenaireId String?
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
 
   partenaire Partenaire? @relation(fields: [partenaireId], references: [id], onDelete: SetNull)
 
@@ -649,12 +694,12 @@ model Opportunite {
 
 // Trophées : présélection calculée sur les données, puis vote (un vote par passeport et par catégorie).
 model EditionTrophees {
-  id        String    @id @default(cuid())
-  annee     Int       @unique
-  statut    String    @default("preparation") // preparation | vote_ouvert | close | publiee
+  id        String         @id @default(cuid())
+  annee     Int            @unique
+  statut    StatutTrophees @default(preparation)
   voteFin   DateTime?
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
 
   nomines Nomine[]
   votes   Vote[]

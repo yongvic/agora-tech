@@ -52,14 +52,19 @@ export default function PageConfidentialite() {
 
       <section>
         <h2>Durée de conservation</h2>
-        <p>Vos données sont conservées tant que votre compte existe. Vous pouvez demander sa suppression à tout moment.</p>
+        <p>
+          Vos données sont conservées tant que votre compte existe. Vous pouvez supprimer votre compte à tout moment depuis « Mon
+          passeport » : votre nom, votre email, votre téléphone, vos attestations et votre QR sont alors effacés. Vos présences passées
+          restent comptées, sans nom, dans les chiffres des communautés.
+        </p>
       </section>
 
       <section>
         <h2>Vos droits</h2>
         <p>
-          Vous pouvez accéder à vos données, les corriger (depuis « Mon passeport ») ou demander leur suppression. Pour toute demande,
-          adressez-vous à l&apos;Institut français du Togo, qui administre le portail.
+          Vous pouvez consulter et corriger votre nom et votre téléphone depuis « Mon passeport », vous désabonner de la lettre
+          d&apos;info en un clic et supprimer votre compte vous-même. Pour toute autre demande, adressez-vous à l&apos;Institut
+          français du Togo, qui administre le portail.
         </p>
       </section>
     </PageTexte>
