@@ -1,4 +1,5 @@
 import "server-only";
+import { estDemo } from "@/lib/demo";
 import { after } from "next/server";
 import nodemailer, { type Transporter } from "nodemailer";
 import { db } from "@/lib/db";
@@ -6,7 +7,8 @@ import { rendre, type Contenu } from "@/lib/canaux/gabarit";
 
 // Emails envoyés par un compte Gmail (mot de passe d'application), série 14.
 // Le module cache l'outil : passer plus tard à un autre service ne change que ce fichier.
-export const emailActif = Boolean(process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD);
+// Jamais d'envoi depuis le site de démonstration, même si des identifiants Gmail y étaient saisis par erreur.
+export const emailActif = !estDemo && Boolean(process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD);
 
 const MAX_TENTATIVES = 5;
 const PAR_TOUR = 100; // un passage reste court (une fonction serverless a une durée limitée)
@@ -21,6 +23,8 @@ export const PRIORITE = { critique: 0, normale: 1, lettre: 2 } as const;
 
 let transport: Transporter | null = null;
 function transporteur() {
+  // Second verrou : même un appel oublié ne peut rien envoyer depuis le site de démonstration.
+  if (estDemo) throw new Error("Site de démonstration : aucun email n'est envoyé.");
   transport ??= nodemailer.createTransport({
     service: "gmail",
     auth: { user: process.env.GMAIL_USER, pass: process.env.GMAIL_APP_PASSWORD },

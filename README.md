@@ -57,6 +57,25 @@ Le rôle ne peut jamais être choisi à l'inscription ni modifié par l'utilisat
 
 En local, `npm run build:local` construit sans toucher aux migrations.
 
+## Démonstration
+
+**En local** : `npm run demo` lance une base séparée remplie de données réalistes et le site sur `http://localhost:3100` (`npm run demo -- --neuf` pour repartir de zéro). Aucun email n'est envoyé, rien n'est écrit dans Notion.
+
+**En ligne** : un second projet Vercel, sur le même dépôt, avec sa propre base. La variable `AGORA_DEMO=1` en fait un site de démonstration :
+
+- bandeau « Site de démonstration » sur toutes les pages, pages non indexées par les moteurs de recherche ;
+- comptes de test proposés sur `/connexion` (admin, responsable, participant, partenaire ; mot de passe `agora-demo-2026`) ;
+- jamais d'email envoyé ni d'écriture dans Notion, même si ces identifiants y étaient saisis par erreur ;
+- données remises à zéro à chaque déploiement et chaque nuit à 3 h (cron `/api/demo/reinitialiser`), avec des dates toujours à venir ;
+- garde-fou : la remise à zéro refuse de vider une base qui contient un compte réel (une base qui n'a pas `admin@demo.test`).
+
+Mise en place :
+
+1. Sur Neon, dans le projet existant, créer une **branche** `demo` (ou une nouvelle base). Ne jamais réutiliser l'adresse de la base de production.
+2. Sur Vercel, « Add New Project », importer à nouveau ce dépôt, nommer le projet `agora-tech-demo`.
+3. Variables du projet : `DATABASE_URL` et `DATABASE_URL_UNPOOLED` (branche `demo`), `BETTER_AUTH_SECRET` (nouvelle chaîne aléatoire), `BETTER_AUTH_URL` (adresse du site de démo, ex. `https://agora-tech-demo.vercel.app`), `CRON_SECRET` (chaîne aléatoire), `AGORA_DEMO=1`. **Ne pas** y mettre les variables Gmail, Notion ni Google.
+4. Déployer : le build applique les migrations puis remplit la base.
+
 ## Structure
 
 ```

@@ -1,3 +1,4 @@
+import { estDemo } from "@/lib/demo";
 import "server-only";
 import { createHash } from "node:crypto";
 import { APIResponseError, Client, isFullPage } from "@notionhq/client";
@@ -11,7 +12,8 @@ import { TABLES, type Proprietes, type TableNotion, type ValeurTexte } from "@/l
 // 2. Portail → Notion : chaque ligne dont les propriétés ont changé est réécrite.
 // La base Neon reste la source de vérité : une page créée à la main dans Notion est ignorée.
 
-export const notionActif = Boolean(process.env.NOTION_TOKEN && process.env.NOTION_PAGE_ID);
+// Jamais d'écriture dans Notion depuis le site de démonstration.
+export const notionActif = !estDemo && Boolean(process.env.NOTION_TOKEN && process.env.NOTION_PAGE_ID);
 
 // L'identifiant de la page partagée, à partir de son adresse ou de l'identifiant seul.
 export function idPageParente(v = process.env.NOTION_PAGE_ID ?? "") {
@@ -86,7 +88,7 @@ export type ResultatSynchro = { creees: number; misesAJour: number; venuesDeNoti
 
 export async function synchroniser(): Promise<ResultatSynchro> {
   const pageParente = idPageParente();
-  if (!process.env.NOTION_TOKEN || !pageParente) return { ignoree: "Notion n'est pas configuré." };
+  if (estDemo || !process.env.NOTION_TOKEN || !pageParente) return { ignoree: "Notion n'est pas configuré." };
   if (!(await prendreVerrou(new Date()))) return { ignoree: "Une synchronisation est déjà en cours." };
 
   const total = { creees: 0, misesAJour: 0, venuesDeNotion: 0, refusees: 0, erreurs: 0 };

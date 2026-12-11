@@ -5,6 +5,8 @@ import { Chargement } from "@/components/chargement";
 import { lireSession } from "@/lib/session";
 import { ACCUEIL_PAR_ROLE, estRole } from "@/lib/roles";
 import { googleActif } from "@/lib/auth";
+import { estDemo } from "@/lib/demo";
+import { ComptesDemo } from "@/components/demo";
 import { MessageErreur, MessageSucces } from "@/components/ui";
 import { connexionGoogle } from "../actions";
 import { BoutonGoogle, FormulaireConnexion, Separateur } from "../formulaires";
@@ -49,6 +51,7 @@ async function Formulaire({ searchParams }: Pick<PageProps<"/connexion">, "searc
           </MessageErreur>
         </div>
       )}
+      {estDemo && <ComptesDemo />}
       {googleActif && (
         <>
           <BoutonGoogle suite={s} action={connexionGoogle} />

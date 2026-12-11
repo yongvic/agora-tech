@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { estDemo } from "@/lib/demo";
 import { Barlow, Barlow_Condensed } from "next/font/google";
 import "./globals.css";
 import { EnregistrementServiceWorker } from "@/components/service-worker";
@@ -16,6 +17,8 @@ const policeTitre = Barlow_Condensed({
 });
 
 export const metadata: Metadata = {
+  // Le site de démonstration n'est jamais indexé (ses données sont fictives).
+  ...(estDemo ? { robots: { index: false, follow: false } } : {}),
   title: {
     default: "Agora Tech · Institut français du Togo",
     template: "%s · Agora Tech",
@@ -36,6 +39,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: SCRIPT_THEME }} />
       </head>
       <body className="min-h-full flex flex-col">
+        {estDemo && (
+          <p className="bg-encre px-4 py-2 text-center text-xs font-semibold text-fond">
+            Site de démonstration : données fictives, remises à zéro chaque nuit. Aucun email n&apos;est envoyé.{" "}
+            <a href="/connexion" className="underline underline-offset-2">
+              Comptes de test
+            </a>
+          </p>
+        )}
         {children}
         <EnregistrementServiceWorker />
       </body>
