@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   description: "Les prochains événements des communautés tech à l'Institut français du Togo.",
 };
 
-// P-02 Agenda (vue liste ; la vue calendrier du mois viendra ensuite).
+// P-02 Agenda : vue liste des événements à venir, ou calendrier du mois (?vue=mois).
 export default function Agenda(props: PageProps<"/agenda">) {
   return (
     <>

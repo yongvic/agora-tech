@@ -34,7 +34,7 @@ async function CommunautesAccueil() {
   return <GrilleCommunautes communautes={communautes} />;
 }
 
-// Accueil public (P-01). Étape 1 : la structure et les états vides ; les données réelles arrivent aux étapes 2 et 3.
+// Accueil public (P-01) : agenda, fil d'activité, communautés et candidature d'une communauté.
 export default function Accueil() {
   return (
     <>

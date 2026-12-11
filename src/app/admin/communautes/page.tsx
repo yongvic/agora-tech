@@ -115,7 +115,7 @@ async function Contenu({ searchParams }: Pick<PageProps<"/admin/communautes">, "
             key={o.statut}
             href={`/admin/communautes?statut=${o.statut}`}
             aria-current={o.statut === statut ? "page" : undefined}
-            className={`inline-flex min-h-9 items-center rounded-full px-3.5 font-mono text-[11px] font-semibold uppercase ${
+            className={`inline-flex min-h-11 items-center rounded-full px-3.5 font-mono text-[11px] font-semibold uppercase ${
               o.statut === statut ? "bg-bloc text-sur-bloc" : "text-encre-2"
             }`}
           >

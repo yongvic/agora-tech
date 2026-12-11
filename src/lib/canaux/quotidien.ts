@@ -5,6 +5,7 @@ import { preparerLettre } from "@/lib/canaux/lettre";
 import { lienConfirmation, messagesAdmins, notifierPromotion } from "@/lib/canaux/notifications";
 import { PREAVIS_JOURS } from "@/lib/conventions";
 import { jourLong, plage } from "@/lib/evenements";
+import { assurerAttestation } from "@/lib/apres";
 import { libererPlace } from "@/lib/inscriptions";
 import { nettoyerLimites } from "@/lib/limite";
 import { origineSite } from "@/lib/site";
@@ -106,6 +107,8 @@ export async function tacheQuotidienne(maintenant = Date.now()) {
     });
   }
   bilan.suivisApres = presences.length;
+  // Attestations émises dès le lendemain (nom figé ce jour-là), sans attendre que la personne ouvre son espace.
+  for (const p of presences) await assurerAttestation(p.evenement.id, p.userId);
 
   // 5. IFT : conventions qui entrent dans le préavis (une alerte par échéance).
   const conventions = await db.convention.findMany({

@@ -118,10 +118,15 @@ export async function synchroniser(): Promise<ResultatSynchro> {
 }
 
 // À appeler après une modification dans le portail : la synchro part sans faire attendre la personne.
+// Une synchro relit les 4 tables : elle ne repart pas plus d'une fois toutes les 5 minutes (limite de débit
+// de Notion, durée des fonctions). Les modifications faites entre-temps partent à la suivante, ou au cron.
+const INTERVALLE_MIN_MS = 5 * 60_000;
 export function synchroniserApres() {
   if (!notionActif) return;
   after(async () => {
     try {
+      const etat = await db.syncNotion.findUnique({ where: { id: 1 }, select: { termineeLe: true } });
+      if (etat?.termineeLe && Date.now() - etat.termineeLe.getTime() < INTERVALLE_MIN_MS) return;
       await synchroniser();
     } catch (e) {
       console.error("Synchronisation Notion :", e);

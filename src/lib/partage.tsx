@@ -56,8 +56,9 @@ export async function afficheEvenement(slug: string, format: "paysage" | "portra
         </div>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: portrait ? 32 : 24, opacity: 0.85 }}>
           <div style={{ display: "flex", flexShrink: 1, paddingRight: 24 }}>{e.salle ? `${e.salle.nom} · ` : ""}Institut français du Togo, Lomé</div>
-          <div style={{ display: "flex", background: "#C2410C", color: "#fff", borderRadius: 999, padding: portrait ? "18px 34px" : "12px 24px", fontWeight: 600, flexShrink: 0, whiteSpace: "nowrap" }}>
-            Inscription gratuite
+          {/* Un événement annulé ne doit pas circuler comme une invitation. */}
+          <div style={{ display: "flex", background: e.statut === "annule" ? "#991B1B" : "#C2410C", color: "#fff", borderRadius: 999, padding: portrait ? "18px 34px" : "12px 24px", fontWeight: 600, flexShrink: 0, whiteSpace: "nowrap" }}>
+            {e.statut === "annule" ? "Événement annulé" : "Inscription gratuite"}
           </div>
         </div>
       </div>

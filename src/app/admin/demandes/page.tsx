@@ -61,7 +61,7 @@ async function Contenu({ searchParams }: Pick<PageProps<"/admin/demandes">, "sea
             key={o}
             href={`/admin/demandes?statut=${o}`}
             aria-current={o === statut ? "page" : undefined}
-            className={`inline-flex min-h-9 items-center rounded-full px-3.5 font-mono text-[11px] font-semibold uppercase ${o === statut ? "bg-bloc text-sur-bloc" : "text-encre-2"}`}
+            className={`inline-flex min-h-11 items-center rounded-full px-3.5 font-mono text-[11px] font-semibold uppercase ${o === statut ? "bg-bloc text-sur-bloc" : "text-encre-2"}`}
           >
             {LIBELLE_DEMANDE[o]} · {compte(o)}
           </Link>

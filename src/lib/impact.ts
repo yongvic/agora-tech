@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "@/lib/db";
+import { STATUTS, TRANCHES_AGE } from "@/lib/passeports";
 
 // Indicateurs d'impact : toujours calculés à partir des présences réelles, jamais saisis.
 // Seuls des chiffres agrégés sortent d'ici, aucune donnée nominative.
@@ -8,19 +9,9 @@ export type FiltresImpact = { annee: number; communauteId?: string; theme?: stri
 
 export const MOIS_COURTS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
 
-export const LIBELLE_TRANCHE: Record<string, string> = {
-  moins_18: "Moins de 18 ans",
-  "18_24": "18 à 24 ans",
-  "25_30": "25 à 30 ans",
-  plus_30: "Plus de 30 ans",
-};
-export const LIBELLE_STATUT: Record<string, string> = {
-  eleve: "Élève",
-  etudiant: "Étudiant·e",
-  emploi: "En emploi",
-  recherche: "En recherche",
-  entrepreneur: "Entrepreneur·e",
-};
+// Libellés repris du passeport : une seule source, les mêmes mots partout.
+export const LIBELLE_TRANCHE: Record<string, string> = TRANCHES_AGE;
+export const LIBELLE_STATUT: Record<string, string> = STATUTS;
 
 // Moyenne bayésienne : une note sur peu d'avis est tirée vers la moyenne générale.
 const POIDS_PRIOR = 5;

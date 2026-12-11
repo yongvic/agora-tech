@@ -2,6 +2,7 @@
 
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { adresseIp, depasse, MINUTE } from "@/lib/limite";
 import { extraireReseaux, schemaCandidature, slugifier, slugLibre } from "@/lib/communautes";
 import { synchroniserApres } from "@/lib/notion/sync";
 import { notifierCandidature } from "@/lib/canaux/notifications";
@@ -41,14 +42,11 @@ export async function candidater(_etat: EtatCandidature, formData: FormData): Pr
   }
   const d = resultat.data;
 
-  // Limite anti-abus : 3 candidatures par contact sur 24 h, et 30 candidatures en tout par heure.
-  const ilYa24h = new Date(Date.now() - 24 * 3600_000);
-  const ilYa1h = new Date(Date.now() - 3600_000);
-  const [parContact, parHeure] = await Promise.all([
-    db.communaute.count({ where: { contactEmail: d.contactEmail, candidatureLe: { gte: ilYa24h } } }),
-    db.communaute.count({ where: { candidatureLe: { gte: ilYa1h } } }),
-  ]);
-  if (parContact >= 3 || parHeure >= 30) {
+  // Limite anti-abus : 3 candidatures par contact sur 24 h et 5 par adresse IP sur 1 h. Pas de plafond global :
+  // un robot ne peut plus bloquer les vraies candidatures en saturant un compteur commun.
+  const parContact = await db.communaute.count({ where: { contactEmail: d.contactEmail, candidatureLe: { gte: new Date(Date.now() - 24 * 3600_000) } } });
+  const parIp = await depasse(`candidature:ip:${await adresseIp()}`, 5, 60 * MINUTE);
+  if (parContact >= 3 || parIp) {
     return { message: "Trop de candidatures envoyées pour le moment. Réessaie plus tard.", valeurs };
   }
 

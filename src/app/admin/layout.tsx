@@ -31,25 +31,20 @@ function LiensAdmin() {
           <p key={item.libelle} className="etiquette !text-sur-bloc/50 px-2.5 pt-3.5 pb-1">
             {item.section}
           </p>
-        ) : item.href ? (
+        ) : (
           // Le lien actif dépend de l'adresse (lue à la requête) : le lien simple s'affiche en attendant.
           <Suspense
             key={item.libelle}
             fallback={
-              <Link href={item.href} className="flex min-h-10 items-center rounded-xl px-2.5 text-sm font-semibold text-sur-bloc/70">
+              <Link href={item.href!} className="flex min-h-10 items-center rounded-xl px-2.5 text-sm font-semibold text-sur-bloc/70">
                 {item.libelle}
               </Link>
             }
           >
-            <LienActif href={item.href} exact={item.href === "/admin"}>
+            <LienActif href={item.href!} exact={item.href === "/admin"}>
               {item.libelle}
             </LienActif>
           </Suspense>
-        ) : (
-          <span key={item.libelle} className="flex min-h-10 items-center justify-between rounded-xl px-2.5 text-sm font-semibold text-sur-bloc/45">
-            {item.libelle}
-            <span className="etiquette !text-[9px] !text-sur-bloc/40">bientôt</span>
-          </span>
         ),
       )}
     </nav>
@@ -90,8 +85,8 @@ export default function MiseEnPageAdmin({ children }: LayoutProps<"/admin">) {
           <Suspense fallback={<span className="h-4 w-24 animate-pulse rounded bg-sur-bloc/10" />}>
             <CarteAdmin />
           </Suspense>
-          <BoutonTheme className="!h-9 !w-9 text-sur-bloc/80 hover:text-sur-bloc" />
-          <BoutonDeconnexion className="!min-h-9 !px-3 text-xs text-sur-bloc/80" />
+          <BoutonTheme className="!h-11 !w-11 text-sur-bloc/80 hover:text-sur-bloc" />
+          <BoutonDeconnexion className="!min-h-11 !px-3 text-xs text-sur-bloc/80" />
         </div>
       </aside>
       <div className="min-w-0 px-5 py-6 sm:px-8">{children}</div>

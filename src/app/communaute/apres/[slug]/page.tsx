@@ -109,7 +109,7 @@ async function Contenu({ params }: Pick<PageProps<"/communaute/apres/[slug]">, "
                 </span>
                 <form action={supprimerMedia}>
                   <input type="hidden" name="id" value={m.id} />
-                  <button type="submit" className="min-h-9 text-sm font-bold text-danger">Retirer</button>
+                  <button type="submit" className="min-h-11 px-2 text-sm font-bold text-danger">Retirer</button>
                 </form>
               </li>
             ))}

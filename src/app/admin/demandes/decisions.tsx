@@ -11,12 +11,11 @@ export function Decisions({ id, debutDefaut, finDefaut, conflit }: { id: string;
   const [eValider, aValider, pValider] = useActionState(validerDemande, init);
   const [eRefus, aRefus, pRefus] = useActionState(refuserDemande, init);
   const [eCreneau, aCreneau, pCreneau] = useActionState(proposerCreneau, init);
-  const message = eValider.message ?? eRefus.message ?? eCreneau.message;
-
+  // Chaque formulaire affiche son propre retour : un ancien message ne reste pas affiché après une autre action.
   return (
     <div className="grid gap-3">
-      {message && <MessageErreur>{message}</MessageErreur>}
-      <form action={aValider}>
+      <form action={aValider} className="grid gap-2">
+        {eValider.message && <MessageErreur>{eValider.message}</MessageErreur>}
         <input type="hidden" name="id" value={id} />
         <button
           type="submit"
@@ -32,6 +31,7 @@ export function Decisions({ id, debutDefaut, finDefaut, conflit }: { id: string;
         <summary className="cursor-pointer text-sm font-bold">Proposer un autre créneau</summary>
         <form action={aCreneau} className="mt-3 grid gap-2">
           <input type="hidden" name="id" value={id} />
+          {eCreneau.message && <MessageErreur>{eCreneau.message}</MessageErreur>}
           <div className="grid gap-2 sm:grid-cols-2">
             <label className="grid gap-1">
               <span className="etiquette">Début</span>
@@ -56,6 +56,7 @@ export function Decisions({ id, debutDefaut, finDefaut, conflit }: { id: string;
         <summary className="cursor-pointer text-sm font-bold text-danger">Refuser avec motif</summary>
         <form action={aRefus} className="mt-3 grid gap-2">
           <input type="hidden" name="id" value={id} />
+          {eRefus.message && <MessageErreur>{eRefus.message}</MessageErreur>}
           <label className="grid gap-1">
             <span className="etiquette">Motif (visible par la communauté)</span>
             <textarea name="motif" rows={3} required maxLength={500} className="rounded-xl border-[1.5px] border-trait bg-surface p-2 text-sm" />

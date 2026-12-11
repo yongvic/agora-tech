@@ -15,6 +15,13 @@ import { repondreProposition } from "../partenaire/actions";
 
 export const metadata: Metadata = { title: "Ma communauté" };
 
+const LIBELLE_STATUT_COMMUNAUTE = {
+  validee: "Page publique en ligne",
+  candidature: "Candidature en cours d'examen",
+  refusee: "Candidature refusée",
+  suspendue: "Suspendue par l'IFT : contacte l'IFT",
+} as const;
+
 // R-01 / R-07 Espace responsable de communauté : sa vitrine.
 export default function EspaceCommunaute() {
   return (
@@ -89,7 +96,7 @@ async function Contenu() {
             <Monogramme texte={initiales(c.nom)} />
             <div className="min-w-0 flex-1">
               <h3 className="font-titre text-xl font-bold uppercase">{c.nom}</h3>
-              <p className="etiquette">{c.statut === "validee" ? "Page publique en ligne" : `Statut : ${c.statut}`}</p>
+              <p className="etiquette">{LIBELLE_STATUT_COMMUNAUTE[c.statut]}</p>
             </div>
             {c.statut === "validee" && (
               <Link href={`/communautes/${c.slug}`} className="shrink-0 text-sm font-bold text-lien">
