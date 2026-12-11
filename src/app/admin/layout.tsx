@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { BoutonDeconnexion } from "@/components/espace";
 import { BoutonTheme } from "@/components/theme";
 import { LienActif } from "@/components/lien-actif";
+import { FermetureMenu } from "@/components/navigation";
 import { db } from "@/lib/db";
 import { exigerRole } from "@/lib/session";
 
@@ -85,42 +86,74 @@ function Navigation() {
   );
 }
 
-async function CarteAdmin() {
+// Compte de l'admin, en haut de la barre (toujours visible, même quand la liste des rubriques défile) :
+// il se déplie sur place pour le site public, l'espace personnel, le thème et la déconnexion.
+async function CompteAdmin() {
   const { user } = await exigerRole("admin_ift");
-  return <span className="truncate text-sm font-semibold">{user.name}</span>;
+  const initiales = user.name
+    .trim()
+    .split(/\s+/)
+    .map((m) => m[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
+  return (
+    <details id="compte-admin" className="group rounded-2xl bg-sur-bloc/5">
+      <FermetureMenu id="compte-admin" />
+      <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2.5 rounded-2xl px-2.5 py-1.5 [&::-webkit-details-marker]:hidden">
+        <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-laterite font-titre text-base font-extrabold text-white">
+          {initiales}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-sm font-semibold">{user.name}</span>
+          <span className="block text-xs text-sur-bloc/70">Admin IFT · Compte</span>
+        </span>
+        <span aria-hidden className="text-sur-bloc/70 transition-transform group-open:rotate-180">▾</span>
+      </summary>
+      <div className="grid gap-1 px-2.5 pb-2.5">
+        <Link href="/" className="flex min-h-11 items-center rounded-xl px-2 text-sm font-semibold text-sur-bloc/85 hover:bg-sur-bloc/10">
+          Voir le site public
+        </Link>
+        <Link href="/mon-espace" className="flex min-h-11 items-center rounded-xl px-2 text-sm font-semibold text-sur-bloc/85 hover:bg-sur-bloc/10">
+          Mon espace personnel
+        </Link>
+        <div className="flex min-h-11 items-center justify-between rounded-xl px-2 text-sm font-semibold text-sur-bloc/85">
+          Thème
+          <BoutonTheme className="!h-11 !w-11 text-sur-bloc/80 hover:text-sur-bloc" />
+        </div>
+        <BoutonDeconnexion className="w-full justify-start border-[1.5px] border-sur-bloc/20 text-left text-sur-bloc" />
+      </div>
+    </details>
+  );
 }
 
 // Coquille de l'espace admin (A-01) : barre latérale encre, validée en série 10.
-// La barre est statique ; le contrôle d'accès se fait dans chaque page et dans la carte du compte.
+// Ordinateur : logo, compte, puis les rubriques dans une zone qui défile (rien n'est jamais coupé).
+// Téléphone : logo et compte en haut, rubriques dans un menu repliable.
 export default function MiseEnPageAdmin({ children }: LayoutProps<"/admin">) {
   return (
-    <div className="grid min-h-screen lg:grid-cols-[236px_1fr]">
-      <aside className="flex flex-col gap-1 bg-bloc px-3.5 py-5 text-sur-bloc lg:sticky lg:top-0 lg:h-screen">
-        <Link href="/" className="px-2.5 pb-4">
+    <div className="grid min-h-screen lg:grid-cols-[248px_1fr]">
+      <aside className="flex flex-col gap-3 bg-bloc px-3.5 py-5 text-sur-bloc lg:sticky lg:top-0 lg:h-screen">
+        <Link href="/admin" className="px-2.5">
           <span className="block font-titre text-[22px] font-extrabold uppercase leading-none">
             Agora<span className="text-laterite-vif">.</span>Tech
           </span>
-          <span className="etiquette !text-sur-bloc/60">Espace admin · IFT</span>
+          <span className="etiquette !text-sur-bloc/70">Espace admin · IFT</span>
         </Link>
-        {/* Sur téléphone : menu repliable. Sur ordinateur : barre latérale ouverte. */}
+        <Suspense fallback={<span className="block h-12 animate-pulse rounded-2xl bg-sur-bloc/10" />}>
+          <CompteAdmin />
+        </Suspense>
         <details className="group lg:hidden">
-          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between rounded-xl bg-sur-bloc/10 px-3 text-sm font-semibold">
-            Menu
+          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between rounded-xl bg-sur-bloc/10 px-3 text-sm font-semibold [&::-webkit-details-marker]:hidden">
+            Rubriques
             <span aria-hidden className="transition-transform group-open:rotate-180">▾</span>
           </summary>
           <div className="pt-2">
             <Navigation />
           </div>
         </details>
-        <div className="hidden lg:block">
+        <div className="hidden min-h-0 flex-1 overflow-y-auto pr-1 [scrollbar-width:thin] lg:block">
           <Navigation />
-        </div>
-        <div className="mt-3 flex items-center justify-between gap-2 rounded-2xl bg-sur-bloc/5 p-2.5 lg:mt-auto">
-          <Suspense fallback={<span className="h-4 w-24 animate-pulse rounded bg-sur-bloc/10" />}>
-            <CarteAdmin />
-          </Suspense>
-          <BoutonTheme className="!h-11 !w-11 text-sur-bloc/80 hover:text-sur-bloc" />
-          <BoutonDeconnexion className="!min-h-11 !px-3 text-xs text-sur-bloc/80" />
         </div>
       </aside>
       <div className="min-w-0 px-5 py-6 sm:px-8">{children}</div>
