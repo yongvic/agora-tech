@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Suspense } from "react";
 import { BoutonDeconnexion } from "@/components/deconnexion";
-import { NavigationMobile } from "@/components/entete-public";
+import { LiensPublics, NavigationMobile } from "@/components/entete-public";
 import { OngletsEspace } from "@/components/navigation";
 import { BoutonTheme } from "@/components/theme";
 import { Carte, Logo } from "@/components/ui";
@@ -77,9 +77,13 @@ export async function CoquilleEspace({
   const onglets = await ongletsEspace(user.id, role);
   return (
     <>
-      <div className="mx-auto w-full max-w-3xl flex-1 px-5 py-4 sm:px-8 sm:py-6">
+      <div className="mx-auto w-full max-w-4xl flex-1 px-5 py-4 sm:px-8 sm:py-6">
         <header className="flex items-center justify-between gap-3">
           <Logo />
+          {/* Sur ordinateur, les rubriques publiques restent à un clic (sur téléphone : barre du bas). */}
+          <nav aria-label="Navigation de l'en-tête" className="ml-auto hidden items-center text-sm font-semibold sm:flex">
+            <LiensPublics />
+          </nav>
           <MenuCompte nom={user.name} role={role} />
         </header>
         <div className="mt-5">

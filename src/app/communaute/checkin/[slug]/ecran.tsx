@@ -43,6 +43,8 @@ export function EcranCheckin({ evenementId, titre }: { evenementId: string; titr
   const cleListe = `agora-checkin-liste-${evenementId}`;
   const cleFile = `agora-checkin-file-${evenementId}`;
   const [liste, setListe] = useState<Liste | null>(null);
+  // Tant que le premier téléchargement n'a pas répondu, on dit « téléchargement », pas « 0 inscrit ».
+  const [chargement, setChargement] = useState(true);
   const [file, setFile] = useState<Element[]>([]);
   const [enLigne, setEnLigne] = useState(true);
   const [retour, setRetour] = useState<Retour | null>(null);
@@ -82,6 +84,7 @@ export function EcranCheckin({ evenementId, titre }: { evenementId: string; titr
       if (r.ok) {
         const d = await r.json();
         setListe({ participants: d.participants, presents: d.presents, confirmes: d.confirmes, expressRestants: d.expressRestants });
+        setChargement(false);
       } else if (r.status === 401 || r.status === 403) {
         setRetour({ ton: "erreur", titre: "Check-in fermé ou accès refusé", detail: "Il ouvre 24 h avant l'événement." });
         // Check-in fermé et plus rien à envoyer : la liste des inscrits n'a plus à rester sur le téléphone.
@@ -92,6 +95,8 @@ export function EcranCheckin({ evenementId, titre }: { evenementId: string; titr
       }
     } catch {
       setEnLigne(false);
+    } finally {
+      setChargement(false);
     }
   }, [evenementId, cleFile, cleListe]);
 
@@ -266,14 +271,18 @@ export function EcranCheckin({ evenementId, titre }: { evenementId: string; titr
           <i className={`h-2 w-2 rounded-full ${enLigne ? "bg-[#22c55e]" : "bg-[#f59e0b]"}`} />
           {enLigne ? "En ligne" : "Hors ligne"} · {file.length} en attente d&apos;envoi
         </span>
-        {!liste && <span className="font-mono text-xs text-[#f7f3ec]/60">Liste non téléchargée</span>}
+        {!liste && (
+          <span role="status" className="text-sm text-[#f7f3ec]/80">
+            {chargement ? "Téléchargement de la liste des inscrits…" : "Liste des inscrits absente : ouvre cette page avec du réseau, puis elle restera sur le téléphone."}
+          </span>
+        )}
       </div>
 
       <div>
         <p className="font-mono text-xs uppercase text-[#f7f3ec]/60">Check-in · {titre}</p>
         <p className="mt-1 flex items-baseline gap-2">
-          <b className="font-titre text-4xl font-extrabold">{liste?.presents ?? 0}</b>
-          <span className="font-mono text-xs uppercase text-[#f7f3ec]/65">/ {liste?.confirmes ?? 0} inscrits</span>
+          <b className="font-titre text-4xl font-extrabold">{liste ? liste.presents : "…"}</b>
+          <span className="font-mono text-xs uppercase text-[#f7f3ec]/75">{liste ? `présents · ${liste.confirmes} inscrits` : "présents"}</span>
         </p>
         <div className="mt-2 h-1 overflow-hidden rounded-full bg-[#f7f3ec]/15">
           <div className="h-full rounded-full bg-[#f2915f]" style={{ width: `${liste?.confirmes ? Math.min(100, (liste.presents / liste.confirmes) * 100) : 0}%` }} />

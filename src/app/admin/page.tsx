@@ -39,8 +39,7 @@ async function Contenu({ searchParams }: Pick<PageProps<"/admin">, "searchParams
     select: { id: true, name: true, email: true, role: true, createdAt: true },
   });
   // Les compteurs portent sur toute la base, pas seulement sur les 100 comptes affichés.
-  const [groupes, total, avisRecents, aEcheance, demandes, candidatures, partenaires, echecs] = await Promise.all([
-    db.user.groupBy({ by: ["role"], _count: { _all: true } }),
+  const [total, avisRecents, aEcheance, demandes, candidatures, partenaires, echecs] = await Promise.all([
     db.user.count(),
     // Avis publiés ces 7 derniers jours, à relire (en attendant le tri automatique par l'IA).
     db.avis.count({ where: { masque: false, commentaire: { not: null }, createdAt: { gte: new Date(maintenantMs() - 7 * 86_400_000) } } }),
@@ -57,7 +56,6 @@ async function Contenu({ searchParams }: Pick<PageProps<"/admin">, "searchParams
     { n: partenaires, libelle: (n: number) => `candidature${n > 1 ? "s" : ""} de partenaire`, href: "/admin/partenaires" },
     { n: echecs, libelle: (n: number) => `email${n > 1 ? "s" : ""} en échec`, href: "/admin/canaux" },
   ].filter((t) => t.n > 0);
-  const parRole = Object.fromEntries(ROLES.map((r) => [r, groupes.find((g) => g.role === r)?._count._all ?? 0]));
 
   return (
     <>
@@ -66,13 +64,14 @@ async function Contenu({ searchParams }: Pick<PageProps<"/admin">, "searchParams
           {message}
         </p>
       )}
-      <p className="etiquette">{dateCourte.format(new Date())}</p>
-      <h1 className="titre mt-1 text-3xl">
-        Bonjour <em>{admin.name.split(" ")[0]}</em>
+      <h1 className="titre text-3xl">
+        À <em>faire</em>
       </h1>
-
+      <p className="mt-1 text-sm text-encre-2">
+        Bonjour {admin.name.split(" ")[0]} · {dateCourte.format(new Date())}
+      </p>
       <section aria-labelledby="titre-a-traiter" className="mt-6">
-        <h2 id="titre-a-traiter" className="sr-only">À traiter</h2>
+        <h2 id="titre-a-traiter" className="sr-only">Décisions en attente</h2>
         {aTraiter.length === 0 ? (
           <p className="rounded-carte bg-surface p-4 text-sm text-encre-2 shadow-carte">Rien n&apos;attend de décision pour l&apos;instant.</p>
         ) : (
@@ -104,14 +103,6 @@ async function Contenu({ searchParams }: Pick<PageProps<"/admin">, "searchParams
           <span className="text-sm font-bold text-laterite-vif">Relire →</span>
         </Link>
       )}
-      <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {ROLES.map((r) => (
-          <Carte key={r} className="p-4">
-            <b className="block font-titre text-3xl font-extrabold">{parRole[r]}</b>
-            <span className="text-sm text-encre-2">{LIBELLE_ROLE[r]}</span>
-          </Carte>
-        ))}
-      </div>
 
       <Carte className="mt-6 overflow-x-auto">
         <div className="flex items-center justify-between px-4 pt-4 pb-2">
