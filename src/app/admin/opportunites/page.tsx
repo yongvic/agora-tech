@@ -25,7 +25,9 @@ export default function PageAdminOpportunites() {
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_22rem]">
         <Carte className="p-5">
           <h2 className="titre mb-4 text-xl">Publier une opportunité</h2>
-          <FormulaireOpportunite themes={THEMES} />
+          <Suspense fallback={<Chargement />}>
+            <Formulaire />
+          </Suspense>
         </Carte>
         <Suspense fallback={<Chargement />}>
           <Liste />
@@ -33,6 +35,12 @@ export default function PageAdminOpportunites() {
       </div>
     </>
   );
+}
+
+async function Formulaire() {
+  await exigerRole("admin_ift");
+  const communautes = await db.communaute.findMany({ where: { statut: "validee" }, orderBy: { nom: "asc" }, select: { id: true, nom: true } });
+  return <FormulaireOpportunite themes={THEMES} communautes={communautes} />;
 }
 
 async function Liste() {

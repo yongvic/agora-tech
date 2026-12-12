@@ -19,13 +19,22 @@ async function auteur() {
 export async function publierOpportunite(_e: EtatOpportunite, formData: FormData): Promise<EtatOpportunite> {
   const a = await auteur();
   if (!a) return { message: "Votre compte partenaire doit d'abord être validé par l'IFT." };
-  const r = schemaOpportunite.safeParse({ ...Object.fromEntries(formData), themes: formData.getAll("themes").map(String) });
+  const r = schemaOpportunite.safeParse({
+    ...Object.fromEntries(formData),
+    themes: formData.getAll("themes").map(String),
+    situations: formData.getAll("situations").map(String),
+    communautesCiblees: formData.getAll("communautesCiblees").map(String),
+  });
   if (!r.success) {
     const erreurs: Record<string, string> = {};
     for (const i of r.error.issues) erreurs[String(i.path[0])] ??= i.message;
     return { erreurs, message: "Vérifie les champs signalés." };
   }
   const d = r.data;
+  // Seules des communautés existantes peuvent être ciblées.
+  const communautesCiblees = d.communautesCiblees.length
+    ? (await db.communaute.findMany({ where: { id: { in: d.communautesCiblees }, statut: "validee" }, select: { id: true } })).map((c) => c.id)
+    : [];
   await db.opportunite.create({
     data: {
       slug: await slugOpportunite(d.titre),
@@ -33,6 +42,8 @@ export async function publierOpportunite(_e: EtatOpportunite, formData: FormData
       type: d.type,
       description: d.description,
       themes: d.themes,
+      situations: d.situations,
+      communautesCiblees,
       lien: d.lien ?? null,
       dateLimite: d.dateLimite ? new Date(`${d.dateLimite}T00:00:00Z`) : null,
       publieePar: a.userId,

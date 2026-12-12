@@ -100,7 +100,7 @@ async function Contenu() {
 
       <Carte className="p-5">
         <h3 className="titre mb-4 text-lg">Publier une opportunité</h3>
-        <FormulaireOpportunite themes={THEMES} />
+        <FormulaireOpportunite themes={THEMES} communautes={await db.communaute.findMany({ where: { statut: "validee" }, orderBy: { nom: "asc" }, select: { id: true, nom: true } })} />
         {opportunites.length > 0 && (
           <ul className="mt-5 grid gap-2 text-sm">
             {opportunites.map((o) => (

@@ -32,7 +32,10 @@ function transporteur() {
   return transport;
 }
 
-export type Message = { cle: string; destinataire: string; contenu: Contenu; priorite?: number; desabonnement?: string };
+// Pièces jointes (rapport d'impact) : conservées en base64 dans la file, 2 Mo au total au plus.
+export type PieceJointe = { nom: string; type: string; base64: string };
+export type Message = { cle: string; destinataire: string; contenu: Contenu; priorite?: number; desabonnement?: string; piecesJointes?: PieceJointe[] };
+export const TAILLE_MAX_PIECES = 2 * 1024 * 1024;
 
 // Dépose des messages dans la file. Une clé déjà connue est ignorée : jamais deux fois le même message.
 export async function deposer(messages: Message[]) {
@@ -42,7 +45,8 @@ export async function deposer(messages: Message[]) {
   const r = await db.fileMessage.createMany({
     data: valides.map((m) => {
       const { sujet, html, texte } = rendre(m.contenu);
-      return { cle: m.cle, destinataire: m.destinataire.toLowerCase(), sujet, html, texte, priorite: m.priorite ?? PRIORITE.normale, desabonnement: m.desabonnement ?? null };
+      const pieces = m.piecesJointes?.length && m.piecesJointes.reduce((n, p) => n + p.base64.length * 0.75, 0) <= TAILLE_MAX_PIECES ? m.piecesJointes : undefined;
+      return { cle: m.cle, destinataire: m.destinataire.toLowerCase(), sujet, html, texte, priorite: m.priorite ?? PRIORITE.normale, desabonnement: m.desabonnement ?? null, ...(pieces ? { piecesJointes: pieces } : {}) };
     }),
     skipDuplicates: true,
   });
@@ -108,7 +112,7 @@ const estErreurQuota = (message: string) => /\b(421|454|550[ -]5\.4\.5)\b|limit 
 // Délai avant l'essai suivant : 5 min, 10, 20, 40...
 const delaiEssai = (tentatives: number) => 5 * 60_000 * 2 ** Math.max(0, tentatives - 1);
 
-type Envoi = { destinataire: string; sujet: string; texte: string; html: string | null; desabonnement: string | null };
+type Envoi = { destinataire: string; sujet: string; texte: string; html: string | null; desabonnement: string | null; piecesJointes?: unknown };
 
 function envoyerParGmail(m: Envoi) {
   return transporteur().sendMail({
@@ -117,6 +121,9 @@ function envoyerParGmail(m: Envoi) {
     subject: m.sujet,
     text: m.texte,
     html: m.html ?? undefined,
+    attachments: Array.isArray(m.piecesJointes)
+      ? (m.piecesJointes as PieceJointe[]).map((p) => ({ filename: p.nom, contentType: p.type, content: p.base64, encoding: "base64" }))
+      : undefined,
     // Désabonnement en un clic reconnu par les messageries (exigé pour les envois groupés).
     ...(m.desabonnement
       ? { list: { unsubscribe: { url: m.desabonnement, comment: "Se désabonner" } }, headers: { "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } }
@@ -146,7 +153,7 @@ export async function traiterFile(options: { limite?: number; envoyer?: (m: Envo
     where: { statut: "en_attente", canal: "email", prochainEssai: { lte: new Date(maintenant) } },
     orderBy: [{ priorite: "asc" }, { createdAt: "asc" }],
     take: Math.min(options.limite ?? PAR_TOUR, Math.max(0, restant)),
-    select: { id: true, destinataire: true, sujet: true, texte: true, html: true, desabonnement: true, tentatives: true, priorite: true },
+    select: { id: true, destinataire: true, sujet: true, texte: true, html: true, desabonnement: true, tentatives: true, priorite: true, piecesJointes: true },
   });
   let envoyes = 0;
   let echecs = 0;

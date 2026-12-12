@@ -10,9 +10,13 @@ type Opportunite = {
   type: string;
   description: string;
   themes: string[];
+  situations?: string[];
+  communautesCiblees?: string[];
   dateLimite: Date | null;
   partenaire: { nom: string } | null;
 };
+
+const PUBLIC: Record<string, string> = { eleve: "élèves", etudiant: "étudiant·es", emploi: "personnes en emploi", recherche: "personnes en recherche d'emploi", entrepreneur: "entrepreneur·es" };
 
 export function Echeance({ dateLimite, maintenant }: { dateLimite: Date | null; maintenant: number }) {
   if (!dateLimite) return <span className="font-mono text-xs text-encre-2">Sans date limite</span>;
@@ -33,6 +37,10 @@ export function CarteOpportunite({ o, maintenant }: { o: Opportunite; maintenant
         {o.titre}
       </Link>
       <p className="mt-2 line-clamp-3 text-sm text-encre-2">{o.description}</p>
+      {(o.situations?.length ?? 0) > 0 && (
+        <p className="mt-2 text-xs font-semibold">Pour : {o.situations!.map((s) => PUBLIC[s] ?? s).join(", ")}</p>
+      )}
+      {(o.communautesCiblees?.length ?? 0) > 0 && <p className="mt-1 text-xs font-semibold">Réservée à certaines communautés</p>}
       <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-4">
         <Echeance dateLimite={o.dateLimite} maintenant={maintenant} />
         <span className="text-xs text-encre-2">{o.partenaire ? `Par ${o.partenaire.nom}` : "Par l'IFT"}</span>

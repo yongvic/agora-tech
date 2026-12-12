@@ -3,6 +3,7 @@ import { cacheTag } from "next/cache";
 import { z } from "zod";
 import { slugifier, THEMES } from "@/lib/communautes";
 import { db } from "@/lib/db";
+import { STATUTS } from "@/lib/passeports";
 
 // Opportunités (série 1, 15) : appels à projets, bourses, résidences, concours, publiés par l'IFT
 // ou un partenaire validé. Annoncées sur la page publique et dans la lettre d'info.
@@ -25,6 +26,8 @@ export const schemaOpportunite = z.object({
   type: z.enum(Object.keys(TYPES_OPPORTUNITE) as [TypeOpportunite, ...TypeOpportunite[]], { error: "Choisis un type." }),
   description: z.string().trim().min(40, "Décris l'opportunité en 40 caractères minimum.").max(3000),
   themes: z.array(z.enum(THEMES)).max(5, "5 thèmes maximum."),
+  situations: z.array(z.enum(Object.keys(STATUTS) as [keyof typeof STATUTS, ...(keyof typeof STATUTS)[]])).max(5).default([]),
+  communautesCiblees: z.array(z.string().max(40)).max(20, "20 communautés maximum.").default([]),
   lien: z
     .string()
     .trim()
@@ -51,6 +54,8 @@ const champs = {
   type: true,
   description: true,
   themes: true,
+  situations: true,
+  communautesCiblees: true,
   lien: true,
   dateLimite: true,
   createdAt: true,

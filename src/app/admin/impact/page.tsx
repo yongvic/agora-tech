@@ -11,6 +11,7 @@ import { anneesDisponibles, calculerImpact, LIBELLE_STATUT, LIBELLE_TRANCHE, MOI
 import { exigerRole } from "@/lib/session";
 import { iaActive } from "@/lib/ia/gemini";
 import { QuestionImpact } from "./question";
+import { EnvoiRapport } from "./envoi-rapport";
 
 export const metadata: Metadata = { title: "Impact · Admin" };
 
@@ -61,6 +62,7 @@ async function Contenu({ searchParams }: { searchParams: PageProps<"/admin/impac
           </a>
         )}
       </form>
+      {!filtre && <EnvoiRapport annee={annee} />}
 
       {iaActive && <QuestionImpact />}
 
