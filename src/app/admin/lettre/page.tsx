@@ -38,6 +38,9 @@ async function enregistrer(formData: FormData) {
 async function accrocheIA(formData: FormData) {
   "use server";
   await exigerRole("admin_ift");
+  // Les corrections en cours sont d'abord enregistrées : l'IA part du texte affiché, pas de l'ancien brouillon.
+  const r = schema.safeParse(Object.fromEntries(formData));
+  if (r.success) await db.lettreInfo.updateMany({ where: { id: r.data.id, statut: { not: "envoyee" } }, data: { sujet: r.data.sujet, contenu: r.data.contenu } });
   const id = String(formData.get("id") ?? "");
   const lettre = await db.lettreInfo.findFirst({ where: { id, statut: { not: "envoyee" } }, select: { contenu: true } });
   if (!lettre) return;

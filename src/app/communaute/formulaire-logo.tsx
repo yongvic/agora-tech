@@ -18,7 +18,10 @@ export function FormulaireLogo({ communauteId, initiales, logo, actif }: { commu
     setPreparation(true);
     const petit = await compresser(brut, 512);
     setPreparation(false);
-    setApercu(URL.createObjectURL(petit));
+    setApercu((ancien) => {
+      if (ancien) URL.revokeObjectURL(ancien);
+      return URL.createObjectURL(petit);
+    });
     const d = new FormData();
     d.set("communauteId", communauteId);
     d.set("logo", petit);
@@ -35,7 +38,7 @@ export function FormulaireLogo({ communauteId, initiales, logo, actif }: { commu
         {enCours || preparation ? "Envoi…" : logo ? "Changer le logo" : "Ajouter un logo"}
       </label>
       {logo && !enCours && (
-        <button type="submit" name="retirer" value="oui" onClick={() => setApercu(null)} className="min-h-11 px-2 text-sm font-bold text-danger">
+        <button type="submit" name="retirer" value="oui" onClick={() => setApercu((ancien) => (ancien && URL.revokeObjectURL(ancien), null))} className="min-h-11 px-2 text-sm font-bold text-danger">
           Retirer
         </button>
       )}

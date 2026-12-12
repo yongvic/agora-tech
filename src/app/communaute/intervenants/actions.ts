@@ -48,8 +48,17 @@ export async function creerIntervenant(_e: EtatIntervenant, formData: FormData):
     });
     if (!communaute) return { message: "Communauté introuvable." };
   } else if (!admin) return { message: "Choisis ta communauté." };
-  if (await db.intervenant.findFirst({ where: { email: d.email, statut: { in: ["en_attente", "public"] } }, select: { id: true } })) {
-    return { erreurs: { email: "Cette personne a déjà une fiche (publiée ou en attente de son accord)." } };
+  const existante = await db.intervenant.findFirst({ where: { email: d.email }, select: { statut: true } });
+  if (existante) {
+    // Un refus ou un retrait est définitif : seule la personne peut changer d'avis, avec son propre lien.
+    return {
+      erreurs: {
+        email:
+          existante.statut === "refuse" || existante.statut === "retire"
+            ? "Cette personne a refusé ou retiré sa fiche : elle ne peut pas être relancée."
+            : "Cette personne a déjà une fiche (publiée ou en attente de son accord).",
+      },
+    };
   }
   const i = await db.intervenant.create({
     data: { slug: await slugIntervenantLibre(d.nom), nom: d.nom, fonction: d.fonction, bio: d.bio, sujets: d.sujets, liens: extraireLiens(d), email: d.email, communauteId: communaute?.id ?? null, creePar: user.id },
@@ -76,9 +85,10 @@ export async function renvoyerAccord(formData: FormData) {
   revalidatePath("/communaute/intervenants");
 }
 
+// Une fiche refusée ou retirée n'est pas effacée : elle garde la trace du refus (pas de relance possible).
 export async function supprimerIntervenant(formData: FormData) {
   const { filtre } = await gestion();
-  const i = await db.intervenant.findFirst({ where: { id: String(formData.get("id") ?? ""), ...filtre }, select: { id: true, slug: true } });
+  const i = await db.intervenant.findFirst({ where: { id: String(formData.get("id") ?? ""), statut: { in: ["en_attente", "public"] }, ...filtre }, select: { id: true, slug: true } });
   if (!i) return;
   await db.intervenant.delete({ where: { id: i.id } });
   updateTag(TAG_INTERVENANTS);

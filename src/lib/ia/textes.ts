@@ -17,7 +17,7 @@ export function lireTexte(max: number, min = 20) {
     try {
       const v = (JSON.parse(brut.replace(/^\s*```(?:json)?\s*|\s*```\s*$/g, "")) as { texte?: unknown }).texte;
       if (typeof v !== "string") return null;
-      const t = v.replace(/\r/g, "").replace(/\n{3,}/g, "\n\n").replace(/—/g, ",").trim().slice(0, max);
+      const t = v.replace(/\r/g, "").replace(/\n{3,}/g, "\n\n").replace(/\s*\u2014\s*/g, ", ").trim().slice(0, max);
       return t.length >= min ? t : null;
     } catch {
       return null;
@@ -136,7 +136,7 @@ const traduction = z.object({ titre: z.string().trim().max(160).optional().catch
 export function interpreterTraduction(brut: string): { titre?: string; texte: string } | null {
   try {
     const r = traduction.safeParse(JSON.parse(brut.replace(/^\s*```(?:json)?\s*|\s*```\s*$/g, "")));
-    return r.success ? { ...r.data, texte: r.data.texte.replace(/—/g, ",") } : null;
+    return r.success ? { ...r.data, texte: r.data.texte.replace(/\s*\u2014\s*/g, ", ") } : null;
   } catch {
     return null;
   }

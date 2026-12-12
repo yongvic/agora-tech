@@ -47,9 +47,10 @@ export async function donnerAvis(_e: EtatAvis, formData: FormData): Promise<Etat
   // Modération par l'IA, seulement si le commentaire public a changé. Un avis masqué par l'IFT le reste.
   let moderation: { masque?: boolean; signaleIA?: boolean; motifIA?: string | null } = {};
   if (donnees.commentaire !== (avant?.commentaire ?? null)) {
-    const signal = await verdictCommentaire(donnees.commentaire);
-    if (signal) moderation = { masque: true, signaleIA: true, motifIA: signal.motif };
-    else if (avant?.signaleIA) moderation = { masque: false, signaleIA: false, motifIA: null };
+    const verdict = await verdictCommentaire(donnees.commentaire);
+    if (verdict.etat === "signale") moderation = { masque: true, signaleIA: true, motifIA: verdict.motif };
+    // Seul un « acceptable » explicite lève un signalement ; sans réponse de l'IA, l'avis reste masqué.
+    else if (verdict.etat === "acceptable" && avant?.signaleIA) moderation = { masque: false, signaleIA: false, motifIA: null };
   }
   await db.avis.upsert({ where: cle, create: { evenementId, userId: session.user.id, ...donnees, ...moderation }, update: { ...donnees, ...moderation } });
   updateTag(TAG_EVENEMENTS);

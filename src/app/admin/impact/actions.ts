@@ -6,6 +6,7 @@ import { deposerEtEnvoyer, emailActif, TAILLE_MAX_PIECES } from "@/lib/canaux/en
 import { estDemo } from "@/lib/demo";
 import { pdfRapportAnnuel } from "@/lib/rapport";
 import { resumeConventions } from "@/lib/conventions";
+import { db } from "@/lib/db";
 import { maintenantMs } from "@/lib/evenements";
 import { repondreQuestionImpact } from "@/lib/ia/redaction";
 import { anneesDisponibles, calculerImpact, type Impact } from "@/lib/impact";
@@ -13,6 +14,18 @@ import { depasse, MINUTE } from "@/lib/limite";
 import { exigerRole } from "@/lib/session";
 
 export type EtatQuestion = { question?: string; reponse?: string; erreur?: string };
+
+// Événements et présences par thème pour l'année, en une seule requête légère.
+async function chiffresParTheme(annee: number) {
+  const evenements = await db.evenement.findMany({
+    where: { statut: "publie", debut: { gte: new Date(Date.UTC(annee, 0, 1)), lt: new Date(Date.UTC(annee + 1, 0, 1)) } },
+    select: { themes: true, _count: { select: { presences: true } } },
+  });
+  return THEMES.map((theme) => {
+    const liste = evenements.filter((e) => e.themes.includes(theme));
+    return { theme, evenements: liste.length, presences: liste.reduce((n, e) => n + e._count.presences, 0) };
+  }).filter((t) => t.evenements > 0);
+}
 
 // Les chiffres utiles, sans aucune donnée personnelle : totaux par année, par mois, par communauté, par thème.
 function essentiel(i: Impact) {
@@ -47,12 +60,7 @@ export async function poserQuestionImpact(_e: EtatQuestion, formData: FormData):
   const annees = (await anneesDisponibles(anneeCourante)).slice(0, 4);
   const [parAnnee, parTheme, conventions] = await Promise.all([
     Promise.all(annees.map(async (annee) => essentiel(await calculerImpact({ annee }, maintenant)))),
-    Promise.all(
-      THEMES.map(async (theme) => {
-        const i = await calculerImpact({ annee: anneeCourante, theme }, maintenant);
-        return { theme, evenements: i.evenements, participantsUniques: i.participantsUniques, partFemmes: i.partFemmes };
-      }),
-    ),
+    chiffresParTheme(anneeCourante),
     resumeConventions(maintenant),
   ]);
   const reponse = await repondreQuestionImpact(question, {

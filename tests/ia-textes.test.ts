@@ -4,7 +4,7 @@ import { consigneQuestionImpact, consigneResume, interpreterModeration, interpre
 describe("rédactions IA : lecture des réponses", () => {
   it("lireTexte nettoie, borne et refuse le trop court", () => {
     const lire = lireTexte(50, 10);
-    expect(lire('{"texte":"Bonjour — tout le monde\\n\\n\\n\\nsuite"}')).toBe("Bonjour , tout le monde\n\nsuite");
+    expect(lire('{"texte":"Bonjour \u2014 tout le monde\\n\\n\\n\\nsuite"}')).toBe("Bonjour, tout le monde\n\nsuite");
     expect(lire('{"texte":"court"}')).toBeNull();
     expect(lire("pas du json")).toBeNull();
     expect(lire(`{"texte":"${"a".repeat(80)}"}`)?.length).toBe(50);

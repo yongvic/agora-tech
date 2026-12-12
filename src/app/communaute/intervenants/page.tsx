@@ -133,10 +133,12 @@ async function Contenu() {
                       <button className="min-h-11 px-2 text-sm font-bold text-lien">Renvoyer la demande</button>
                     </form>
                   )}
-                  <form action={supprimerIntervenant} className="ml-auto">
-                    <input type="hidden" name="id" value={i.id} />
-                    <button className="min-h-11 px-2 text-sm font-bold text-danger">Supprimer la fiche</button>
-                  </form>
+                  {(i.statut === "en_attente" || i.statut === "public") && (
+                    <form action={supprimerIntervenant} className="ml-auto">
+                      <input type="hidden" name="id" value={i.id} />
+                      <button className="min-h-11 px-2 text-sm font-bold text-danger">Supprimer la fiche</button>
+                    </form>
+                  )}
                 </div>
               </Carte>
             );
