@@ -9,6 +9,7 @@ import { TYPES_MEDIA } from "@/lib/apres";
 import { jourLong, maintenantMs } from "@/lib/evenements";
 import { exigerRole } from "@/lib/session";
 import { supprimerMedia } from "../actions";
+import { Traduction } from "@/components/traduction";
 import { FormulaireBilan, FormulaireCompteRendu, FormulaireEmargement, FormulaireMedia } from "../formulaires";
 import { iaActive } from "@/lib/ia/gemini";
 import { DELAI_EMARGEMENT_JOURS, emargementOuvert } from "@/lib/emargement";
@@ -108,8 +109,13 @@ async function Contenu({ params }: Pick<PageProps<"/communaute/apres/[slug]">, "
           <span className="etiquette align-middle">{e.compteRendu?.publie ? "publié" : e.compteRendu ? "brouillon" : "public une fois publié"}</span>
         </h2>
         <div className="mt-4">
-          <FormulaireCompteRendu evenementId={e.id} contenu={e.compteRendu?.contenu ?? ""} publie={Boolean(e.compteRendu?.publie)} />
+          <FormulaireCompteRendu evenementId={e.id} contenu={e.compteRendu?.contenu ?? ""} publie={Boolean(e.compteRendu?.publie)} ia={iaActive} />
         </div>
+        {e.compteRendu && (
+          <div className="mt-4">
+            <Traduction cible="compte_rendu" id={e.id} texteEn={e.compteRendu.contenuEn} ia={iaActive} />
+          </div>
+        )}
       </Carte>
 
       <Carte className="mt-4 p-5">

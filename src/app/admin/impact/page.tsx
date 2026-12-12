@@ -9,6 +9,8 @@ import { db } from "@/lib/db";
 import { maintenantMs } from "@/lib/evenements";
 import { anneesDisponibles, calculerImpact, LIBELLE_STATUT, LIBELLE_TRANCHE, MOIS_COURTS, note, pourcent } from "@/lib/impact";
 import { exigerRole } from "@/lib/session";
+import { iaActive } from "@/lib/ia/gemini";
+import { QuestionImpact } from "./question";
 
 export const metadata: Metadata = { title: "Impact · Admin" };
 
@@ -59,6 +61,8 @@ async function Contenu({ searchParams }: { searchParams: PageProps<"/admin/impac
           </a>
         )}
       </form>
+
+      {iaActive && <QuestionImpact />}
 
       <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-3">
         <Tuile valeur={String(i.evenements)} libelle="Événements" detail={`${i.communautesActives} communauté${i.communautesActives > 1 ? "s" : ""} active${i.communautesActives > 1 ? "s" : ""}`} />

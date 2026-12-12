@@ -14,6 +14,7 @@ import { rangAttente } from "@/lib/inscriptions";
 import { apresPublic, assurerAttestation, CRITERES, droitAvis, TYPES_MEDIA } from "@/lib/apres";
 import { lireSession } from "@/lib/session";
 import { Partage } from "@/components/partage";
+import { EnAnglais } from "@/components/en-anglais";
 import { BoutonDesinscription, BoutonInscription } from "../boutons";
 
 export async function generateMetadata({ params }: PageProps<"/evenements/[slug]">): Promise<Metadata> {
@@ -87,6 +88,7 @@ async function Contenu({ params }: Pick<PageProps<"/evenements/[slug]">, "params
               Au <em>programme</em>
             </h2>
             <p className="mt-3 whitespace-pre-line leading-relaxed">{e.description}</p>
+            {e.descriptionEn && <EnAnglais titre={e.titreEn} texte={e.descriptionEn} />}
           </section>
           {apres && <Apres apres={apres} />}
         </div>
@@ -148,6 +150,7 @@ function Apres({ apres }: { apres: DonneesApres }) {
             Compte <em>rendu</em>
           </h2>
           <p className="mt-3 whitespace-pre-line leading-relaxed">{apres.compteRendu.contenu}</p>
+          {apres.compteRendu.contenuEn && <EnAnglais texte={apres.compteRendu.contenuEn} />}
         </section>
       )}
       {apres.medias.length > 0 && (
@@ -196,6 +199,13 @@ function Apres({ apres }: { apres: DonneesApres }) {
                 );
               })}
             </div>
+            {apres.resumeAvis && (
+              <div className="mt-4 rounded-xl bg-laterite-doux p-4">
+                <p className="etiquette">Ce que les participants ont retenu</p>
+                <p className="mt-1 text-sm leading-relaxed">{apres.resumeAvis}</p>
+                <p className="mt-1 text-xs text-encre-2">Résumé rédigé par l&apos;IA à partir des avis vérifiés.</p>
+              </div>
+            )}
             <ul className="mt-4 grid gap-3">
               {apres.avis
                 .filter((a) => a.commentaire)

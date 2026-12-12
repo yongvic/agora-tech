@@ -1,4 +1,6 @@
 import "server-only";
+import { iaActive } from "@/lib/ia/gemini";
+import { redigerIntroLettre } from "@/lib/ia/redaction";
 import { db } from "@/lib/db";
 import { deposer, envoyerApres, PRIORITE } from "@/lib/canaux/envoi";
 import { lienDesabonnement, lienDesabonnementUnClic } from "@/lib/canaux/notifications";
@@ -54,8 +56,20 @@ export async function preparerLettre(maintenant: number) {
   const existe = await db.lettreInfo.findUnique({ where: { semaine: new Date(lundi) }, select: { id: true } });
   if (existe) return false;
   const { sujet, contenu } = await contenuAuto(lundi);
-  await db.lettreInfo.create({ data: { semaine: new Date(lundi), sujet, contenu } });
+  await db.lettreInfo.create({ data: { semaine: new Date(lundi), sujet, contenu: (await avecIntroIA(contenu)) ?? contenu } });
   return true;
+}
+
+// Le deuxième paragraphe (après « Bonjour, ») est l'accroche : l'IA la réécrit à partir du contenu de la
+// semaine. null si l'IA est absente ou ne répond pas (le brouillon garde alors l'accroche standard).
+export async function avecIntroIA(contenu: string) {
+  if (!iaActive) return null;
+  const paragraphes = contenu.split(/\n{2,}/);
+  if (paragraphes.length < 3) return null;
+  const intro = await redigerIntroLettre(paragraphes.slice(2).join("\n\n"));
+  if (!intro) return null;
+  paragraphes[1] = intro.replace(/\n+/g, " ");
+  return paragraphes.join("\n\n");
 }
 
 // Envoi aux abonnés (accord donné dans le passeport), avec un lien de désabonnement dans chaque email.

@@ -28,8 +28,8 @@ export async function droitAvis(userId: string, evenementId: string) {
 export async function apresPublic(evenementId: string, slug: string) {
   "use cache";
   cacheTag(TAG_EVENEMENTS, tagEvenement(slug));
-  const [compteRendu, medias, avis, presents] = await Promise.all([
-    db.compteRendu.findFirst({ where: { evenementId, publie: true }, select: { contenu: true, publieLe: true } }),
+  const [compteRendu, medias, avis, presents, photos, resume] = await Promise.all([
+    db.compteRendu.findFirst({ where: { evenementId, publie: true }, select: { contenu: true, contenuEn: true, publieLe: true } }),
     db.media.findMany({ where: { evenementId }, orderBy: { ajouteLe: "asc" }, select: { id: true, type: true, titre: true, url: true } }),
     db.avis.findMany({
       where: { evenementId, masque: false },
@@ -48,6 +48,8 @@ export async function apresPublic(evenementId: string, slug: string) {
       },
     }),
     db.presence.count({ where: { evenementId } }),
+    db.photo.findMany({ where: { evenementId }, orderBy: [{ ordre: "asc" }, { ajouteLe: "asc" }], select: { id: true, url: true, description: true, largeur: true, hauteur: true } }),
+    db.evenement.findUnique({ where: { id: evenementId }, select: { resumeAvis: true } }),
   ]);
   const moyenne = (vals: (number | null)[]) => {
     const v = vals.filter((x): x is number => typeof x === "number");
@@ -56,6 +58,8 @@ export async function apresPublic(evenementId: string, slug: string) {
   return {
     compteRendu,
     medias,
+    photos,
+    resumeAvis: resume?.resumeAvis ?? null,
     presents,
     avis: avis.map((a) => ({ ...a, auteur: prenomInitiale(a.user.name) })),
     note: moyenne(avis.map((a) => a.note)),

@@ -23,4 +23,4 @@ export function estUrlFichier(valeur: unknown, dossier: "logos" | "photos" | "co
 
 export const IMAGES = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" } as const;
 export const TAILLE_MAX_IMAGE = 3 * 1024 * 1024;
-export const TAILLE_MAX_PDF = 10 * 1024 * 1024;
+export const TAILLE_MAX_PDF = 3.5 * 1024 * 1024; // envoi par action serveur : 4 Mo au plus (limite Vercel 4,5 Mo)

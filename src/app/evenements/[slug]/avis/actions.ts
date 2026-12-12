@@ -1,12 +1,14 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { updateTag } from "next/cache";
+import { revalidateTag, updateTag } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { droitAvis } from "@/lib/apres";
 import { tagEvenement, TAG_EVENEMENTS } from "@/lib/evenements";
 import { lireSession } from "@/lib/session";
+import { after } from "next/server";
+import { mettreAJourResume, verdictCommentaire } from "@/lib/avis-ia";
 
 export type EtatAvis = { message?: string };
 
@@ -40,12 +42,27 @@ export async function donnerAvis(_e: EtatAvis, formData: FormData): Promise<Etat
     return { message: "Seules les personnes présentes peuvent donner leur avis, pendant 30 jours après l'événement." };
   }
   const ev = await db.evenement.findUnique({ where: { id: evenementId }, select: { slug: true } });
-  await db.avis.upsert({
-    where: { evenementId_userId: { evenementId, userId: session.user.id } },
-    create: { evenementId, userId: session.user.id, ...donnees },
-    update: donnees,
-  });
+  const cle = { evenementId_userId: { evenementId, userId: session.user.id } };
+  const avant = await db.avis.findUnique({ where: cle, select: { commentaire: true, masque: true, signaleIA: true } });
+  // Modération par l'IA, seulement si le commentaire public a changé. Un avis masqué par l'IFT le reste.
+  let moderation: { masque?: boolean; signaleIA?: boolean; motifIA?: string | null } = {};
+  if (donnees.commentaire !== (avant?.commentaire ?? null)) {
+    const signal = await verdictCommentaire(donnees.commentaire);
+    if (signal) moderation = { masque: true, signaleIA: true, motifIA: signal.motif };
+    else if (avant?.signaleIA) moderation = { masque: false, signaleIA: false, motifIA: null };
+  }
+  await db.avis.upsert({ where: cle, create: { evenementId, userId: session.user.id, ...donnees, ...moderation }, update: { ...donnees, ...moderation } });
   updateTag(TAG_EVENEMENTS);
   if (ev) updateTag(tagEvenement(ev.slug));
-  redirect(`/evenements/${ev?.slug ?? ""}?avis=merci`);
+  after(async () => {
+    try {
+      if (await mettreAJourResume(evenementId)) {
+        revalidateTag(TAG_EVENEMENTS, { expire: 0 });
+        if (ev) revalidateTag(tagEvenement(ev.slug), { expire: 0 });
+      }
+    } catch (e) {
+      console.error("Résumé des avis :", e);
+    }
+  });
+  redirect(`/evenements/${ev?.slug ?? ""}?avis=${moderation.signaleIA ? "examen" : "merci"}`);
 }

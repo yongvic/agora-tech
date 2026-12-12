@@ -12,6 +12,8 @@ import { TYPES_SOUTIEN, type TypeSoutien } from "@/lib/partenaires";
 import { exigerRole } from "@/lib/session";
 import { repondreProposition } from "../partenaire/actions";
 import { FormulaireVitrine } from "./formulaire-vitrine";
+import { Traduction } from "@/components/traduction";
+import { iaActive } from "@/lib/ia/gemini";
 
 export const metadata: Metadata = { title: "Ma communauté" };
 
@@ -43,7 +45,7 @@ async function Contenu() {
   const communautes = await db.communaute.findMany({
     where: { responsables: { some: { userId: user.id } } },
     orderBy: { nom: "asc" },
-    select: { id: true, slug: true, nom: true, statut: true, description: true, themes: true, siteWeb: true, reseaux: true },
+    select: { id: true, slug: true, nom: true, statut: true, description: true, descriptionEn: true, logo: true, themes: true, siteWeb: true, reseaux: true },
   });
   const ids = communautes.map((c) => c.id);
   const maintenant = maintenantMs();
@@ -278,6 +280,9 @@ async function Contenu() {
               </Link>
             )}
             <FormulaireVitrine c={{ ...c, reseaux: (c.reseaux ?? {}) as Record<string, string> satisfies Reseaux }} themes={THEMES} />
+            <div className="mt-4">
+              <Traduction cible="communaute" id={c.id} texteEn={c.descriptionEn} ia={iaActive} />
+            </div>
           </div>
         </details>
       ))}

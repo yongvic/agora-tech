@@ -9,6 +9,8 @@ import { db } from "@/lib/db";
 import { FORMATS, heure, jourLong, maintenantMs, numeroDemande, plage, versDateLocale } from "@/lib/evenements";
 import { THEMES } from "@/lib/communautes";
 import { GestionEvenement } from "@/components/gestion-evenement";
+import { Traduction } from "@/components/traduction";
+import { iaActive } from "@/lib/ia/gemini";
 import { exigerRole } from "@/lib/session";
 import { accepterContreProposition, annulerDemande } from "../actions";
 import { AnnulationResponsable } from "./annulation";
@@ -39,7 +41,7 @@ async function Contenu({ params }: Pick<PageProps<"/communaute/demandes/[numero]
     include: {
       salle: { select: { nom: true, capacite: true } },
       communaute: { select: { nom: true } },
-      evenement: { select: { slug: true, id: true, titre: true, description: true, format: true, themes: true, capacite: true, affiche: true, debut: true, fin: true, _count: { select: { inscriptions: { where: { statut: "inscrit" } } } } } },
+      evenement: { select: { slug: true, id: true, titre: true, description: true, titreEn: true, descriptionEn: true, format: true, themes: true, capacite: true, affiche: true, debut: true, fin: true, _count: { select: { inscriptions: { where: { statut: "inscrit" } } } } } },
     },
   });
   if (!d) notFound();
@@ -105,6 +107,11 @@ async function Contenu({ params }: Pick<PageProps<"/communaute/demandes/[numero]
                 Voir la page de l&apos;événement
               </Link>
             </span>
+          </div>
+        )}
+        {d.statut === "validee" && d.evenement && (
+          <div className="mt-4">
+            <Traduction cible="evenement" id={d.evenement.id} titreEn={d.evenement.titreEn} texteEn={d.evenement.descriptionEn} avecTitre ia={iaActive} />
           </div>
         )}
         {d.statut === "validee" && d.evenement &&

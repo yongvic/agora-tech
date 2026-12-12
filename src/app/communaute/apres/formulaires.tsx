@@ -1,9 +1,9 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useRef, useState } from "react";
 import { compresser } from "@/components/choix-affiche";
 import { BoutonPilule, Champ, MessageErreur, ZoneTexte } from "@/components/ui";
-import { ajouterMedia, analyserEmargement, confirmerEmargement, enregistrerBilan, enregistrerCompteRendu, type EtatApres, type ResultatEmargement } from "./actions";
+import { ajouterMedia, analyserEmargement, confirmerEmargement, redigerCompteRenduIA, enregistrerBilan, enregistrerCompteRendu, type EtatApres, type ResultatEmargement } from "./actions";
 
 function Retour({ etat, ok }: { etat: EtatApres; ok: string }) {
   if (etat.ok)
@@ -32,18 +32,27 @@ export function FormulaireBilan({ evenementId, valeurs }: { evenementId: string;
   );
 }
 
-export function FormulaireCompteRendu({ evenementId, contenu, publie }: { evenementId: string; contenu: string; publie: boolean }) {
+export function FormulaireCompteRendu({ evenementId, contenu, publie, ia }: { evenementId: string; contenu: string; publie: boolean; ia: boolean }) {
   const [etat, action, enCours] = useActionState(enregistrerCompteRendu, {} as EtatApres);
+  const formulaire = useRef<HTMLFormElement>(null);
+  function poserTexte(texte: string) {
+    const zone = formulaire.current?.elements.namedItem("contenu") as HTMLTextAreaElement | null;
+    if (!zone) return;
+    if (zone.value.trim() && !window.confirm("Remplacer le texte actuel par la proposition de l'IA ?")) return;
+    zone.value = texte;
+    zone.focus();
+  }
   return (
-    <form action={action} className="grid gap-3">
+    <form ref={formulaire} action={action} className="grid gap-3">
       <input type="hidden" name="evenementId" value={evenementId} />
       <Retour etat={etat} ok="Compte rendu enregistré." />
+      {ia && <AideRedaction evenementId={evenementId} onTexte={poserTexte} />}
       <ZoneTexte
         label="Compte rendu"
         name="contenu"
         rows={10}
         defaultValue={contenu}
-        aide="Ce qui a été présenté, les échanges, les ressources partagées, la suite prévue. L'aide à la rédaction par l'IA arrivera avec Gemini."
+        aide="Ce qui a été présenté, les échanges, les ressources partagées, la suite prévue."
       />
       <div className="flex flex-wrap gap-2">
         <button type="submit" name="publier" value="non" disabled={enCours} className="min-h-11 rounded-full border-[1.5px] border-trait px-5 text-sm font-bold">
@@ -146,5 +155,97 @@ export function FormulaireEmargement({ evenementId }: { evenementId: string }) {
       )}
       <p className="text-xs text-encre-2">La photo sert seulement à la lecture : elle n&apos;est pas conservée.</p>
     </div>
+  );
+}
+
+// Notes rapides ou mémo vocal → brouillon de compte rendu, que le responsable relit avant de publier.
+function AideRedaction({ evenementId, onTexte }: { evenementId: string; onTexte: (t: string) => void }) {
+  const [notes, setNotes] = useState("");
+  const [audio, setAudio] = useState<File | null>(null);
+  const [enregistre, setEnregistre] = useState<{ debut: number } | null>(null);
+  const [etat, setEtat] = useState<{ enCours?: boolean; message?: string }>({});
+  const enregistreur = useRef<MediaRecorder | null>(null);
+
+  async function demarrer() {
+    try {
+      const flux = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const type = ["audio/webm;codecs=opus", "audio/ogg;codecs=opus", "audio/mp4"].find((t) => MediaRecorder.isTypeSupported(t));
+      const rec = new MediaRecorder(flux, { ...(type ? { mimeType: type } : {}), audioBitsPerSecond: 32000 });
+      const morceaux: Blob[] = [];
+      rec.ondataavailable = (e) => morceaux.push(e.data);
+      rec.onstop = () => {
+        flux.getTracks().forEach((t) => t.stop());
+        const mime = (rec.mimeType || "audio/webm").split(";")[0];
+        setAudio(new File(morceaux, `memo.${mime.includes("mp4") ? "m4a" : mime.split("/")[1]}`, { type: mime }));
+        setEnregistre(null);
+      };
+      rec.start(1000);
+      enregistreur.current = rec;
+      setEnregistre({ debut: Date.now() });
+      // 10 minutes au plus : au-delà, le fichier dépasserait la taille d'envoi.
+      setTimeout(() => rec.state === "recording" && rec.stop(), 10 * 60_000);
+    } catch {
+      setEtat({ message: "Micro indisponible : autorise-le dans ton navigateur, ou joins un fichier audio." });
+    }
+  }
+
+  async function rediger() {
+    setEtat({ enCours: true });
+    const d = new FormData();
+    d.set("evenementId", evenementId);
+    d.set("notes", notes);
+    if (audio) d.set("audio", audio);
+    try {
+      const r = await redigerCompteRenduIA(d);
+      if (!r.ok) return setEtat({ message: r.message });
+      onTexte(r.texte);
+      setEtat({ message: "Brouillon proposé ci-dessous : relis-le et corrige-le avant de publier." });
+    } catch {
+      setEtat({ message: "Rédaction impossible pour le moment. Réessaie dans un instant." });
+    }
+  }
+
+  return (
+    <details className="rounded-xl border-[1.5px] border-trait p-4">
+      <summary className="cursor-pointer font-semibold">Rédiger avec l&apos;IA, à partir de notes ou d&apos;un mémo vocal</summary>
+      <div className="mt-3 grid gap-3">
+        <label htmlFor={`notes-${evenementId}`} className="libelle">Tes notes, en vrac</label>
+        <textarea
+          id={`notes-${evenementId}`}
+          rows={4}
+          maxLength={6000}
+          value={notes}
+          onChange={(e) => setNotes(e.target.value)}
+          placeholder="Ex. : démo Flutter par Ama, 3 apps montées en binômes, questions sur le déploiement, prochain atelier en janvier."
+          className="rounded-xl border-[1.5px] border-trait bg-surface p-3 text-[15px]"
+        />
+        <div className="flex flex-wrap items-center gap-2">
+          {enregistre ? (
+            <button type="button" onClick={() => enregistreur.current?.stop()} className="bouton-secondaire min-h-11 rounded-full px-4 text-sm font-bold">
+              <span aria-hidden className="h-2.5 w-2.5 animate-pulse rounded-full bg-danger" /> Arrêter le mémo
+            </button>
+          ) : (
+            <button type="button" onClick={demarrer} className="bouton-secondaire min-h-11 rounded-full px-4 text-sm font-bold">
+              Enregistrer un mémo vocal
+            </button>
+          )}
+          <label className="bouton-secondaire min-h-11 cursor-pointer rounded-full px-4 text-sm font-bold">
+            <input type="file" accept="audio/*" className="sr-only" onChange={(e) => setAudio(e.target.files?.[0] ?? null)} />
+            Joindre un fichier audio
+          </label>
+          {audio && (
+            <span className="flex items-center gap-2 text-sm">
+              <span className="font-mono text-xs">{audio.name} · {Math.max(1, Math.round(audio.size / 1024))} Ko</span>
+              <button type="button" onClick={() => setAudio(null)} className="min-h-11 px-2 font-bold text-encre-2">Retirer</button>
+            </span>
+          )}
+        </div>
+        <button type="button" onClick={rediger} disabled={etat.enCours || Boolean(enregistre) || (!audio && notes.trim().length < 30)} className="bouton-secondaire min-h-12 justify-self-start rounded-full px-5 font-bold disabled:opacity-50">
+          {etat.enCours ? "Rédaction en cours…" : "Proposer un compte rendu"}
+        </button>
+        {etat.message && <p role="status" aria-live="polite" className="text-sm text-encre-2">{etat.message}</p>}
+        <p className="text-xs text-encre-2">Le mémo sert seulement à la rédaction : il n&apos;est pas conservé.</p>
+      </div>
+    </details>
   );
 }

@@ -17,13 +17,14 @@ async function basculerAvis(formData: FormData) {
   const id = String(formData.get("id") ?? "");
   const avis = await db.avis.findUnique({ where: { id }, select: { masque: true, evenement: { select: { slug: true } } } });
   if (!avis) return;
-  await db.avis.update({ where: { id }, data: { masque: !avis.masque } });
+  // La décision de l'IFT remplace le signalement de l'IA.
+  await db.avis.update({ where: { id }, data: { masque: !avis.masque, signaleIA: false } });
   updateTag(TAG_EVENEMENTS);
   updateTag(tagEvenement(avis.evenement.slug));
   revalidatePath("/admin/moderation");
 }
 
-// A-13 Modération des avis (le tri automatique par l'IA viendra avec Gemini).
+// A-13 Modération des avis : l'IA masque d'office les commentaires douteux, l'IFT tranche (signalés en tête).
 export default function PageModeration() {
   return (
     <>
@@ -42,13 +43,15 @@ async function Contenu() {
   await exigerRole("admin_ift");
   const avis = await db.avis.findMany({
     where: { commentaire: { not: null } },
-    orderBy: { createdAt: "desc" },
+    orderBy: [{ signaleIA: "desc" }, { createdAt: "desc" }],
     take: 100,
     select: {
       id: true,
       note: true,
       commentaire: true,
       masque: true,
+      signaleIA: true,
+      motifIA: true,
       createdAt: true,
       user: { select: { name: true, email: true } },
       evenement: { select: { titre: true, slug: true } },
@@ -68,6 +71,11 @@ async function Contenu() {
               {jourCourt(a.createdAt)} · <Link href={`/evenements/${a.evenement.slug}`} className="text-lien">{a.evenement.titre}</Link> · {a.note}/5
               {a.masque ? " · masqué" : ""}
             </p>
+            {a.signaleIA && (
+              <p className="mt-1 inline-block rounded-full bg-alerte-doux px-2.5 py-0.5 text-xs font-bold">
+                Signalé par l&apos;IA : {a.motifIA ?? "à vérifier"}. Rétablis-le s&apos;il est acceptable.
+              </p>
+            )}
             <p className="mt-1 text-sm">{a.commentaire}</p>
             <p className="mt-1 text-xs text-encre-2">{a.user.name} · {a.user.email}</p>
           </div>

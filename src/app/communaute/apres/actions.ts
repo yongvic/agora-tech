@@ -4,7 +4,8 @@ import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { TYPES_MEDIA } from "@/lib/apres";
-import { tagEvenement, TAG_EVENEMENTS } from "@/lib/evenements";
+import { jourLong, tagEvenement, TAG_EVENEMENTS } from "@/lib/evenements";
+import { redigerCompteRendu } from "@/lib/ia/redaction";
 import { exigerRole } from "@/lib/session";
 import { synchroniserApres } from "@/lib/notion/sync";
 import { DELAI_EMARGEMENT_JOURS, emargementOuvert, enregistrerEmargement, lireEmargement } from "@/lib/emargement";
@@ -116,7 +117,7 @@ export async function analyserEmargement(formData: FormData): Promise<ResultatEm
   if (await depasse(`emargement:${g.userId}`, 10, 60 * MINUTE)) return { ok: false, message: "Trop de feuilles envoyées en une heure. Réessaie plus tard." };
   const photo = formData.get("photo");
   if (!(photo instanceof File) || !["image/jpeg", "image/png", "image/webp"].includes(photo.type)) return { ok: false, message: "Envoie une photo JPG, PNG ou WebP." };
-  if (photo.size > 6 * 1024 * 1024) return { ok: false, message: "Photo trop lourde (6 Mo au maximum)." };
+  if (photo.size > 3.8 * 1024 * 1024) return { ok: false, message: "Photo trop lourde (4 Mo au maximum)." };
   // La photo n'est pas conservée : elle contient des noms et des signatures.
   const r = await lireEmargement(g.ev.id, await photo.arrayBuffer(), photo.type);
   if (!r.ok) return r;
@@ -133,4 +134,39 @@ export async function confirmerEmargement(_e: EtatApres, formData: FormData): Pr
   if (n === 0) return { message: "Aucune présence ajoutée : coche au moins une personne retrouvée." };
   rafraichir(g.ev.slug);
   return { ok: true, message: `${n} présence${n > 1 ? "s" : ""} ajoutée${n > 1 ? "s" : ""}.` };
+}
+
+// ---------- Compte rendu rédigé par l'IA (notes et/ou mémo vocal) ----------
+
+export type ResultatRedaction = { ok: true; texte: string } | { ok: false; message: string };
+
+const AUDIO = ["audio/webm", "audio/ogg", "audio/mpeg", "audio/mp4", "audio/x-m4a", "audio/aac", "audio/wav", "audio/x-wav", "audio/3gpp", "audio/amr"];
+
+export async function redigerCompteRenduIA(formData: FormData): Promise<ResultatRedaction> {
+  const g = await evenementGere(String(formData.get("evenementId") ?? ""));
+  if (!g) return { ok: false, message: "Action impossible sur cet événement." };
+  if (await depasse(`compte-rendu-ia:${g.userId}`, 15, 60 * MINUTE)) return { ok: false, message: "Trop de rédactions en une heure. Réessaie plus tard." };
+  const notes = String(formData.get("notes") ?? "").trim().slice(0, 6000);
+  const fichier = formData.get("audio");
+  let audio: { mime: string; donnees: ArrayBuffer } | undefined;
+  if (fichier instanceof File && fichier.size > 0) {
+    const mime = fichier.type.split(";")[0];
+    if (!AUDIO.includes(mime)) return { ok: false, message: "Format audio non reconnu (webm, ogg, mp3, m4a, wav)." };
+    if (fichier.size > 3.8 * 1024 * 1024) return { ok: false, message: "Mémo trop long (4 Mo au maximum, environ 10 minutes)." };
+    audio = { mime: mime === "audio/x-m4a" ? "audio/mp4" : mime, donnees: await fichier.arrayBuffer() };
+  }
+  if (!audio && notes.length < 30) return { ok: false, message: "Écris quelques notes (30 caractères au moins) ou joins un mémo vocal." };
+  const ev = await db.evenement.findUnique({
+    where: { id: g.ev.id },
+    select: { titre: true, debut: true, format: true, description: true, communaute: { select: { nom: true } }, bilan: true, _count: { select: { presences: true } } },
+  });
+  if (!ev) return { ok: false, message: "Événement introuvable." };
+  const bilan = ev.bilan ? [ev.bilan.pointsForts, ev.bilan.difficultes].filter(Boolean).join(" ") : null;
+  const texte = await redigerCompteRendu(
+    { titre: ev.titre, date: jourLong(ev.debut), communaute: ev.communaute.nom, format: ev.format, description: ev.description, presents: ev._count.presences, bilan },
+    notes,
+    audio,
+  );
+  if (!texte) return { ok: false, message: "L'IA n'a pas pu rédiger le compte rendu pour le moment. Réessaie ou écris-le à la main." };
+  return { ok: true, texte };
 }

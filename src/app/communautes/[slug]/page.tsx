@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import { EnAnglais } from "@/components/en-anglais";
 import { io } from "next/cache";
 import { Suspense } from "react";
 import { ListeEvenements } from "@/components/evenements";
@@ -81,6 +82,7 @@ async function Vitrine({ params }: Pick<PageProps<"/communautes/[slug]">, "param
                 À <em>propos</em>
               </h2>
               <p className="mt-3 whitespace-pre-line leading-relaxed">{c.description}</p>
+              {c.descriptionEn && <EnAnglais texte={c.descriptionEn} />}
             </section>
             {aVenir.length > 0 && (
               <section aria-labelledby="titre-avenir">

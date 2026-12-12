@@ -134,7 +134,9 @@ export async function evenementPublic(slug: string) {
     select: {
       ...champsCarte,
       description: true,
-      communaute: { select: { nom: true, slug: true, statut: true } },
+      titreEn: true,
+      descriptionEn: true,
+      communaute: { select: { nom: true, slug: true, statut: true, logo: true } },
       _count: { select: { inscriptions: { where: { statut: "inscrit" } } } },
     },
   });

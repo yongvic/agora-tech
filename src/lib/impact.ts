@@ -119,6 +119,7 @@ export async function calculerImpact({ annee, communauteId, theme }: FiltresImpa
     tauxRetour: uniques ? fideles / uniques : null,
     partFemmes: genreConnu ? genres.compte.femme / genreConnu : null,
     genreConnu,
+    genres: genres.compte,
     tauxPresence: inscrits ? Math.min(1, presencesTerminees / inscrits) : null,
     noteMoyenne: moyenne,
     nombreAvis,

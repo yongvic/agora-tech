@@ -4,7 +4,8 @@ import { Suspense } from "react";
 import { z } from "zod";
 import { Chargement } from "@/components/chargement";
 import { Carte } from "@/components/ui";
-import { envoyerLettre, preparerLettre } from "@/lib/canaux/lettre";
+import { avecIntroIA, envoyerLettre, preparerLettre } from "@/lib/canaux/lettre";
+import { iaActive } from "@/lib/ia/gemini";
 import { db } from "@/lib/db";
 import { jourLong } from "@/lib/evenements";
 import { exigerRole } from "@/lib/session";
@@ -30,6 +31,18 @@ async function enregistrer(formData: FormData) {
   // Une lettre déjà envoyée ne change plus.
   await db.lettreInfo.updateMany({ where: { id: r.data.id, statut: { not: "envoyee" } }, data: { sujet: r.data.sujet, contenu: r.data.contenu } });
   if (formData.get("envoyer") === "oui") await envoyerLettre(r.data.id, user.id);
+  revalidatePath("/admin/lettre");
+}
+
+// Réécrit l'accroche du brouillon avec l'IA, à partir de son contenu actuel (corrections comprises).
+async function accrocheIA(formData: FormData) {
+  "use server";
+  await exigerRole("admin_ift");
+  const id = String(formData.get("id") ?? "");
+  const lettre = await db.lettreInfo.findFirst({ where: { id, statut: { not: "envoyee" } }, select: { contenu: true } });
+  if (!lettre) return;
+  const contenu = await avecIntroIA(lettre.contenu);
+  if (contenu) await db.lettreInfo.update({ where: { id }, data: { contenu } });
   revalidatePath("/admin/lettre");
 }
 
@@ -89,6 +102,11 @@ async function Contenu() {
             </label>
             <div className="flex flex-wrap gap-2">
               <BoutonAction libelle="Enregistrer" enCours="…" secondaire />
+              {iaActive && (
+                <button formAction={accrocheIA} type="submit" className="bouton-secondaire min-h-11 rounded-full px-5 text-sm font-bold">
+                  Réécrire l&apos;accroche avec l&apos;IA
+                </button>
+              )}
               <button name="envoyer" value="oui" type="submit" className="min-h-11 rounded-full bg-laterite px-5 text-sm font-bold text-white">
                 Valider et envoyer à {abonnes} abonné{abonnes > 1 ? "s" : ""}
               </button>

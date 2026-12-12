@@ -81,6 +81,8 @@ const champsPublics = {
   slug: true,
   nom: true,
   description: true,
+  descriptionEn: true,
+  logo: true,
   themes: true,
   siteWeb: true,
   reseaux: true,

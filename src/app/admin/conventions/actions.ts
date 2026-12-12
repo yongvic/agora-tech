@@ -129,7 +129,7 @@ async function deposerPdf(formData: FormData): Promise<{ ok: true; url: string; 
   const fichier = formData.get("document");
   if (!(fichier instanceof File) || fichier.size === 0) return { ok: false, message: "Aucun fichier reçu." };
   if (fichier.type !== "application/pdf") return { ok: false, message: "Envoie le document au format PDF." };
-  if (fichier.size > TAILLE_MAX_PDF) return { ok: false, message: "PDF trop lourd (10 Mo au maximum)." };
+  if (fichier.size > TAILLE_MAX_PDF) return { ok: false, message: "PDF trop lourd (3,5 Mo au maximum)." };
   const r = await enregistrerPrive("conventions", fichier, "pdf");
   if (!r.ok) return r;
   return { ok: true, url: r.url, nom: fichier.name.replace(/[^\p{L}\p{N} ._-]/gu, "").slice(0, 120) || "convention.pdf", fichier };
