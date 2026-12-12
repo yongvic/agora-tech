@@ -15,6 +15,11 @@ import { apresPublic, assurerAttestation, CRITERES, droitAvis, TYPES_MEDIA } fro
 import { lireSession } from "@/lib/session";
 import { Partage } from "@/components/partage";
 import { EnAnglais } from "@/components/en-anglais";
+import { CompteARebours } from "@/components/compte-a-rebours";
+import { AjoutAgenda } from "@/components/ajout-agenda";
+import { CarteLieu } from "@/components/carte-lieu";
+import { LIEU_IFT } from "@/lib/lieu";
+import { origineSite } from "@/lib/site";
 import { BoutonDesinscription, BoutonInscription } from "../boutons";
 
 export async function generateMetadata({ params }: PageProps<"/evenements/[slug]">): Promise<Metadata> {
@@ -63,6 +68,11 @@ async function Contenu({ params }: Pick<PageProps<"/evenements/[slug]">, "params
           </div>
           {e.statut === "annule" && <p className="mt-4 inline-block rounded-full bg-danger px-3 py-1 text-sm font-bold">Événement annulé</p>}
           {termine && e.statut !== "annule" && <p className="mt-4 inline-block rounded-full bg-sur-bloc/15 px-3 py-1 font-mono text-xs font-semibold uppercase">Terminé</p>}
+          {!termine && e.statut === "publie" && (
+            <div className="mt-4">
+              <CompteARebours debut={e.debut.toISOString()} fin={e.fin.toISOString()} />
+            </div>
+          )}
         </div>
       </div>
 
@@ -72,6 +82,18 @@ async function Contenu({ params }: Pick<PageProps<"/evenements/[slug]">, "params
             <Info titre={jourLong(e.debut)} sous="Date" />
             <Info titre={plage(e.debut, e.fin)} sous="Horaires (heure de Lomé)" />
             <Info titre={e.salle?.nom ?? "Institut français du Togo"} sous="Institut français du Togo, Lomé" />
+            {!termine && e.statut === "publie" && (
+              <div className="border-t border-trait pt-2 sm:col-span-3">
+                <AjoutAgenda slug={e.slug} titre={e.titre} debut={e.debut} fin={e.fin} lieu={`${e.salle?.nom ? `${e.salle.nom}, ` : ""}${LIEU_IFT}`} url={`${origineSite()}/evenements/${e.slug}`} />
+              </div>
+            )}
+            <details className="sm:col-span-3">
+              <summary className="cursor-pointer text-sm font-bold">Comment venir</summary>
+              <div className="mt-2">
+                <CarteLieu />
+                <Link href="/lieux" className="mt-1 inline-flex min-h-11 items-center text-sm font-bold text-lien">Les salles de l&apos;IFT →</Link>
+              </div>
+            </details>
           </Carte>
           {e.communaute.statut === "validee" ? (
             <Link href={`/communautes/${e.communaute.slug}`} className="flex items-center gap-3 rounded-carte bg-surface p-4 shadow-carte hover:ring-2 hover:ring-laterite/40">

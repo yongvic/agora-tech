@@ -318,6 +318,41 @@ export function notifierReponseContreProposition(demandeId: string, acceptee: bo
   });
 }
 
+// ─── Abonnés d'une communauté : nouvel événement publié ─────────────────────
+// Priorité « lettre » : ces emails ne peuvent jamais consommer la réserve des messages critiques.
+export function notifierSuiveurs(slug: string) {
+  return sansErreur(async () => {
+    const ev = await db.evenement.findUnique({
+      where: { slug },
+      select: { id: true, slug: true, titre: true, debut: true, fin: true, statut: true, salle: { select: { nom: true } }, communaute: { select: { id: true, nom: true, slug: true } } },
+    });
+    if (!ev || ev.statut !== "publie" || ev.debut.getTime() < Date.now()) return;
+    const suiveurs = await db.suiviCommunaute.findMany({
+      where: { communauteId: ev.communaute.id, user: { emailVerified: true } },
+      select: { user: { select: { id: true, name: true, email: true } } },
+    });
+    if (!suiveurs.length) return;
+    await deposerEtEnvoyer(
+      suiveurs.map(({ user: u }) => ({
+        cle: `suivi:${ev.id}:${u.id}`,
+        priorite: PRIORITE.lettre,
+        destinataire: u.email,
+        contenu: {
+          sujet: `${ev.communaute.nom} : ${ev.titre}`,
+          titre: `Nouvel événement de ${ev.communaute.nom}`,
+          paragraphes: [
+            `Bonjour ${prenom(u.name)},`,
+            `${ev.communaute.nom}, que tu suis, vient de publier « ${ev.titre} ».`,
+            quand(ev),
+            `Tu reçois cet email parce que tu suis cette communauté. Pour ne plus le recevoir : ${origineSite()}/communautes/${ev.communaute.slug} (bouton « Tu suis cette communauté »).`,
+          ],
+          bouton: { texte: "Voir et s'inscrire", url: lienEv(ev) },
+        },
+      })),
+    );
+  });
+}
+
 // ─── Compte : liens personnels (envoi direct, jamais conservés) ─────────────
 export const DUREE_LIEN_MOT_DE_PASSE_H = 1;
 

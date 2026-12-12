@@ -12,7 +12,7 @@ import { lireAfficheParIA, lireMessageParIA } from "@/lib/ia/gemini";
 import type { ChampsAffiche } from "@/lib/ia/champs-affiche";
 import { depasse, MINUTE } from "@/lib/limite";
 import { synchroniserApres } from "@/lib/notion/sync";
-import { notifierAnnulationParSlug, notifierNouvelleDemande, notifierReponseContreProposition } from "@/lib/canaux/notifications";
+import { notifierAnnulationParSlug, notifierNouvelleDemande, notifierReponseContreProposition, notifierSuiveurs } from "@/lib/canaux/notifications";
 
 export type EtatAnnulation = { message?: string };
 
@@ -103,6 +103,7 @@ export async function accepterContreProposition(formData: FormData) {
     }
   } else if (res.ok) {
     await notifierReponseContreProposition(d.id, true);
+    await notifierSuiveurs(res.slug);
     synchroniserApres();
     updateTag(TAG_EVENEMENTS);
   }

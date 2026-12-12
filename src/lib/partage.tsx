@@ -22,11 +22,12 @@ function chargerPolices() {
 
 export const afficheLisible = (url: string | null | undefined): url is string => Boolean(url && /\.(jpg|png)$/.test(url));
 
-export async function afficheEvenement(slug: string, format: "paysage" | "portrait") {
+// story : 1080 × 1920, plein écran pour les statuts WhatsApp et les stories (même dessin que le portrait).
+export async function afficheEvenement(slug: string, format: "paysage" | "portrait" | "story") {
   const e = await evenementPublic(slug);
   if (!e) return null;
-  const portrait = format === "portrait";
-  const taille = portrait ? { width: 1080, height: 1350 } : { width: 1200, height: 630 };
+  const portrait = format !== "paysage";
+  const taille = format === "story" ? { width: 1080, height: 1920 } : portrait ? { width: 1080, height: 1350 } : { width: 1200, height: 630 };
   const titre = e.titre.length > 70 ? `${e.titre.slice(0, 68)}…` : e.titre;
   // Aperçu des liens : la vraie affiche à droite quand il y en a une (JPEG ou PNG, lisibles par next/og).
   const avecAffiche = !portrait && afficheLisible(e.affiche);
@@ -38,7 +39,7 @@ export async function afficheEvenement(slug: string, format: "paysage" | "portra
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          padding: portrait ? 90 : 64,
+          padding: format === "story" ? "160px 90px" : portrait ? 90 : 64,
           background: "#14213D",
           backgroundImage: "radial-gradient(circle at 85% 10%, rgba(226,87,43,0.55), transparent 45%), radial-gradient(circle at 10% 95%, rgba(58,91,165,0.6), transparent 45%)",
           color: "#F7F3EC",

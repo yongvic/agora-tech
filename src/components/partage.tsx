@@ -36,6 +36,9 @@ export function Partage({ slug, titre }: { slug: string; titre: string }) {
       <a className={bouton} href={`/evenements/${slug}/affiche`} download>
         Télécharger l&apos;affiche
       </a>
+      <a className={bouton} href={`/evenements/${slug}/affiche?format=story`} download>
+        Image pour statut WhatsApp
+      </a>
     </div>
   );
 }

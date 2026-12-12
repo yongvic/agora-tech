@@ -8,7 +8,7 @@ import { annulerEvenementPublie, changerStatutDemande, MESSAGE_DEJA_TRAITEE, val
 import { conflitsSalle, lireDateLocale, tagEvenement, TAG_EVENEMENTS } from "@/lib/evenements";
 import { exigerRole } from "@/lib/session";
 import { synchroniserApres } from "@/lib/notion/sync";
-import { notifierAnnulationParSlug, notifierDecisionDemande } from "@/lib/canaux/notifications";
+import { notifierAnnulationParSlug, notifierDecisionDemande, notifierSuiveurs } from "@/lib/canaux/notifications";
 
 export type EtatDecision = { ok?: boolean; message?: string };
 
@@ -31,6 +31,7 @@ export async function validerDemande(_e: EtatDecision, formData: FormData): Prom
     return { message: res.dejaTraitee ? res.message : `${res.message} Proposez un autre créneau.` };
   }
   await notifierDecisionDemande(id, "validee");
+  await notifierSuiveurs(res.slug);
   synchroniserApres();
   updateTag(TAG_EVENEMENTS);
   rafraichir(d.numero);
@@ -44,8 +45,10 @@ export async function validerGroupe(formData: FormData) {
   let valides = 0;
   for (const id of ids) {
     // Une demande en conflit (ou déjà traitée) est laissée telle quelle ; le bilan le dit.
-    if ((await validerEtPublier(id, user.id, { statutsAttendus: ["en_attente"] })).ok) {
+    const res = await validerEtPublier(id, user.id, { statutsAttendus: ["en_attente"] });
+    if (res.ok) {
       await notifierDecisionDemande(id, "validee");
+      await notifierSuiveurs(res.slug);
       valides++;
     }
   }

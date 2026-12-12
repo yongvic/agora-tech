@@ -45,6 +45,9 @@ async function Vue({ searchParams }: { searchParams: PageProps<"/agenda">["searc
             Mois
           </Link>
         </nav>
+        <a href="/agenda.ics" className="w-full text-sm font-bold text-lien sm:w-auto" title="À ajouter comme agenda par URL dans Google Agenda, Outlook ou ton téléphone">
+          S&apos;abonner à l&apos;agenda (iCal)
+        </a>
       </div>
       {mois ? (
         <CalendrierMois mois={typeof sp.mois === "string" ? sp.mois : undefined} />

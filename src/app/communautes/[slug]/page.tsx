@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { EnAnglais } from "@/components/en-anglais";
+import { SuivreCommunaute } from "./suivre";
 import { io } from "next/cache";
 import { Suspense } from "react";
 import { ListeEvenements } from "@/components/evenements";
@@ -71,6 +72,11 @@ async function Vitrine({ params }: Pick<PageProps<"/communautes/[slug]">, "param
         </div>
         <h1 className="titre mt-3 text-4xl sm:text-5xl">{c.nom}</h1>
         <p className="etiquette mt-2">{c.themes.join(" · ")}</p>
+        <div className="mt-4 max-w-sm">
+          <Suspense fallback={<div className="h-12 animate-pulse rounded-full bg-trait" />}>
+            <SuivreCommunaute communauteId={c.id} slug={c.slug} nom={c.nom} />
+          </Suspense>
+        </div>
         {conventionnee && (
           <p className="mt-3 inline-flex rounded-full bg-ift px-3 py-1.5 font-mono text-xs font-semibold text-white uppercase">Partenaire conventionné IFT</p>
         )}

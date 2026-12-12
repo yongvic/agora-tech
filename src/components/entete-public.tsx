@@ -105,6 +105,8 @@ export function PiedDePage() {
         <nav aria-label="Liens du pied de page" className="flex flex-wrap gap-x-4 gap-y-1">
           <Link className="inline-flex min-h-11 items-center hover:text-encre" href="/opportunites">Opportunités</Link>
           <Link className="inline-flex min-h-11 items-center hover:text-encre" href="/trophees">Trophées</Link>
+          <Link className="inline-flex min-h-11 items-center hover:text-encre" href="/intervenants">Intervenants</Link>
+          <Link className="inline-flex min-h-11 items-center hover:text-encre" href="/lieux">Lieux</Link>
           <Link className="inline-flex min-h-11 items-center hover:text-encre" href="/partenaire/devenir">Devenir partenaire</Link>
           <Link className="inline-flex min-h-11 items-center hover:text-encre" href="/confidentialite">Confidentialité</Link>
           <Link className="inline-flex min-h-11 items-center hover:text-encre" href="/conditions">Conditions</Link>

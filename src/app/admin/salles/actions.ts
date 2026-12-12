@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { exigerRole } from "@/lib/session";
@@ -34,6 +34,7 @@ export async function enregistrerSalle(_etat: EtatSalle, formData: FormData): Pr
   else await db.salle.create({ data });
   synchroniserApres();
   revalidatePath("/admin/salles");
+  updateTag("salles");
   return { ok: true };
 }
 
@@ -45,4 +46,5 @@ export async function basculerSalle(formData: FormData) {
   await db.salle.update({ where: { id }, data: { active: !salle.active } });
   synchroniserApres();
   revalidatePath("/admin/salles");
+  updateTag("salles");
 }
