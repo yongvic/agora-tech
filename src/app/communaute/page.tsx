@@ -6,12 +6,14 @@ import { BadgeDemande } from "@/components/demandes";
 import { CoquilleEspace, EtatVide } from "@/components/espace";
 import { Carte } from "@/components/ui";
 import { db } from "@/lib/db";
-import { THEMES, type Reseaux } from "@/lib/communautes";
+import { initiales, THEMES, type Reseaux } from "@/lib/communautes";
 import { heure, jourCourt, maintenantMs, momentRelatif, numeroDemande } from "@/lib/evenements";
 import { TYPES_SOUTIEN, type TypeSoutien } from "@/lib/partenaires";
 import { exigerRole } from "@/lib/session";
 import { repondreProposition } from "../partenaire/actions";
 import { FormulaireVitrine } from "./formulaire-vitrine";
+import { FormulaireLogo } from "./formulaire-logo";
+import { stockageActif } from "@/lib/fichiers";
 import { Traduction } from "@/components/traduction";
 import { iaActive } from "@/lib/ia/gemini";
 
@@ -279,6 +281,10 @@ async function Contenu() {
                 Voir la page publique →
               </Link>
             )}
+            <div className="mb-4 grid gap-2">
+              <span className="libelle">Logo</span>
+              <FormulaireLogo communauteId={c.id} initiales={initiales(c.nom)} logo={c.logo} actif={stockageActif} />
+            </div>
             <FormulaireVitrine c={{ ...c, reseaux: (c.reseaux ?? {}) as Record<string, string> satisfies Reseaux }} themes={THEMES} />
             <div className="mt-4">
               <Traduction cible="communaute" id={c.id} texteEn={c.descriptionEn} ia={iaActive} />

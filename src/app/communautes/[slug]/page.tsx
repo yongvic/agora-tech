@@ -67,7 +67,7 @@ async function Vitrine({ params }: Pick<PageProps<"/communautes/[slug]">, "param
       />
       <div className="mx-auto w-full max-w-5xl px-5 sm:px-10">
         <div className="-mt-12 rounded-[30px] border-4 border-fond inline-block">
-          <Monogramme texte={initiales(c.nom)} taille="lg" />
+          <Monogramme texte={initiales(c.nom)} taille="lg" logo={c.logo} />
         </div>
         <h1 className="titre mt-3 text-4xl sm:text-5xl">{c.nom}</h1>
         <p className="etiquette mt-2">{c.themes.join(" · ")}</p>

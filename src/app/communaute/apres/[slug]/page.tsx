@@ -5,12 +5,13 @@ import { Suspense } from "react";
 import { Chargement } from "@/components/chargement";
 import { Carte, Logo } from "@/components/ui";
 import { db } from "@/lib/db";
-import { TYPES_MEDIA } from "@/lib/apres";
+import { PHOTOS_MAX, TYPES_MEDIA } from "@/lib/apres";
 import { jourLong, maintenantMs } from "@/lib/evenements";
 import { exigerRole } from "@/lib/session";
-import { supprimerMedia } from "../actions";
+import { decrirePhotoManuel, supprimerMedia, supprimerPhoto } from "../actions";
 import { Traduction } from "@/components/traduction";
-import { FormulaireBilan, FormulaireCompteRendu, FormulaireEmargement, FormulaireMedia } from "../formulaires";
+import { EnvoiPhotos, FormulaireBilan, FormulaireCompteRendu, FormulaireEmargement, FormulaireMedia } from "../formulaires";
+import { stockageActif } from "@/lib/fichiers";
 import { iaActive } from "@/lib/ia/gemini";
 import { DELAI_EMARGEMENT_JOURS, emargementOuvert } from "@/lib/emargement";
 
@@ -45,6 +46,7 @@ async function Contenu({ params }: Pick<PageProps<"/communaute/apres/[slug]">, "
       bilan: true,
       compteRendu: true,
       medias: { orderBy: { ajouteLe: "asc" } },
+      photos: { orderBy: [{ ordre: "asc" }, { ajouteLe: "asc" }], select: { id: true, url: true, description: true } },
       avis: { orderBy: { createdAt: "desc" }, select: { id: true, note: true, retourPrive: true, masque: true } },
       _count: { select: { presences: true, inscriptions: { where: { statut: "inscrit" } } } },
     },
@@ -140,6 +142,42 @@ async function Contenu({ params }: Pick<PageProps<"/communaute/apres/[slug]">, "
         )}
         <div className="mt-4">
           <FormulaireMedia evenementId={e.id} types={TYPES_MEDIA} />
+        </div>
+        <div className="mt-6 border-t border-trait pt-4">
+          <h3 className="font-semibold">
+            Photos <span className="etiquette">{e.photos.length} / {PHOTOS_MAX}</span>
+          </h3>
+          <p className="mt-1 text-sm text-encre-2">
+            Hébergées sur le portail et visibles sur la page de l&apos;événement. Choisis des photos où personne n&apos;a demandé à ne pas apparaître.
+            {iaActive ? " L'IA rédige une description pour les lecteurs d'écran : tu peux la corriger." : ""}
+          </p>
+          {e.photos.length > 0 && (
+            <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+              {e.photos.map((p) => (
+                <li key={p.id} className="grid grid-cols-[88px_1fr] gap-3 rounded-xl border-[1.5px] border-trait p-2">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- miniature d'une photo déjà réduite */}
+                  <img src={p.url} alt="" className="aspect-square w-[88px] rounded-lg object-cover" loading="lazy" />
+                  <div className="grid min-w-0 gap-1.5">
+                    <form action={decrirePhotoManuel} className="grid gap-1.5">
+                      <input type="hidden" name="id" value={p.id} />
+                      <label className="sr-only" htmlFor={`desc-${p.id}`}>Description de la photo</label>
+                      <input id={`desc-${p.id}`} name="description" defaultValue={p.description ?? ""} maxLength={200} placeholder={iaActive ? "Description en cours…" : "Décris la photo en une phrase"} className="min-h-10 rounded-lg border-[1.5px] border-trait bg-surface px-2.5 text-sm" />
+                      <button type="submit" className="justify-self-start text-xs font-bold text-lien">Enregistrer la description</button>
+                    </form>
+                    <form action={supprimerPhoto}>
+                      <input type="hidden" name="id" value={p.id} />
+                      <button type="submit" className="min-h-9 text-xs font-bold text-danger">Retirer la photo</button>
+                    </form>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+          {e.photos.length < PHOTOS_MAX && (
+            <div className="mt-3">
+              {stockageActif ? <EnvoiPhotos evenementId={e.id} restantes={PHOTOS_MAX - e.photos.length} /> : <p className="text-sm text-encre-2">L&apos;envoi de photos sera disponible quand le stockage de fichiers sera activé.</p>}
+            </div>
+          )}
         </div>
       </Carte>
 

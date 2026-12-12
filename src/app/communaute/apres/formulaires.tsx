@@ -1,9 +1,10 @@
 "use client";
 
 import { useActionState, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { compresser } from "@/components/choix-affiche";
 import { BoutonPilule, Champ, MessageErreur, ZoneTexte } from "@/components/ui";
-import { ajouterMedia, analyserEmargement, confirmerEmargement, redigerCompteRenduIA, enregistrerBilan, enregistrerCompteRendu, type EtatApres, type ResultatEmargement } from "./actions";
+import { ajouterMedia, ajouterPhoto, analyserEmargement, confirmerEmargement, redigerCompteRenduIA, enregistrerBilan, enregistrerCompteRendu, type EtatApres, type ResultatEmargement } from "./actions";
 
 function Retour({ etat, ok }: { etat: EtatApres; ok: string }) {
   if (etat.ok)
@@ -247,5 +248,64 @@ function AideRedaction({ evenementId, onTexte }: { evenementId: string; onTexte:
         <p className="text-xs text-encre-2">Le mémo sert seulement à la rédaction : il n&apos;est pas conservé.</p>
       </div>
     </details>
+  );
+}
+
+// Envoi de plusieurs photos : chacune est réduite à 1 600 px dans le navigateur puis envoyée à son tour,
+// pour rester sous la taille maximale d'une requête.
+export function EnvoiPhotos({ evenementId, restantes }: { evenementId: string; restantes: number }) {
+  const router = useRouter();
+  const [avancement, setAvancement] = useState<{ fait: number; total: number } | null>(null);
+  const [erreurs, setErreurs] = useState<string[]>([]);
+
+  async function envoyer(e: React.ChangeEvent<HTMLInputElement>) {
+    const fichiers = [...(e.target.files ?? [])].slice(0, restantes);
+    e.target.value = "";
+    if (!fichiers.length) return;
+    setErreurs([]);
+    const problemes: string[] = [];
+    for (let i = 0; i < fichiers.length; i++) {
+      setAvancement({ fait: i, total: fichiers.length });
+      try {
+        const petite = await compresser(fichiers[i], 1600);
+        const image = await createImageBitmap(petite).catch(() => null);
+        const d = new FormData();
+        d.set("evenementId", evenementId);
+        d.set("photo", petite);
+        if (image) {
+          d.set("largeur", String(image.width));
+          d.set("hauteur", String(image.height));
+          image.close();
+        }
+        const r = await ajouterPhoto(d);
+        if (!r.ok) problemes.push(`${fichiers[i].name} : ${r.message}`);
+      } catch {
+        problemes.push(`${fichiers[i].name} : envoi impossible.`);
+      }
+    }
+    setAvancement(null);
+    setErreurs(problemes);
+    router.refresh();
+  }
+
+  return (
+    <div className="grid gap-2">
+      <label className={`bouton-secondaire min-h-12 justify-self-start rounded-full px-5 font-bold ${avancement ? "pointer-events-none opacity-60" : "cursor-pointer"}`}>
+        <input type="file" accept="image/jpeg,image/png,image/webp" multiple className="sr-only" onChange={envoyer} disabled={Boolean(avancement)} />
+        {avancement ? `Envoi ${avancement.fait + 1} sur ${avancement.total}…` : "Ajouter des photos"}
+      </label>
+      {avancement && (
+        <div className="h-1.5 overflow-hidden rounded-full bg-trait" role="progressbar" aria-valuemin={0} aria-valuemax={avancement.total} aria-valuenow={avancement.fait}>
+          <div className="h-full rounded-full bg-laterite transition-[width]" style={{ width: `${(avancement.fait / avancement.total) * 100}%` }} />
+        </div>
+      )}
+      {erreurs.length > 0 && (
+        <ul role="alert" className="text-sm text-danger">
+          {erreurs.map((m) => (
+            <li key={m}>{m}</li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }

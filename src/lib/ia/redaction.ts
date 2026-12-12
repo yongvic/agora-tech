@@ -2,6 +2,7 @@ import "server-only";
 import { demanderIA, type PartieIA } from "./gemini";
 import {
   CONSIGNE_MODERATION,
+  consignePhoto,
   consigneCompteRendu,
   consigneLettre,
   consigneQuestionImpact,
@@ -57,4 +58,8 @@ export async function traduireEnAnglais(texte: string, titre?: string) {
     delaiTotalMs: 40_000,
     delaiModeleMs: 20_000,
   });
+}
+
+export async function decrirePhoto(titre: string, image: { mime: string; donnees: ArrayBuffer }) {
+  return demanderIA({ parties: [consignePhoto(titre), image], schema: SCHEMA_TEXTE, interpreter: lireTexte(200, 8), delaiTotalMs: 30_000 });
 }

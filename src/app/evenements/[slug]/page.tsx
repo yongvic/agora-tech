@@ -75,12 +75,12 @@ async function Contenu({ params }: Pick<PageProps<"/evenements/[slug]">, "params
           </Carte>
           {e.communaute.statut === "validee" ? (
             <Link href={`/communautes/${e.communaute.slug}`} className="flex items-center gap-3 rounded-carte bg-surface p-4 shadow-carte hover:ring-2 hover:ring-laterite/40">
-              <Organisateur nom={e.communaute.nom} />
+              <Organisateur nom={e.communaute.nom} logo={e.communaute.logo} />
             </Link>
           ) : (
             // Communauté suspendue : sa page n'est plus publique, l'événement maintenu reste affiché.
             <div className="flex items-center gap-3 rounded-carte bg-surface p-4 shadow-carte">
-              <Organisateur nom={e.communaute.nom} />
+              <Organisateur nom={e.communaute.nom} logo={e.communaute.logo} />
             </div>
           )}
           <section aria-labelledby="titre-programme">
@@ -153,10 +153,34 @@ function Apres({ apres }: { apres: DonneesApres }) {
           {apres.compteRendu.contenuEn && <EnAnglais texte={apres.compteRendu.contenuEn} />}
         </section>
       )}
+      {apres.photos.length > 0 && (
+        <section aria-labelledby="titre-photos">
+          <h2 id="titre-photos" className="titre text-xl">
+            En <em>images</em>
+          </h2>
+          <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {apres.photos.map((p, i) => (
+              <li key={p.id}>
+                <a href={p.url} target="_blank" rel="noopener" className="block overflow-hidden rounded-xl" aria-label={`Ouvrir la photo ${i + 1} en grand (nouvel onglet)`}>
+                  {/* eslint-disable-next-line @next/next/no-img-element -- photo déjà réduite à 1 600 px à l'envoi */}
+                  <img
+                    src={p.url}
+                    alt={p.description ?? `Photo ${i + 1} de l'événement`}
+                    width={p.largeur ?? 1600}
+                    height={p.hauteur ?? 1200}
+                    loading="lazy"
+                    className="aspect-[4/3] w-full object-cover transition-transform hover:scale-[1.03]"
+                  />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {apres.medias.length > 0 && (
         <section aria-labelledby="titre-medias">
           <h2 id="titre-medias" className="titre text-xl">
-            Photos <em>&amp; supports</em>
+            Supports <em>&amp; liens</em>
           </h2>
           <ul className="mt-3 grid gap-2 sm:grid-cols-2">
             {apres.medias.map((m) => (
@@ -251,10 +275,10 @@ async function ActionsParticipant({ evenementId, slug }: { evenementId: string; 
   );
 }
 
-function Organisateur({ nom }: { nom: string }) {
+function Organisateur({ nom, logo }: { nom: string; logo: string | null }) {
   return (
     <>
-      <Monogramme texte={initiales(nom)} />
+      <Monogramme texte={initiales(nom)} logo={logo} />
       <span>
         <span className="etiquette">Organisé par</span>
         <b className="block">{nom}</b>

@@ -1,6 +1,6 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
-import { get, put } from "@vercel/blob";
+import { del, get, put } from "@vercel/blob";
 
 // Stockage des fichiers dans Vercel Blob (même espace que les affiches, un dossier par usage).
 // Nom aléatoire : un fichier envoyé mais jamais utilisé ne peut pas être deviné.
@@ -42,6 +42,16 @@ export async function enregistrerPrive(dossier: "conventions", fichier: File, ex
       console.error(`Envoi (${dossier}) :`, e instanceof Error ? e.message : e);
       return { ok: false, message: "Le document n'a pas pu être enregistré. Réessaie dans un instant." };
     }
+  }
+}
+
+// Suppression d'un ancien fichier (logo remplacé, photo retirée) : sans conséquence si elle échoue.
+export async function supprimerFichier(url: string | null | undefined) {
+  if (!url || !stockageActif) return;
+  try {
+    await del(url);
+  } catch (e) {
+    console.error("Suppression de fichier :", e instanceof Error ? e.message : e);
   }
 }
 

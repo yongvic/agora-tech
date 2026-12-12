@@ -11,6 +11,7 @@ export const TYPES_MEDIA = { photos: "Album photos", slides: "Présentation", re
 export const CRITERES = { noteContenu: "Contenu", noteOrganisation: "Organisation", noteIntervenants: "Intervenants", noteLieu: "Lieu" } as const;
 
 const JOUR = 86_400_000;
+export const PHOTOS_MAX = 40;
 export const DELAI_AVIS_JOURS = 30;
 
 // Avis vérifié : la personne était présente (check-in), l'événement est terminé, depuis moins de 30 jours.

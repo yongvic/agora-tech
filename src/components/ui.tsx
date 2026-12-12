@@ -210,8 +210,13 @@ export function MessageSucces({ children }: { children: ReactNode }) {
 }
 
 // Monogramme d'une communauté (en attendant les logos, qui arrivent avec le stockage de fichiers).
-export function Monogramme({ texte, taille = "md" }: { texte: string; taille?: "md" | "lg" }) {
+// Logo de la communauté s'il existe, sinon ses initiales.
+export function Monogramme({ texte, taille = "md", logo }: { texte: string; taille?: "md" | "lg"; logo?: string | null }) {
   const classes = taille === "lg" ? "h-24 w-24 rounded-[26px] text-4xl" : "h-12 w-12 rounded-[14px] text-lg";
+  if (logo) {
+    // eslint-disable-next-line @next/next/no-img-element -- logo déjà réduit à 512 px à l'envoi
+    return <img src={logo} alt="" width={taille === "lg" ? 96 : 48} height={taille === "lg" ? 96 : 48} className={`shrink-0 bg-white object-contain ring-1 ring-trait ${classes}`} />;
+  }
   return (
     <span aria-hidden className={`grid shrink-0 place-items-center bg-[#14213d] ring-1 ring-white/10 font-titre font-extrabold text-[#f7f3ec] ${classes}`}>
       {texte}

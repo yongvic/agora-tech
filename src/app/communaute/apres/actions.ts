@@ -1,15 +1,19 @@
 "use server";
 
-import { revalidatePath, updateTag } from "next/cache";
+import { revalidatePath, revalidateTag, updateTag } from "next/cache";
+import { after } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { TYPES_MEDIA } from "@/lib/apres";
+import { PHOTOS_MAX, TYPES_MEDIA } from "@/lib/apres";
 import { jourLong, tagEvenement, TAG_EVENEMENTS } from "@/lib/evenements";
-import { redigerCompteRendu } from "@/lib/ia/redaction";
+import { decrirePhoto, redigerCompteRendu } from "@/lib/ia/redaction";
+import { enregistrerPublic, supprimerFichier } from "@/lib/fichiers";
+import { IMAGES, TAILLE_MAX_IMAGE } from "@/lib/fichiers-regles";
 import { exigerRole } from "@/lib/session";
 import { synchroniserApres } from "@/lib/notion/sync";
 import { DELAI_EMARGEMENT_JOURS, emargementOuvert, enregistrerEmargement, lireEmargement } from "@/lib/emargement";
 import { depasse, MINUTE } from "@/lib/limite";
+import { iaActive } from "@/lib/ia/gemini";
 
 export type EtatApres = { ok?: boolean; message?: string };
 
@@ -169,4 +173,70 @@ export async function redigerCompteRenduIA(formData: FormData): Promise<Resultat
   );
   if (!texte) return { ok: false, message: "L'IA n'a pas pu rédiger le compte rendu pour le moment. Réessaie ou écris-le à la main." };
   return { ok: true, texte };
+}
+
+// ---------- Photos hébergées (réduites dans le navigateur, décrites par l'IA pour les lecteurs d'écran) ----------
+
+export type ResultatPhoto = { ok: true } | { ok: false; message: string };
+
+export async function ajouterPhoto(formData: FormData): Promise<ResultatPhoto> {
+  const g = await evenementGere(String(formData.get("evenementId") ?? ""));
+  if (!g) return { ok: false, message: "Action impossible sur cet événement." };
+  if (await depasse(`photos:${g.userId}`, 120, 60 * MINUTE)) return { ok: false, message: "Trop de photos en une heure. Réessaie plus tard." };
+  const photo = formData.get("photo");
+  if (!(photo instanceof File) || photo.size === 0) return { ok: false, message: "Photo manquante." };
+  const ext = IMAGES[photo.type as keyof typeof IMAGES];
+  if (!ext) return { ok: false, message: "Format non reconnu : JPG, PNG ou WebP." };
+  if (photo.size > TAILLE_MAX_IMAGE) return { ok: false, message: "Photo trop lourde (3 Mo au maximum)." };
+  const deja = await db.photo.count({ where: { evenementId: g.ev.id } });
+  if (deja >= PHOTOS_MAX) return { ok: false, message: `${PHOTOS_MAX} photos au maximum par événement.` };
+  const dimension = (cle: string) => {
+    const n = Number(formData.get(cle));
+    return Number.isInteger(n) && n > 0 && n < 10000 ? n : null;
+  };
+  const r = await enregistrerPublic("photos", photo, ext);
+  if (!r.ok) return r;
+  const creee = await db.photo.create({
+    data: { evenementId: g.ev.id, url: r.url, largeur: dimension("largeur"), hauteur: dimension("hauteur"), ordre: deja },
+    select: { id: true },
+  });
+  rafraichir(g.ev.slug);
+  if (iaActive) {
+    const donnees = await photo.arrayBuffer();
+    const titre = (await db.evenement.findUnique({ where: { id: g.ev.id }, select: { titre: true } }))?.titre ?? "";
+    after(async () => {
+      try {
+        const description = await decrirePhoto(titre, { mime: photo.type, donnees });
+        if (description) {
+          await db.photo.updateMany({ where: { id: creee.id, description: null }, data: { description } });
+          revalidateTag(tagEvenement(g.ev.slug), { expire: 0 });
+        }
+      } catch (e) {
+        console.error("Description de photo :", e);
+      }
+    });
+  }
+  return { ok: true };
+}
+
+export async function decrirePhotoManuel(formData: FormData) {
+  const id = String(formData.get("id") ?? "");
+  const p = await db.photo.findUnique({ where: { id }, select: { evenementId: true } });
+  if (!p) return;
+  const g = await evenementGere(p.evenementId);
+  if (!g) return;
+  const description = String(formData.get("description") ?? "").trim().slice(0, 200) || null;
+  await db.photo.update({ where: { id }, data: { description } });
+  rafraichir(g.ev.slug);
+}
+
+export async function supprimerPhoto(formData: FormData) {
+  const id = String(formData.get("id") ?? "");
+  const p = await db.photo.findUnique({ where: { id }, select: { evenementId: true, url: true } });
+  if (!p) return;
+  const g = await evenementGere(p.evenementId);
+  if (!g) return;
+  await db.photo.delete({ where: { id } });
+  await supprimerFichier(p.url);
+  rafraichir(g.ev.slug);
 }
