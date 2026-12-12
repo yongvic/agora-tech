@@ -234,10 +234,10 @@ export async function remplirDemo(client) {
 
   // Annuaire des intervenants : fiches publiées avec l'accord des personnes, une en attente.
   const intervenants = [
-    ["ama-agbeko", "Ama Agbeko", "Développeuse mobile", "Développeuse Flutter depuis cinq ans, Ama anime les ateliers mobiles du GDG et accompagne les débutants jusqu'à leur première application publiée.", ["Flutter", "Android", "Mentorat"], gdg, "public"],
-    ["komlan-tetteh", "Komlan Tetteh", "Data scientist", "Komlan applique l'apprentissage automatique aux données agricoles et partage des études de cas locales, du nettoyage des données au modèle en production.", ["Data", "IA", "Python"], data, "public"],
-    ["dzifa-ayivi", "Dzifa Ayivi", "Analyste en cybersécurité", "Dzifa forme étudiants et PME aux bons réflexes de sécurité et organise les CTF de Cyber Togo.", ["Cybersécurité", "CTF"], cyber, "public"],
-    ["selom-dossou", "Selom Dossou", "Designer UX", "Selom conçoit des interfaces pour des services publics numériques et anime des revues de maquettes.", ["Design", "UX"], femmes, "en_attente"],
+    ["adjoa-gbeassor", "Adjoa Gbeassor", "Développeuse mobile", "Développeuse Flutter depuis cinq ans, Adjoa anime les ateliers mobiles du GDG et accompagne les débutants jusqu'à leur première application publiée.", ["Flutter", "Android", "Mentorat"], gdg, "public"],
+    ["kwasi-amouzou", "Kwasi Amouzou", "Data scientist", "Kwasi applique l'apprentissage automatique aux données agricoles et partage des études de cas locales, du nettoyage des données au modèle en production.", ["Data", "IA", "Python"], data, "public"],
+    ["afua-kpeglo", "Afua Kpeglo", "Analyste en cybersécurité", "Afua forme étudiants et PME aux bons réflexes de sécurité et organise les CTF de Cyber Togo.", ["Cybersécurité", "CTF"], cyber, "public"],
+    ["nana-sossou", "Nana Sossou", "Designer UX", "Nana conçoit des interfaces pour des services publics numériques et anime des revues de maquettes.", ["Design", "UX"], femmes, "en_attente"],
   ];
   for (const [slug, nom, fonction, bio, sujets, c, statut] of intervenants) {
     const iv = id();
