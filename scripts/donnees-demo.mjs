@@ -174,7 +174,7 @@ export async function remplirDemo(client) {
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,now())`,
       [ev, slug, d, c, salles[e.salle].id, e.titre, e.description, e.format, e.themes, debut, fin, e.capacite, affiche],
     );
-    return { id: ev, debut, responsable: demandeur };
+    return { id: ev, debut, responsable: demandeur, c: e.c, quand: e.quand };
   }
   async function inscrits(e, personnes, statut = "inscrit") {
     for (const p of personnes) await q(`INSERT INTO inscription(id,"evenementId","userId",statut,"confirmeLe","updatedAt") VALUES ($1,$2,$3,$4,now(),now())`, [id(), e, p, statut]);
@@ -186,9 +186,11 @@ export async function remplirDemo(client) {
     "Un peu court : une deuxième séance serait bienvenue.",
     "Super ambiance, j'ai rencontré mon binôme de projet.",
   ];
+  const crees = [];
   for (const [n, e] of EVENEMENTS_DEMO.entries()) {
     const ev = await evenement(e);
     if (!ev) continue;
+    crees.push(ev);
     if (e.quand !== "passe") {
       // Kossi (le compte participant) est inscrit aux événements les plus proches.
       const liste = [...(e.jours <= 10 && e.inscrits < e.capacite ? [kossi] : []), ...foule].slice(0, Math.min(e.inscrits, e.capacite));
@@ -204,20 +206,63 @@ export async function remplirDemo(client) {
       if (i < 8) await q(`INSERT INTO avis(id,"evenementId","userId",note,commentaire,recommande,"updatedAt") VALUES ($1,$2,$3,$4,$5,$6,now())`, [id(), ev.id, p, 3 + ((i + n) % 3), i % 2 ? commentaires[(i + n) % commentaires.length] : null, (i + n) % 5 !== 0]);
     }
     await q(`INSERT INTO compte_rendu(id,"evenementId",contenu,publie,"publieLe","updatedAt") VALUES ($1,$2,$3,true,now(),now())`, [id(), ev.id, `${e.titre} a réuni ${venus.length} personnes. ${e.description} Les participants ont travaillé en petits groupes, puis présenté leurs résultats.`]);
+    // Résumé des avis (série 17), tel que l'IA le rédige à partir des avis vérifiés.
+    await q(`UPDATE evenement SET "resumeAvis"=$2, "resumeAvisLe"=now(), "resumeAvisNb"=8 WHERE id=$1`, [
+      ev.id,
+      "Les participants saluent des explications claires et des intervenants disponibles, ainsi qu'une ambiance propice aux rencontres. Plusieurs souhaitent une séance plus longue ou une suite pour approfondir.",
+    ]);
+  }
+
+  // Série 17 : un avis signalé par l'IA, en attente de la décision de l'IFT (page Modération).
+  const passe = crees.find((x) => x.quand === "passe");
+  if (passe) {
+    await q(`INSERT INTO avis(id,"evenementId","userId",note,commentaire,masque,"signaleIA","motifIA","updatedAt") VALUES ($1,$2,$3,1,$4,true,true,'publicité',now())`, [
+      id(),
+      passe.id,
+      foule[19],
+      "Formations pas chères sur mon site, écris-moi au 90 00 00 00 !",
+    ]);
+  }
+
+  // Suivre une communauté
+  for (const [u, c] of [[kossi, gdg], [kossi, data], ...foule.slice(0, 9).map((f, i) => [f, [gdg, femmes, data][i % 3]])]) {
+    await q(`INSERT INTO suivi_communaute("userId","communauteId") VALUES ($1,$2) ON CONFLICT DO NOTHING`, [u, c]);
+  }
+
+  // Version anglaise relue (série 17)
+  await q(`UPDATE communaute SET "descriptionEn"=$2 WHERE id=$1`, [gdg, "Google developers in Lomé: Android, Flutter, cloud and AI workshops, every other Saturday at the IFT."]);
+
+  // Annuaire des intervenants : fiches publiées avec l'accord des personnes, une en attente.
+  const intervenants = [
+    ["ama-agbeko", "Ama Agbeko", "Développeuse mobile", "Développeuse Flutter depuis cinq ans, Ama anime les ateliers mobiles du GDG et accompagne les débutants jusqu'à leur première application publiée.", ["Flutter", "Android", "Mentorat"], gdg, "public"],
+    ["komlan-tetteh", "Komlan Tetteh", "Data scientist", "Komlan applique l'apprentissage automatique aux données agricoles et partage des études de cas locales, du nettoyage des données au modèle en production.", ["Data", "IA", "Python"], data, "public"],
+    ["dzifa-ayivi", "Dzifa Ayivi", "Analyste en cybersécurité", "Dzifa forme étudiants et PME aux bons réflexes de sécurité et organise les CTF de Cyber Togo.", ["Cybersécurité", "CTF"], cyber, "public"],
+    ["selom-dossou", "Selom Dossou", "Designer UX", "Selom conçoit des interfaces pour des services publics numériques et anime des revues de maquettes.", ["Design", "UX"], femmes, "en_attente"],
+  ];
+  for (const [slug, nom, fonction, bio, sujets, c, statut] of intervenants) {
+    const iv = id();
+    await q(
+      `INSERT INTO intervenant(id,slug,nom,fonction,bio,sujets,liens,email,statut,"jetonConsentement","consentementLe","communauteId","creePar","updatedAt") VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,now())`,
+      [iv, slug, nom, fonction, bio, sujets, JSON.stringify({ linkedin: `https://www.linkedin.com/in/${slug}-demo` }), `${slug}@demo.test`, statut, randomBytes(24).toString("base64url"), statut === "public" ? new Date() : null, c, admin],
+    );
+    if (statut !== "public") continue;
+    for (const ev of crees.filter((x) => communautes[x.c] === c).slice(0, 3)) {
+      await q(`INSERT INTO evenement_intervenant("evenementId","intervenantId") VALUES ($1,$2)`, [ev.id, iv]);
+    }
   }
 
   // Partenaire, opportunités, convention
   const banque = id();
   await q(`INSERT INTO partenaire(id,"userId",nom,secteur,description,statut,"traiteLe","updatedAt") VALUES ($1,$2,'Banque Atlantique Tech','Banque','Programme de soutien aux communautés tech du Togo : matériel, salles et bourses pour les jeunes développeuses.','valide',now(),now())`, [banque, sena]);
   await q(`INSERT INTO partenaire(id,"userId",nom,secteur,description,statut,"updatedAt") VALUES ($1,$2,'Lomé Digital Lab','Incubateur','Incubateur de jeunes entreprises du numérique : accompagnement, bureaux partagés et mise en relation avec des investisseurs.','candidature',now())`, [id(), yawo]);
-  for (const [titre, type, jours, themes, partenaire] of [
-    ["Bourse Femmes du numérique 2027", "bourse", 20, ["Web", "IA"], banque],
-    ["Appel à projets IA pour l'agriculture", "appel_projets", 5, ["IA", "Data"], null],
-    ["Résidence de création numérique", "residence", null, ["Design"], null],
-    ["Concours d'applis mobiles citoyennes", "concours", 45, ["Mobile"], banque],
-    ["Formation certifiante en cybersécurité", "formation", 12, ["Cyber"], null],
+  for (const [titre, type, jours, themes, partenaire, situations, ciblees] of [
+    ["Bourse Femmes du numérique 2027", "bourse", 20, ["Web", "IA"], banque, ["etudiant", "recherche"], [femmes]],
+    ["Appel à projets IA pour l'agriculture", "appel_projets", 5, ["IA", "Data"], null, [], []],
+    ["Résidence de création numérique", "residence", null, ["Design"], null, [], []],
+    ["Concours d'applis mobiles citoyennes", "concours", 45, ["Mobile"], banque, ["etudiant", "eleve"], [gdg]],
+    ["Formation certifiante en cybersécurité", "formation", 12, ["Cyber"], null, ["recherche", "emploi"], []],
   ]) {
-    await q(`INSERT INTO opportunite(id,slug,titre,type,description,themes,"dateLimite","publieePar","partenaireId","updatedAt") VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,now())`, [id(), titre.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-"), titre, type, `${titre} : conditions, calendrier et dossier à déposer. Ouvert aux jeunes de 18 à 30 ans résidant au Togo.`, themes, jours === null ? null : jourA(jours, 0), admin, partenaire]);
+    await q(`INSERT INTO opportunite(id,slug,titre,type,description,themes,situations,"communautesCiblees","dateLimite","publieePar","partenaireId","updatedAt") VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,now())`, [id(), titre.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-"), titre, type, `${titre} : conditions, calendrier et dossier à déposer. Ouvert aux jeunes de 18 à 30 ans résidant au Togo.`, themes, situations, ciblees, jours === null ? null : jourA(jours, 0), admin, partenaire]);
   }
   await q(`INSERT INTO convention(id,"communauteId",objet,"dateEffet","dateEcheance",statut,"updatedAt") VALUES ($1,$2,'Accueil des ateliers mensuels et visibilité IFT',$3,$4,'active',now())`, [id(), gdg, jourA(-320, 0), jourA(40, 0)]);
   console.log("Données de démonstration créées.");
