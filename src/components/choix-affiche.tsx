@@ -9,10 +9,10 @@ import type { ResultatAffiche } from "@/app/communaute/demandes/actions";
 const COTE_MAX = 1600;
 
 // Réduit et recompresse l'image sur l'appareil avant l'envoi : moins de données mobiles, envoi plus rapide.
-export async function compresser(fichier: File): Promise<File> {
+export async function compresser(fichier: File, coteMax = COTE_MAX): Promise<File> {
   try {
     const image = await createImageBitmap(fichier);
-    const echelle = Math.min(1, COTE_MAX / Math.max(image.width, image.height));
+    const echelle = Math.min(1, coteMax / Math.max(image.width, image.height));
     const toile = document.createElement("canvas");
     toile.width = Math.round(image.width * echelle);
     toile.height = Math.round(image.height * echelle);

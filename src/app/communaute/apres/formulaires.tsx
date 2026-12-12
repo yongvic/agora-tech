@@ -1,17 +1,18 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
+import { compresser } from "@/components/choix-affiche";
 import { BoutonPilule, Champ, MessageErreur, ZoneTexte } from "@/components/ui";
-import { ajouterMedia, enregistrerBilan, enregistrerCompteRendu, type EtatApres } from "./actions";
+import { ajouterMedia, analyserEmargement, confirmerEmargement, enregistrerBilan, enregistrerCompteRendu, type EtatApres, type ResultatEmargement } from "./actions";
 
 function Retour({ etat, ok }: { etat: EtatApres; ok: string }) {
-  if (etat.message) return <MessageErreur>{etat.message}</MessageErreur>;
   if (etat.ok)
     return (
       <p role="status" className="rounded-xl bg-ift-doux px-3.5 py-2.5 text-sm font-semibold">
-        {ok}
+        {etat.message ?? ok}
       </p>
     );
+  if (etat.message) return <MessageErreur>{etat.message}</MessageErreur>;
   return null;
 }
 
@@ -78,5 +79,72 @@ export function FormulaireMedia({ evenementId, types }: { evenementId: string; t
         {enCours ? "Ajout…" : "Ajouter le lien"}
       </BoutonPilule>
     </form>
+  );
+}
+
+// Photo de la feuille d'émargement papier : l'IA lit les noms, le responsable confirme qui était là.
+export function FormulaireEmargement({ evenementId }: { evenementId: string }) {
+  const [lecture, setLecture] = useState<{ enCours?: boolean; resultat?: ResultatEmargement }>({});
+  const [etat, action, enCours] = useActionState(confirmerEmargement, {} as EtatApres);
+  async function choisir(fichier: File | undefined) {
+    if (!fichier) return;
+    setLecture({ enCours: true });
+    const d = new FormData();
+    d.set("evenementId", evenementId);
+    d.set("photo", await compresser(fichier, 2200));
+    try {
+      setLecture({ resultat: await analyserEmargement(d) });
+    } catch {
+      setLecture({ resultat: { ok: false, message: "Lecture impossible pour le moment. Réessaie dans un instant." } });
+    }
+  }
+  const r = lecture.resultat;
+  const retrouves = r?.ok ? r.lignes.filter((l) => l.userId) : [];
+  const inconnus = r?.ok ? r.lignes.filter((l) => !l.userId) : [];
+  return (
+    <div className="grid gap-3">
+      <label className="bouton-secondaire min-h-12 cursor-pointer justify-self-start rounded-full px-5 font-semibold">
+        <input type="file" accept="image/jpeg,image/png,image/webp" capture="environment" className="sr-only" onChange={(e) => choisir(e.target.files?.[0])} disabled={lecture.enCours} />
+        {lecture.enCours ? "Lecture de la feuille…" : "Photographier la feuille"}
+      </label>
+      {r && !r.ok && <MessageErreur>{r.message}</MessageErreur>}
+      {r?.ok && (
+        <form action={action} className="grid gap-3">
+          <input type="hidden" name="evenementId" value={evenementId} />
+          <Retour etat={etat} ok="Présences ajoutées." />
+          <p className="text-sm text-encre-2">
+            {r.lignes.length} ligne{r.lignes.length > 1 ? "s" : ""} lue{r.lignes.length > 1 ? "s" : ""}, {retrouves.length} inscrit{retrouves.length > 1 ? "s" : ""} retrouvé{retrouves.length > 1 ? "s" : ""}. Décoche toute personne qui n&apos;était pas là.
+          </p>
+          {retrouves.length > 0 && (
+            <ul className="grid gap-2">
+              {retrouves.map((l) => (
+                <li key={l.userId}>
+                  <label className="flex min-h-11 items-center gap-3 rounded-xl border-[1.5px] border-trait p-3">
+                    <input type="checkbox" name="userId" value={l.userId!} defaultChecked={l.certitude === "forte" || l.certitude === "nom"} className="h-5 w-5 accent-laterite" />
+                    <span className="min-w-0">
+                      <b className="block">{l.compte}</b>
+                      <span className="text-xs text-encre-2">Écrit : « {l.nom} »{l.certitude === "forte" ? " · email ou téléphone identique" : " · même nom"}</span>
+                    </span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+          )}
+          {inconnus.length > 0 && (
+            <details className="text-sm">
+              <summary className="cursor-pointer font-semibold">{inconnus.length} nom{inconnus.length > 1 ? "s" : ""} non retrouvé{inconnus.length > 1 ? "s" : ""} parmi les inscrits</summary>
+              <p className="mt-2 text-encre-2">{inconnus.map((l) => l.nom).join(", ")}</p>
+              <p className="mt-1 text-xs text-encre-2">Sans inscription, une présence ne peut pas être comptée : ces personnes peuvent créer leur passeport pour la prochaine fois.</p>
+            </details>
+          )}
+          {retrouves.length > 0 && (
+            <BoutonPilule type="submit" disabled={enCours} className="justify-self-start">
+              {enCours ? "Enregistrement…" : "Confirmer les présences"}
+            </BoutonPilule>
+          )}
+        </form>
+      )}
+      <p className="text-xs text-encre-2">La photo sert seulement à la lecture : elle n&apos;est pas conservée.</p>
+    </div>
   );
 }

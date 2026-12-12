@@ -1,9 +1,9 @@
 import "server-only";
-import { consigneIA, interpreterReponseIA, SCHEMA_REPONSE_IA, type LectureAffiche } from "./champs-affiche";
+import { consigneIA, consigneMessageIA, interpreterReponseIA, SCHEMA_REPONSE_IA, type LectureAffiche } from "./champs-affiche";
 
-// Lecture d'images par Gemini (choix de la série 11, voir PLAN_TECHNIQUE.md), en appel REST direct.
-// Clé : GEMINI_API_KEY (aistudio.google.com). Sans clé, l'IA est simplement absente : l'envoi
-// d'affiche marche, les champs se remplissent à la main.
+// Socle d'appel à Gemini (choix de la série 11, voir PLAN_TECHNIQUE.md), en appel REST direct.
+// Clé : GEMINI_API_KEY (aistudio.google.com). Sans clé, l'IA est simplement absente : chaque fonction
+// qui s'en sert garde un chemin manuel.
 export const iaActive = Boolean(process.env.GEMINI_API_KEY);
 
 // Modèles essayés dans l'ordre. Le quota gratuit est compté par modèle : quand le premier est épuisé
@@ -15,9 +15,6 @@ export function listeModeles(env: NodeJS.ProcessEnv = process.env) {
   return [...new Set([env.GEMINI_MODEL?.trim(), ...liste].filter((m): m is string => Boolean(m)))];
 }
 
-const DELAI_PAR_MODELE_MS = 15_000;
-// La personne attend devant son formulaire : au-delà, on abandonne et elle remplit à la main.
-const DELAI_TOTAL_MS = 40_000;
 // Un modèle épuisé n'est pas réessayé avant ce délai (mémoire de l'instance serveur, perdue au redémarrage).
 const PAUSE_APRES_QUOTA_MS = 10 * 60_000;
 const enPause = new Map<string, number>();
@@ -29,19 +26,33 @@ export function suiteApresErreur(statut: number): "modele_suivant" | "arret" {
   return statut === 429 || statut === 404 || statut === 408 || statut >= 500 ? "modele_suivant" : "arret";
 }
 
-export async function lireAfficheParIA(image: ArrayBuffer, typeMime: string, maintenant = new Date()): Promise<LectureAffiche | null> {
+// Une partie de la demande : du texte, ou un fichier (image, PDF, audio) transmis tel quel.
+export type PartieIA = string | { mime: string; donnees: ArrayBuffer | Uint8Array };
+
+export type DemandeIA<T> = {
+  parties: PartieIA[];
+  schema: object; // schéma JSON imposé à la réponse (sortie structurée)
+  interpreter: (texte: string) => T | null; // validation de la réponse ; null = illisible, modèle suivant
+  delaiTotalMs?: number; // la personne attend : au-delà, on abandonne et elle fait à la main
+  delaiModeleMs?: number;
+  temperature?: number;
+};
+
+// Appel générique : essaie les modèles dans l'ordre, renvoie la première réponse valide, ou null.
+export async function demanderIA<T>({ parties, schema, interpreter, delaiTotalMs = 40_000, delaiModeleMs = 15_000, temperature }: DemandeIA<T>): Promise<T | null> {
   if (!iaActive) return null;
-  const aujourdhui = maintenant.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
   const corps = JSON.stringify({
     contents: [
       {
         role: "user",
-        parts: [{ inlineData: { mimeType: typeMime, data: Buffer.from(image).toString("base64") } }, { text: consigneIA(aujourdhui) }],
+        parts: parties.map((p) =>
+          typeof p === "string" ? { text: p } : { inlineData: { mimeType: p.mime, data: Buffer.from(p.donnees instanceof Uint8Array ? p.donnees : new Uint8Array(p.donnees)).toString("base64") } },
+        ),
       },
     ],
-    generationConfig: { responseMimeType: "application/json", responseJsonSchema: SCHEMA_REPONSE_IA },
+    generationConfig: { responseMimeType: "application/json", responseJsonSchema: schema, ...(temperature !== undefined ? { temperature } : {}) },
   });
-  const fin = Date.now() + DELAI_TOTAL_MS;
+  const fin = Date.now() + delaiTotalMs;
   const modeles = listeModeles();
   // Si tous les modèles sont en pause, on retente quand même le premier : la pause n'est qu'une estimation.
   const aEssayer = modeles.filter((m) => (enPause.get(m) ?? 0) <= Date.now());
@@ -53,7 +64,7 @@ export async function lireAfficheParIA(image: ArrayBuffer, typeMime: string, mai
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY! },
         body: corps,
-        signal: AbortSignal.timeout(Math.min(DELAI_PAR_MODELE_MS, reste)),
+        signal: AbortSignal.timeout(Math.min(delaiModeleMs, reste)),
       });
       if (!r.ok) {
         console.error(`Gemini (${modele}) : réponse ${r.status}`, (await r.text()).slice(0, 300));
@@ -63,9 +74,9 @@ export async function lireAfficheParIA(image: ArrayBuffer, typeMime: string, mai
       }
       const json = (await r.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
       const texte = json.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("") ?? "";
-      const lecture = interpreterReponseIA(texte, maintenant.getTime());
+      const resultat = interpreter(texte);
       // Réponse illisible (coupée, mal formée) : un autre modèle fera peut-être mieux.
-      if (lecture) return lecture;
+      if (resultat !== null) return resultat;
       console.error(`Gemini (${modele}) : réponse illisible`);
     } catch (e) {
       // Délai dépassé ou réseau coupé : modèle suivant.
@@ -73,4 +84,33 @@ export async function lireAfficheParIA(image: ArrayBuffer, typeMime: string, mai
     }
   }
   return null;
+}
+
+// Lecture JSON tolérante (certains modèles entourent la réponse de ```json).
+export function lireJson(brut: string): unknown {
+  try {
+    return JSON.parse(brut.replace(/^\s*```(?:json)?\s*|\s*```\s*$/g, ""));
+  } catch {
+    return null;
+  }
+}
+
+const jourEnLettres = (maintenant: Date) =>
+  maintenant.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+
+export async function lireAfficheParIA(image: ArrayBuffer, typeMime: string, maintenant = new Date()): Promise<LectureAffiche | null> {
+  return demanderIA({
+    parties: [{ mime: typeMime, donnees: image }, consigneIA(jourEnLettres(maintenant))],
+    schema: SCHEMA_REPONSE_IA,
+    interpreter: (t) => interpreterReponseIA(t, maintenant.getTime()),
+  });
+}
+
+// Message WhatsApp (ou email) collé : mêmes champs que l'affiche.
+export async function lireMessageParIA(message: string, maintenant = new Date()): Promise<LectureAffiche | null> {
+  return demanderIA({
+    parties: [consigneMessageIA(jourEnLettres(maintenant)), `--- MESSAGE ---\n${message.slice(0, 6000)}\n--- FIN ---`],
+    schema: SCHEMA_REPONSE_IA,
+    interpreter: (t) => interpreterReponseIA(t, maintenant.getTime()),
+  });
 }

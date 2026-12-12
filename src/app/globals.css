@@ -247,3 +247,22 @@ body {
     transform: none;
   }
 }
+
+/* Bouton secondaire (actions d'aide : IA, téléchargements, ajouts) : contour discret, cible de 44 px. */
+.bouton-secondaire {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 1.5px solid var(--trait);
+  background: var(--surface);
+  color: var(--encre);
+  transition: border-color 0.15s, background-color 0.15s;
+}
+.bouton-secondaire:hover:not(:disabled) {
+  border-color: var(--laterite);
+}
+.bouton-secondaire:focus-visible {
+  outline: 2px solid var(--laterite);
+  outline-offset: 2px;
+}

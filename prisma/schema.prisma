@@ -89,6 +89,7 @@ model User {
   scans            Presence[]              @relation("Scanneur")
   partenaire       Partenaire?
   votes            Vote[]
+  suivis           SuiviCommunaute[]
 
   @@map("user")
 }
@@ -103,15 +104,17 @@ enum StatutCommunaute {
 }
 
 model Communaute {
-  id          String           @id @default(cuid())
-  slug        String           @unique
-  nom         String
-  description String
-  themes      String[]
-  siteWeb     String?
-  reseaux     Json? // { linkedin, facebook, x, instagram, whatsapp, github }
-  statut      StatutCommunaute @default(candidature)
-  motifRefus  String?
+  id            String           @id @default(cuid())
+  slug          String           @unique
+  nom           String
+  description   String
+  themes        String[]
+  siteWeb       String?
+  reseaux       Json? // { linkedin, facebook, x, instagram, whatsapp, github }
+  logo          String? // URL du logo (Vercel Blob, dossier logos/)
+  descriptionEn String? // traduction anglaise proposée par l'IA, relue par le responsable
+  statut        StatutCommunaute @default(candidature)
+  motifRefus    String?
 
   // Contact du responsable déclaré dans la candidature (le compte peut ne pas exister encore).
   contactNom       String
@@ -129,6 +132,8 @@ model Communaute {
   evenements    Evenement[]
   conventions   Convention[]
   propositions  PropositionSoutien[]
+  suiveurs      SuiviCommunaute[]
+  intervenants  Intervenant[]
 
   @@index([statut])
   @@index([contactEmail])
@@ -292,34 +297,41 @@ enum OrigineEvenement {
 }
 
 model Evenement {
-  id           String           @id @default(cuid())
-  slug         String           @unique
-  demandeId    String?          @unique
-  communauteId String
-  salleId      String?
-  titre        String
-  description  String
-  format       String
-  themes       String[]
-  debut        DateTime
-  fin          DateTime
-  capacite     Int
-  affiche      String? // URL de l'affiche (Vercel Blob) ; sans affiche, un visuel est généré
-  statut       StatutEvenement  @default(publie)
-  origine      OrigineEvenement @default(reservation)
-  createdAt    DateTime         @default(now())
-  updatedAt    DateTime         @updatedAt
+  id            String           @id @default(cuid())
+  slug          String           @unique
+  demandeId     String?          @unique
+  communauteId  String
+  salleId       String?
+  titre         String
+  description   String
+  format        String
+  themes        String[]
+  debut         DateTime
+  fin           DateTime
+  capacite      Int
+  affiche       String? // URL de l'affiche (Vercel Blob) ; sans affiche, un visuel est généré
+  titreEn       String? // traduction anglaise relue (facultative)
+  descriptionEn String?
+  resumeAvis    String? // « Ce que les participants ont retenu », rédigé par l'IA à partir des avis visibles
+  resumeAvisLe  DateTime?
+  resumeAvisNb  Int? // nombre d'avis résumés (on régénère quand il en arrive de nouveaux)
+  statut        StatutEvenement  @default(publie)
+  origine       OrigineEvenement @default(reservation)
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
 
-  demande      DemandeSalle? @relation(fields: [demandeId], references: [id], onDelete: SetNull)
-  communaute   Communaute    @relation(fields: [communauteId], references: [id], onDelete: Cascade)
-  salle        Salle?        @relation(fields: [salleId], references: [id])
+  demande      DemandeSalle?          @relation(fields: [demandeId], references: [id], onDelete: SetNull)
+  communaute   Communaute             @relation(fields: [communauteId], references: [id], onDelete: Cascade)
+  salle        Salle?                 @relation(fields: [salleId], references: [id])
   inscriptions Inscription[]
   presences    Presence[]
   bilan        Bilan?
   compteRendu  CompteRendu?
   medias       Media[]
+  photos       Photo[]
   avis         Avis[]
   attestations Attestation[]
+  intervenants EvenementIntervenant[]
 
   @@index([debut])
   @@index([communauteId])
@@ -422,6 +434,7 @@ model CompteRendu {
   id          String    @id @default(cuid())
   evenementId String    @unique
   contenu     String
+  contenuEn   String? // traduction anglaise relue (facultative)
   publie      Boolean   @default(false)
   publieLe    DateTime?
   updatedAt   DateTime  @updatedAt
@@ -446,6 +459,24 @@ model Media {
   @@map("media")
 }
 
+// Photos hébergées sur le site (Vercel Blob, dossier photos/), compressées sur le téléphone avant l'envoi.
+// La description est proposée par l'IA (texte alternatif et recherche), modifiable par le responsable.
+model Photo {
+  id          String   @id @default(cuid())
+  evenementId String
+  url         String
+  largeur     Int?
+  hauteur     Int?
+  description String?
+  ordre       Int      @default(0)
+  ajouteLe    DateTime @default(now())
+
+  evenement Evenement @relation(fields: [evenementId], references: [id], onDelete: Cascade)
+
+  @@index([evenementId, ordre])
+  @@map("photo")
+}
+
 // Avis vérifié (série 5) : seules les personnes présentes (check-in) peuvent noter.
 model Avis {
   id               String   @id @default(cuid())
@@ -460,6 +491,8 @@ model Avis {
   recommande       Boolean?
   retourPrive      String? // visible par la communauté et l'IFT seulement
   masque           Boolean  @default(false) // modération IFT
+  signaleIA        Boolean  @default(false) // masqué d'office par l'IA, en attente de la décision de l'IFT
+  motifIA          String?
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
 
@@ -511,6 +544,8 @@ model Convention {
   dateEcheance  DateTime
   statut        StatutConvention @default(active)
   notes         String?
+  document      String? // PDF signé (Vercel Blob, jamais public : servi par une route réservée à l'admin)
+  documentNom   String?
   creePar       String?
   createdAt     DateTime         @default(now())
   updatedAt     DateTime         @updatedAt
@@ -607,6 +642,7 @@ model FileMessage {
   priorite      Int           @default(1)
   // Lien de désabonnement en un clic (en-têtes List-Unsubscribe), pour la lettre d'info.
   desabonnement String?
+  piecesJointes Json? // [{ nom, type, base64 }] (rapport d'impact), petites pièces seulement
   statut        StatutMessage @default(en_attente)
   tentatives    Int           @default(0)
   prochainEssai DateTime      @default(now()) // après un échec, l'essai suivant attend de plus en plus longtemps
@@ -674,19 +710,21 @@ model PropositionSoutien {
 }
 
 model Opportunite {
-  id           String            @id @default(cuid())
-  slug         String            @unique
-  titre        String
-  type         String // appel_projets | bourse | residence | concours | formation | autre
-  description  String
-  themes       String[]
-  lien         String?
-  dateLimite   DateTime?
-  statut       StatutOpportunite @default(publiee)
-  publieePar   String?
-  partenaireId String?
-  createdAt    DateTime          @default(now())
-  updatedAt    DateTime          @updatedAt
+  id                 String            @id @default(cuid())
+  slug               String            @unique
+  titre              String
+  type               String // appel_projets | bourse | residence | concours | formation | autre
+  description        String
+  themes             String[]
+  situations         String[]          @default([]) // profils visés (eleve, etudiant, emploi, recherche, entrepreneur) ; vide = tous
+  communautesCiblees String[]          @default([]) // identifiants de communautés visées ; vide = toutes
+  lien               String?
+  dateLimite         DateTime?
+  statut             StatutOpportunite @default(publiee)
+  publieePar         String?
+  partenaireId       String?
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
 
   partenaire Partenaire? @relation(fields: [partenaireId], references: [id], onDelete: SetNull)
 
@@ -741,4 +779,64 @@ model Vote {
 
   @@unique([editionId, categorie, userId])
   @@map("vote")
+}
+
+// ─── Série 17 : suivre, intervenants ────────────────────────────────────────
+// « Suivre cette communauté » : la personne est prévenue par email de ses nouveaux événements.
+model SuiviCommunaute {
+  userId       String
+  communauteId String
+  createdAt    DateTime @default(now())
+
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  communaute Communaute @relation(fields: [communauteId], references: [id], onDelete: Cascade)
+
+  @@id([userId, communauteId])
+  @@index([communauteId])
+  @@map("suivi_communaute")
+}
+
+enum StatutIntervenant {
+  en_attente // consentement demandé par email, profil invisible
+  public
+  refuse
+  retire
+}
+
+// Annuaire des intervenants : profil créé par une communauté ou l'IFT, public seulement après le
+// consentement explicite de l'intervenant (lien reçu par email), retirable à tout moment.
+model Intervenant {
+  id                String            @id @default(cuid())
+  slug              String            @unique
+  nom               String
+  fonction          String? // « Développeuse mobile chez X »
+  bio               String
+  sujets            String[]
+  liens             Json? // { linkedin, github, x, site }
+  email             String
+  statut            StatutIntervenant @default(en_attente)
+  jetonConsentement String?           @unique // empreinte du jeton envoyé par email
+  consentementLe    DateTime?
+  communauteId      String? // communauté qui a créé le profil (null = IFT)
+  creePar           String?
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+
+  communaute Communaute?            @relation(fields: [communauteId], references: [id], onDelete: SetNull)
+  evenements EvenementIntervenant[]
+
+  @@index([statut])
+  @@map("intervenant")
+}
+
+model EvenementIntervenant {
+  evenementId   String
+  intervenantId String
+
+  evenement   Evenement   @relation(fields: [evenementId], references: [id], onDelete: Cascade)
+  intervenant Intervenant @relation(fields: [intervenantId], references: [id], onDelete: Cascade)
+
+  @@id([evenementId, intervenantId])
+  @@index([intervenantId])
+  @@map("evenement_intervenant")
 }

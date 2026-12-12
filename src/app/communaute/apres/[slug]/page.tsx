@@ -9,7 +9,9 @@ import { TYPES_MEDIA } from "@/lib/apres";
 import { jourLong, maintenantMs } from "@/lib/evenements";
 import { exigerRole } from "@/lib/session";
 import { supprimerMedia } from "../actions";
-import { FormulaireBilan, FormulaireCompteRendu, FormulaireMedia } from "../formulaires";
+import { FormulaireBilan, FormulaireCompteRendu, FormulaireEmargement, FormulaireMedia } from "../formulaires";
+import { iaActive } from "@/lib/ia/gemini";
+import { DELAI_EMARGEMENT_JOURS, emargementOuvert } from "@/lib/emargement";
 
 export const metadata: Metadata = { title: "Après l'événement" };
 
@@ -38,6 +40,7 @@ async function Contenu({ params }: Pick<PageProps<"/communaute/apres/[slug]">, "
       slug: true,
       titre: true,
       debut: true,
+      fin: true,
       bilan: true,
       compteRendu: true,
       medias: { orderBy: { ajouteLe: "asc" } },
@@ -75,6 +78,20 @@ async function Contenu({ params }: Pick<PageProps<"/communaute/apres/[slug]">, "
         Les personnes présentes peuvent donner leur avis pendant 30 jours et télécharger leur attestation depuis leur espace.{" "}
         <Link href={`/evenements/${e.slug}`} className="font-bold text-lien">Voir la page publique →</Link>
       </p>
+
+      {iaActive && emargementOuvert(e, maintenantMs()) && (
+        <Carte className="mt-6 p-5">
+          <h2 className="titre text-xl">
+            Feuille d&apos;<em>émargement</em> <span className="etiquette align-middle">papier, lue par l&apos;IA</span>
+          </h2>
+          <p className="mt-2 text-sm text-encre-2">
+            Des participants ont signé une feuille au lieu de montrer leur QR ? Photographie-la : les inscrits retrouvés sont proposés, tu confirmes. Possible jusqu&apos;à {DELAI_EMARGEMENT_JOURS} jours après l&apos;événement.
+          </p>
+          <div className="mt-4">
+            <FormulaireEmargement evenementId={e.id} />
+          </div>
+        </Carte>
+      )}
 
       <Carte className="mt-6 p-5">
         <h2 className="titre text-xl">

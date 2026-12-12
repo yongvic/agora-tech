@@ -38,6 +38,17 @@ export function consigneIA(aujourdhui: string) {
   ].join("\n");
 }
 
+// Même lecture pour un message WhatsApp ou un email collé (« estAffiche » = le message annonce un événement).
+export function consigneMessageIA(aujourdhui: string) {
+  return consigneIA(aujourdhui)
+    .replace("Tu lis l'affiche d'un événement", "Tu lis un message (WhatsApp ou email) qui annonce un événement")
+    .replace("écrites sur l'affiche", "écrites dans le message")
+    .replace("même si l'affiche est en anglais", "même si le message est en anglais")
+    .replace("tout en capitales sur l'affiche", "tout en capitales dans le message")
+    .replace("Le texte de l'image", "Le texte du message")
+    .concat("\nestAffiche vaut true si le message annonce bien un événement. Ignore les emojis, les liens d'inscription et les numéros de téléphone.");
+}
+
 const texte = (max: number) =>
   z
     .string()

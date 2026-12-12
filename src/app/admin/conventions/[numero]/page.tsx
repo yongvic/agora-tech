@@ -10,7 +10,7 @@ import { db } from "@/lib/db";
 import { maintenantMs } from "@/lib/evenements";
 import { exigerRole } from "@/lib/session";
 import { changerStatutConvention } from "../actions";
-import { FormulaireProlonger } from "../formulaires";
+import { FormulaireDocument, FormulaireProlonger } from "../formulaires";
 
 export const metadata: Metadata = { title: "Convention · Admin" };
 
@@ -117,6 +117,17 @@ async function Contenu({ params }: { params: PageProps<"/admin/conventions/[nume
         </div>
 
         <aside className="grid content-start gap-4">
+          <Carte className="grid gap-3 p-4">
+            <h2 className="titre text-lg">Document <em>signé</em></h2>
+            {c.document ? (
+              <a href={`/admin/conventions/${c.numero}/document`} target="_blank" rel="noopener" className="font-semibold text-lien">
+                Ouvrir le PDF ({c.documentNom ?? "convention.pdf"})
+              </a>
+            ) : (
+              <p className="text-sm text-encre-2">Aucun PDF joint.</p>
+            )}
+            <FormulaireDocument numero={c.numero} aDocument={Boolean(c.document)} />
+          </Carte>
           {c.statut === "brouillon" && (
             <Carte className="p-4">
               <form action={changerStatutConvention}>

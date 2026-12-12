@@ -2,9 +2,10 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import { ChoixAffiche } from "@/components/choix-affiche";
+import { CollerMessage } from "@/components/coller-message";
 import type { ChampsAffiche } from "@/lib/ia/champs-affiche";
 import { BoutonPilule, Champ, ChoixThemes, MessageErreur, ZoneTexte } from "@/components/ui";
-import { creerDemande, creneauxPris, envoyerAffiche, type EtatDemande } from "../actions";
+import { creerDemande, creneauxPris, envoyerAffiche, lireMessage, type EtatDemande } from "../actions";
 
 type Option = { id: string; libelle: string };
 type SalleOption = { id: string; nom: string; capacite: number; equipements: string[] };
@@ -98,6 +99,8 @@ export function FormulaireDemande({
           </p>
         </Etape>
       )}
+
+      {affiches.ia && <CollerMessage lire={lireMessage} onChamps={remplirDepuisAffiche} />}
 
       <Etape numero={affiches.stockage ? 2 : 1} titre="Date et salle">
         {communautes.length > 1 ? (

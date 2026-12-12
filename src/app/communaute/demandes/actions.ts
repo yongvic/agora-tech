@@ -8,7 +8,7 @@ import { annulerEvenementPublie, changerStatutDemande, schemaDemande, validerEtP
 import { conflitsSalle, heure, jourCourt, occupationJour, tagEvenement, TAG_EVENEMENTS } from "@/lib/evenements";
 import { exigerRole } from "@/lib/session";
 import { enregistrerAffiche } from "@/lib/affiches";
-import { lireAfficheParIA } from "@/lib/ia/gemini";
+import { lireAfficheParIA, lireMessageParIA } from "@/lib/ia/gemini";
 import type { ChampsAffiche } from "@/lib/ia/champs-affiche";
 import { depasse, MINUTE } from "@/lib/limite";
 import { synchroniserApres } from "@/lib/notion/sync";
@@ -184,4 +184,19 @@ export async function envoyerAffiche(formData: FormData): Promise<ResultatAffich
         ? "Affiche ajoutée. Aucune information lisible : remplis la fiche à la main."
         : "Fiche préremplie depuis l'affiche. Vérifie chaque champ avant d'envoyer.",
   };
+}
+
+// Message WhatsApp ou email collé : l'IA en tire la fiche, comme pour une affiche (rien n'est enregistré).
+export type ResultatMessage = { ok: true; champs: ChampsAffiche; message: string } | { ok: false; message: string };
+export async function lireMessage(formData: FormData): Promise<ResultatMessage> {
+  const { user } = await exigerRole("responsable", "admin_ift");
+  const texte = String(formData.get("message") ?? "").trim();
+  if (texte.length < 20) return { ok: false, message: "Colle le message complet qui annonce l'événement." };
+  if (texte.length > 6000) return { ok: false, message: "Message trop long (6 000 caractères au maximum)." };
+  if (await depasse(`message-ia:${user.id}`, 20, 60 * MINUTE)) return { ok: false, message: "Trop de lectures en une heure. Réessaie plus tard." };
+  const lecture = await lireMessageParIA(texte);
+  if (!lecture) return { ok: false, message: "L'IA n'a pas pu lire ce message pour le moment. Remplis la fiche à la main." };
+  if (!lecture.estAffiche) return { ok: false, message: "Ce message ne semble pas annoncer un événement." };
+  if (Object.keys(lecture.champs).length === 0) return { ok: false, message: "Aucune information utilisable dans ce message." };
+  return { ok: true, champs: lecture.champs, message: "Fiche préremplie depuis le message. Vérifie chaque champ avant d'envoyer." };
 }
