@@ -353,6 +353,25 @@ export function notifierSuiveurs(slug: string) {
   });
 }
 
+// ─── Annuaire des intervenants : demande d'accord (lien personnel, envoi direct) ─
+export function demanderConsentementIntervenant(i: { id: string; nom: string; email: string }, jeton: string, demandeur: string) {
+  return envoyerDirect(
+    i.email,
+    {
+      sujet: "Ta fiche dans l'annuaire des intervenants d'Agora Tech",
+      titre: "Ton accord avant toute publication",
+      paragraphes: [
+        `Bonjour ${prenom(i.nom)},`,
+        `${demandeur} propose de te présenter dans l'annuaire des intervenants d'Agora Tech, le portail des communautés tech de l'Institut français du Togo.`,
+        "Rien n'est publié sans ton accord. Le lien ci-dessous te montre la fiche telle qu'elle apparaîtrait : tu peux l'accepter ou la refuser.",
+        "Garde cet email : le même lien te permet de retirer ta fiche à tout moment. Ton adresse email n'est jamais affichée.",
+      ],
+      bouton: { texte: "Voir ma fiche et répondre", url: `${origineSite()}/intervenants/accord/${jeton}` },
+    },
+    `intervenant:${i.id}:${Date.now()}`,
+  );
+}
+
 // ─── Compte : liens personnels (envoi direct, jamais conservés) ─────────────
 export const DUREE_LIEN_MOT_DE_PASSE_H = 1;
 

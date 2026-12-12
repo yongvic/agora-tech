@@ -19,6 +19,7 @@ import { CompteARebours } from "@/components/compte-a-rebours";
 import { AjoutAgenda } from "@/components/ajout-agenda";
 import { CarteLieu } from "@/components/carte-lieu";
 import { LIEU_IFT } from "@/lib/lieu";
+import { intervenantsEvenement } from "@/lib/intervenants";
 import { origineSite } from "@/lib/site";
 import { BoutonDesinscription, BoutonInscription } from "../boutons";
 
@@ -112,6 +113,9 @@ async function Contenu({ params }: Pick<PageProps<"/evenements/[slug]">, "params
             <p className="mt-3 whitespace-pre-line leading-relaxed">{e.description}</p>
             {e.descriptionEn && <EnAnglais titre={e.titreEn} texte={e.descriptionEn} />}
           </section>
+          <Suspense fallback={null}>
+            <Intervenants evenementId={e.id} />
+          </Suspense>
           {apres && <Apres apres={apres} />}
         </div>
 
@@ -270,6 +274,34 @@ function Apres({ apres }: { apres: DonneesApres }) {
         )}
       </section>
     </>
+  );
+}
+
+// Intervenants de l'annuaire (fiches publiées avec leur accord).
+async function Intervenants({ evenementId }: { evenementId: string }) {
+  const liste = await intervenantsEvenement(evenementId);
+  if (!liste.length) return null;
+  return (
+    <section aria-labelledby="titre-intervenants">
+      <h2 id="titre-intervenants" className="titre text-xl">
+        Les <em>intervenants</em>
+      </h2>
+      <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+        {liste.map((i) => (
+          <li key={i.slug}>
+            <Link href={`/intervenants/${i.slug}`} className="flex items-center gap-3 rounded-carte bg-surface p-3 shadow-carte hover:ring-2 hover:ring-laterite/40">
+              <span aria-hidden className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-bloc font-titre font-extrabold text-sur-bloc">
+                {initiales(i.nom)}
+              </span>
+              <span className="min-w-0">
+                <b className="block">{i.nom}</b>
+                {i.fonction && <span className="block truncate text-sm text-encre-2">{i.fonction}</span>}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

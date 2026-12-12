@@ -269,6 +269,16 @@ async function Contenu() {
         </details>
       )}
 
+      {communautes.some((c) => c.statut === "validee") && (
+        <Link href="/communaute/intervenants" className="flex min-h-11 items-center justify-between gap-3 rounded-carte bg-surface p-4 shadow-carte hover:ring-2 hover:ring-laterite/40">
+          <span>
+            <b className="block">Intervenants</b>
+            <span className="block text-sm text-encre-2">Inviter tes intervenants dans l&apos;annuaire public, avec leur accord</span>
+          </span>
+          <span aria-hidden>→</span>
+        </Link>
+      )}
+
       {communautes.map((c) => (
         <details key={c.id} className="rounded-carte bg-surface p-4 shadow-carte">
           <summary className="min-h-11 cursor-pointer content-center">
