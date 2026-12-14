@@ -21,10 +21,10 @@ const moisAnnee = new Intl.DateTimeFormat("fr-FR", { month: "2-digit", year: "nu
 // U-02 Mon passeport (maquette lot 1 v3) : billet avec QR, puis profil.
 export default function PagePasseport() {
   return (
-    <div className="min-h-screen bg-[#14213d] bg-[radial-gradient(320px_240px_at_85%_5%,rgb(226_87_43/.35),transparent_70%)] px-5 py-6 text-[#f7f3ec]">
+    <div className="min-h-screen bg-bloc bg-[radial-gradient(320px_240px_at_85%_5%,rgb(3_152_217/.35),transparent_70%)] px-5 py-6 text-white">
       <div className="mx-auto flex max-w-md items-center justify-between">
-        <Link href="/mon-espace" className="inline-flex min-h-11 items-center text-sm font-bold text-[#f2915f]">← Mes événements</Link>
-        <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#f7f3ec]/70">Mon passeport</span>
+        <Link href="/mon-espace" className="inline-flex min-h-11 items-center text-sm font-bold text-laterite-vif">← Mes événements</Link>
+        <span className="font-mono text-xs font-semibold uppercase tracking-wider text-white/70">Mon passeport</span>
       </div>
       <Suspense fallback={<div className="mx-auto mt-6 max-w-md"><Chargement lignes={2} /></div>}>
         <Contenu />
@@ -56,32 +56,32 @@ async function Contenu() {
   return (
     <div className="mx-auto mt-5 grid max-w-md gap-5">
       <MiseEnCacheHorsLigne />
-      <div className="relative overflow-hidden rounded-[26px] bg-white text-[#14213d] shadow-[0_30px_60px_rgb(0_0_0/.35)]">
-        <div aria-hidden className="h-[5px] bg-gradient-to-r from-[#c2410c] via-[#e2572b] to-[#3a5ba5]" />
+      <div className="relative overflow-hidden rounded-[26px] bg-white text-[#161519] shadow-[0_30px_60px_rgb(0_0_0/.35)]">
+        <div aria-hidden className="h-[5px] bg-gradient-to-r from-action via-ciel to-ift" />
         <div className="flex items-center justify-between px-6 pt-5">
           <span role="img" aria-label="Agora Tech">
             <LogoAgora className="h-9" />
           </span>
-          <span className="font-mono text-xs text-[#5b6476]">{numeroPasseport(passeport.id)}</span>
+          <span className="font-mono text-xs text-[#626262]">{numeroPasseport(passeport.id)}</span>
         </div>
         <h1 className="px-6 pt-3 font-titre text-3xl leading-none font-extrabold uppercase">{user.name}</h1>
-        <p className="px-6 pt-1.5 pb-4 font-mono text-xs uppercase text-[#5b6476]">
+        <p className="px-6 pt-1.5 pb-4 font-mono text-xs uppercase text-[#626262]">
           Membre depuis {moisAnnee.format(passeport.createdAt)} · {presences} présence{presences > 1 ? "s" : ""}
         </p>
-        <div className="relative mx-6 border-t-[1.5px] border-dashed border-[#e3dccf]">
-          <span aria-hidden className="absolute -top-[13px] -left-[37px] h-[26px] w-[26px] rounded-full bg-[#14213d]" />
-          <span aria-hidden className="absolute -top-[13px] -right-[37px] h-[26px] w-[26px] rounded-full bg-[#14213d]" />
+        <div className="relative mx-6 border-t-[1.5px] border-dashed border-[#dfe4ed]">
+          <span aria-hidden className="absolute -top-[13px] -left-[37px] h-[26px] w-[26px] rounded-full bg-bloc" />
+          <span aria-hidden className="absolute -top-[13px] -right-[37px] h-[26px] w-[26px] rounded-full bg-bloc" />
         </div>
         {/* SVG généré par le serveur à partir du jeton du passeport (aucune donnée saisie par un tiers). */}
         <div className="px-12 pt-5 pb-2 [&_svg]:h-auto [&_svg]:w-full" role="img" aria-label="QR code de ton passeport" dangerouslySetInnerHTML={{ __html: svg }} />
-        <p className="px-6 pb-5 text-center font-mono text-xs text-[#5b6476]">À présenter à l&apos;entrée · monte la luminosité</p>
+        <p className="px-6 pb-5 text-center font-mono text-xs text-[#626262]">À présenter à l&apos;entrée · monte la luminosité</p>
       </div>
 
       {prochaine && (
-        <div className="rounded-[20px] border border-[#f7f3ec]/15 bg-[#f7f3ec]/5 p-4">
-          <p className="font-mono text-xs font-semibold uppercase text-[#f2915f]">Prochain événement</p>
+        <div className="rounded-[20px] border border-white/15 bg-white/5 p-4">
+          <p className="font-mono text-xs font-semibold uppercase text-laterite-vif">Prochain événement</p>
           <b className="mt-1 block font-titre text-lg leading-tight font-bold uppercase">{prochaine.evenement.titre}</b>
-          <p className="mt-1 font-mono text-xs uppercase text-[#f7f3ec]/70">
+          <p className="mt-1 font-mono text-xs uppercase text-white/70">
             {jourCourt(prochaine.evenement.debut)} · {heure(prochaine.evenement.debut)} · {prochaine.evenement.salle?.nom ?? "IFT"}
           </p>
         </div>
@@ -121,7 +121,7 @@ async function Contenu() {
       </Carte>
 
       <form action={nouveauQr} className="text-center">
-        <button type="submit" className="min-h-10 text-xs font-semibold text-[#f7f3ec]/70 underline-offset-4 hover:underline">
+        <button type="submit" className="min-h-10 text-xs font-semibold text-white/70 underline-offset-4 hover:underline">
           Mon QR a circulé (capture d&apos;écran partagée) : en générer un nouveau
         </button>
       </form>

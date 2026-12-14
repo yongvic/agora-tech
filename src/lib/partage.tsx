@@ -40,19 +40,19 @@ export async function afficheEvenement(slug: string, format: "paysage" | "portra
           flexDirection: "column",
           justifyContent: "space-between",
           padding: format === "story" ? "160px 90px" : portrait ? 90 : 64,
-          background: "#14213D",
+          background: "#11455F",
           backgroundImage: "radial-gradient(circle at 85% 10%, rgba(226,87,43,0.55), transparent 45%), radial-gradient(circle at 10% 95%, rgba(58,91,165,0.6), transparent 45%)",
-          color: "#F7F3EC",
+          color: "#FFFFFF",
           fontFamily: "Barlow",
         }}
       >
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: portrait ? 40 : 32, letterSpacing: 2, fontFamily: "Barlow Condensed", fontWeight: 600 }}>
           {/* eslint-disable-next-line @next/next/no-img-element -- image générée par next/og */}
-          <img src={logoDataUri("#F7F3EC")} alt="Agora Tech" height={portrait ? 64 : 50} width={Math.round(((portrait ? 64 : 50) * LOGO.largeur) / LOGO.hauteur)} />
+          <img src={logoDataUri("#FFFFFF")} alt="Agora Tech" height={portrait ? 64 : 50} width={Math.round(((portrait ? 64 : 50) * LOGO.largeur) / LOGO.hauteur)} />
           <div style={{ display: "flex", opacity: 0.75 }}>{e.format.toUpperCase()}</div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: portrait ? 28 : 18 }}>
-          <div style={{ display: "flex", fontSize: portrait ? 40 : 30, color: "#F2915F", fontWeight: 600 }}>{e.communaute.nom}</div>
+          <div style={{ display: "flex", fontSize: portrait ? 40 : 30, color: "#91DAFF", fontWeight: 600 }}>{e.communaute.nom}</div>
           <div style={{ display: "flex", fontFamily: "Barlow Condensed", fontSize: portrait ? 120 : 84, fontWeight: 800, lineHeight: 0.95, textTransform: "uppercase" }}>{titre}</div>
           <div style={{ display: "flex", fontSize: portrait ? 42 : 32, opacity: 0.9 }}>
             {jourLong(e.debut)} · {heure(e.debut)}
@@ -61,7 +61,7 @@ export async function afficheEvenement(slug: string, format: "paysage" | "portra
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: portrait ? 32 : 24, opacity: 0.85 }}>
           <div style={{ display: "flex", flexShrink: 1, paddingRight: 24 }}>{e.salle ? `${e.salle.nom} · ` : ""}Institut français du Togo, Lomé</div>
           {/* Un événement annulé ne doit pas circuler comme une invitation. */}
-          <div style={{ display: "flex", background: e.statut === "annule" ? "#991B1B" : "#C2410C", color: "#fff", borderRadius: 999, padding: portrait ? "18px 34px" : "12px 24px", fontWeight: 600, flexShrink: 0, whiteSpace: "nowrap" }}>
+          <div style={{ display: "flex", background: e.statut === "annule" ? "#991B1B" : "#1E73BE", color: "#fff", borderRadius: 999, padding: portrait ? "18px 34px" : "12px 24px", fontWeight: 600, flexShrink: 0, whiteSpace: "nowrap" }}>
             {e.statut === "annule" ? "Événement annulé" : "Inscription gratuite"}
           </div>
         </div>
@@ -69,7 +69,7 @@ export async function afficheEvenement(slug: string, format: "paysage" | "portra
   );
   return new ImageResponse(
     avecAffiche ? (
-      <div style={{ width: "100%", height: "100%", display: "flex", background: "#14213D" }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", background: "#11455F" }}>
         {texte}
         {/* eslint-disable-next-line @next/next/no-img-element -- rendu en image par next/og, pas dans une page */}
         <img src={e.affiche!} alt="" width={470} height={taille.height} style={{ width: 470, height: taille.height, objectFit: "cover" }} />

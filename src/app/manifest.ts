@@ -8,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Les événements des communautés tech de Lomé, ton passeport et ton QR d'entrée.",
     start_url: "/mon-espace",
     display: "standalone",
-    background_color: "#14213D",
-    theme_color: "#14213D",
+    background_color: "#11455F",
+    theme_color: "#11455F",
     lang: "fr",
     // Fabriquées par scripts/icones.mjs à partir du symbole d'Agora Tech.
     icons: [

@@ -66,7 +66,7 @@ function pageHorsLigne() {
   return new Response(
     `<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hors ligne · Agora Tech</title>
-<body style="font-family:Arial,sans-serif;background:#14213D;color:#F7F3EC;padding:32px;line-height:1.5">
+<body style="font-family:Arial,sans-serif;background:#11455F;color:#FFFFFF;padding:32px;line-height:1.5">
 <h1 style="font-size:24px">Pas de réseau</h1>
 <p>Cette page n'a pas encore été ouverte sur ce téléphone avec du réseau. Ouvre-la une fois connecté·e : elle restera ensuite disponible hors ligne.</p>
 </body></html>`,

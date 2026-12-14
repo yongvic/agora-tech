@@ -272,27 +272,27 @@ export function EcranCheckin({ evenementId, titre }: { evenementId: string; titr
           {enLigne ? "En ligne" : "Hors ligne"} · {file.length} en attente d&apos;envoi
         </span>
         {!liste && (
-          <span role="status" className="text-sm text-[#f7f3ec]/80">
+          <span role="status" className="text-sm text-white/80">
             {chargement ? "Téléchargement de la liste des inscrits…" : "Liste des inscrits absente : ouvre cette page avec du réseau, puis elle restera sur le téléphone."}
           </span>
         )}
       </div>
 
       <div>
-        <p className="font-mono text-xs uppercase text-[#f7f3ec]/60">Check-in · {titre}</p>
+        <p className="font-mono text-xs uppercase text-white/60">Check-in · {titre}</p>
         <p className="mt-1 flex items-baseline gap-2">
           <b className="font-titre text-4xl font-extrabold">{liste ? liste.presents : "…"}</b>
-          <span className="font-mono text-xs uppercase text-[#f7f3ec]/75">{liste ? `présents · ${liste.confirmes} inscrits` : "présents"}</span>
+          <span className="font-mono text-xs uppercase text-white/75">{liste ? `présents · ${liste.confirmes} inscrits` : "présents"}</span>
         </p>
-        <div className="mt-2 h-1 overflow-hidden rounded-full bg-[#f7f3ec]/15">
-          <div className="h-full rounded-full bg-[#f2915f]" style={{ width: `${liste?.confirmes ? Math.min(100, (liste.presents / liste.confirmes) * 100) : 0}%` }} />
+        <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/15">
+          <div className="h-full rounded-full bg-laterite-vif" style={{ width: `${liste?.confirmes ? Math.min(100, (liste.presents / liste.confirmes) * 100) : 0}%` }} />
         </div>
       </div>
 
-      <div className="relative grid aspect-square max-h-[320px] w-full place-items-center overflow-hidden rounded-[28px] bg-[#111a2e]">
+      <div className="relative grid aspect-square max-h-[320px] w-full place-items-center overflow-hidden rounded-[28px] bg-[#191f23]">
         <video ref={video} playsInline muted className={`absolute inset-0 h-full w-full object-cover ${camera ? "" : "hidden"}`} />
         <canvas ref={toile} className="hidden" />
-        <span aria-hidden className="pointer-events-none absolute inset-6 rounded-[22px] border-[5px] border-[#f2915f]/80 [mask:linear-gradient(#000_0_0)_top/100%_28%_no-repeat,linear-gradient(#000_0_0)_bottom/100%_28%_no-repeat]" />
+        <span aria-hidden className="pointer-events-none absolute inset-6 rounded-[22px] border-[5px] border-laterite-vif/80 [mask:linear-gradient(#000_0_0)_top/100%_28%_no-repeat,linear-gradient(#000_0_0)_bottom/100%_28%_no-repeat]" />
         {!camera && (
           <button type="button" onClick={() => setCamera(true)} className="relative z-10 min-h-12 rounded-full bg-laterite px-6 font-bold text-white">
             Activer la caméra
@@ -302,13 +302,13 @@ export function EcranCheckin({ evenementId, titre }: { evenementId: string; titr
       {erreurCamera && <p className="text-sm text-[#fcd9a8]">{erreurCamera}</p>}
 
       {retour && (
-        <div role="status" aria-live="assertive" className={`rounded-[20px] border-l-[6px] bg-white p-4 text-[#14213d] ${couleurRetour[retour.ton]}`}>
+        <div role="status" aria-live="assertive" className={`rounded-[20px] border-l-[6px] bg-white p-4 text-[#161519] ${couleurRetour[retour.ton]}`}>
           <b className="block">{retour.titre}</b>
-          {retour.detail && <span className="font-mono text-xs uppercase text-[#5b6476]">{retour.detail}</span>}
+          {retour.detail && <span className="font-mono text-xs uppercase text-[#626262]">{retour.detail}</span>}
         </div>
       )}
 
-      <details className="rounded-[20px] bg-[#f7f3ec]/8 p-4">
+      <details className="rounded-[20px] bg-white/8 p-4">
         <summary className="cursor-pointer font-bold">Chercher un inscrit par son nom</summary>
         <input
           type="search"
@@ -316,11 +316,11 @@ export function EcranCheckin({ evenementId, titre }: { evenementId: string; titr
           onChange={(e) => setRecherche(e.target.value)}
           placeholder="2 lettres minimum"
           aria-label="Nom de l'inscrit"
-          className="mt-3 min-h-11 w-full rounded-xl bg-white px-3 text-[#14213d]"
+          className="mt-3 min-h-11 w-full rounded-xl bg-white px-3 text-[#161519]"
         />
         <ul className="mt-2 grid gap-1.5">
           {filtres.map((p) => (
-            <li key={p.h} className="flex items-center justify-between gap-2 rounded-xl bg-[#f7f3ec]/8 px-3 py-2">
+            <li key={p.h} className="flex items-center justify-between gap-2 rounded-xl bg-white/8 px-3 py-2">
               <span>
                 {p.n}
                 {p.s === "en_attente" && <span className="ml-2 font-mono text-xs uppercase text-[#fcd9a8]">attente</span>}
@@ -345,20 +345,20 @@ export function EcranCheckin({ evenementId, titre }: { evenementId: string; titr
         </ul>
       </details>
 
-      <details className="rounded-[20px] bg-[#f7f3ec]/8 p-4">
+      <details className="rounded-[20px] bg-white/8 p-4">
         <summary className="cursor-pointer font-bold">
           + Passeport express (personne sans passeport)
           {typeof liste?.expressRestants === "number" && (
-            <span className="ml-2 font-mono text-xs font-normal uppercase text-[#f7f3ec]/65">{liste.expressRestants} restant(s)</span>
+            <span className="ml-2 font-mono text-xs font-normal uppercase text-white/65">{liste.expressRestants} restant(s)</span>
           )}
         </summary>
-        <p className="mt-2 text-xs text-[#f7f3ec]/70">
+        <p className="mt-2 text-xs text-white/70">
           Nombre limité par événement. Si possible, la personne crée elle-même son passeport sur son téléphone : c&apos;est plus fiable.
         </p>
         <form action={envoyerExpress} className="mt-3 grid gap-2">
-          <input name="nom" placeholder="Nom complet" aria-label="Nom complet" className="min-h-11 rounded-xl bg-white px-3 text-[#14213d]" />
-          <input name="email" type="email" placeholder="Email" aria-label="Email" className="min-h-11 rounded-xl bg-white px-3 text-[#14213d]" />
-          <input name="telephone" type="tel" inputMode="tel" placeholder="+228 90 00 00 00" aria-label="Téléphone" className="min-h-11 rounded-xl bg-white px-3 text-[#14213d]" />
+          <input name="nom" placeholder="Nom complet" aria-label="Nom complet" className="min-h-11 rounded-xl bg-white px-3 text-[#161519]" />
+          <input name="email" type="email" placeholder="Email" aria-label="Email" className="min-h-11 rounded-xl bg-white px-3 text-[#161519]" />
+          <input name="telephone" type="tel" inputMode="tel" placeholder="+228 90 00 00 00" aria-label="Téléphone" className="min-h-11 rounded-xl bg-white px-3 text-[#161519]" />
           <label className="flex items-start gap-2 text-sm">
             <input type="checkbox" name="accord" className="mt-0.5 h-5 w-5 accent-laterite" />
             La personne accepte qu&apos;Agora Tech garde ces informations (passeport, impact).
@@ -370,7 +370,7 @@ export function EcranCheckin({ evenementId, titre }: { evenementId: string; titr
       </details>
 
       {file.length > 0 && (
-        <button type="button" onClick={synchroniser} className="min-h-11 rounded-full bg-[#f7f3ec]/10 px-4 text-sm font-bold">
+        <button type="button" onClick={synchroniser} className="min-h-11 rounded-full bg-white/10 px-4 text-sm font-bold">
           Envoyer maintenant ({file.length})
         </button>
       )}
@@ -385,7 +385,7 @@ export function EcranCheckin({ evenementId, titre }: { evenementId: string; titr
           localStorage.removeItem(cleFile);
           router.push("/communaute");
         }}
-        className="min-h-11 rounded-full border border-[#f7f3ec]/25 px-4 text-sm font-bold"
+        className="min-h-11 rounded-full border border-white/25 px-4 text-sm font-bold"
       >
         {file.length > 0 ? `Terminer et effacer (${file.length} non envoyée${file.length > 1 ? "s" : ""})` : "Terminer le check-in et effacer la liste du téléphone"}
       </button>

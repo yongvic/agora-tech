@@ -1,64 +1,51 @@
 @import "tailwindcss";
 
-/* Système visuel Agora Tech (voir ECRANS.md, sections 5.2 à 5.5).
-   Couleurs : latérite (Agora Tech), bleu IFT, encre, crème.
-   Polices : Barlow Condensed (titres, grands chiffres), Barlow (texte), monospace système (étiquettes, données). */
-
+/* Palette IFT (design-system.md, §2). Les classes historiques « laterite »
+   restent l'accent d'action pour ne pas modifier les composants existants. */
 :root {
-  --laterite: #c2410c;
-  --laterite-vif: #e2572b;
-  --laterite-doux: #fbe9df;
-  --ift: #3a5ba5;
-  --ift-doux: #e6ecf7;
-  --encre: #14213d;
-  --encre-2: #5b6476;
-  --fond: #f7f3ec;
-  --surface: #ffffff;
-  --trait: #ece5da;
-  --bloc: #14213d;
-  --sur-bloc: #f7f3ec;
-  --succes: #15803d;
-  --alerte: #b45309;
-  --alerte-doux: #fdf0dc;
-  --danger: #b91c1c;
-  --danger-doux: #fbe7e7;
-  --lien: #c2410c;
-  --accent-titre: #c2410c;
+  color-scheme: light dark;
+  --ift: #1e73be;
+  --ift-ciel: #0398d9;
+  --ift-rouge: #dd3333;
+  --ift-jaune: #eeee22;
+  --laterite: #1e73be;
+  --laterite-vif: #91daff;
+  --laterite-doux: light-dark(#e7f3ff, #16344a);
+  --ift-doux: light-dark(#e7f3ff, #16344a);
+  --encre: light-dark(#161519, #ffffff);
+  --titre: light-dark(#111013, #ffffff);
+  --encre-2: light-dark(#626262, #bdc8d1);
+  --fond: light-dark(#f5f7fd, #111111);
+  --surface: light-dark(#ffffff, #191f23);
+  --trait: light-dark(#dfe4ed, #38444d);
+  --bloc: #11455f;
+  --sur-bloc: #ffffff;
+  --succes: light-dark(#08794f, #00d084);
+  --alerte: light-dark(#865800, #eeee22);
+  --alerte-doux: light-dark(#fffbcf, #383413);
+  --danger: #cf2e2e;
+  --danger-doux: light-dark(#ffeded, #402226);
+  --lien: light-dark(#0f6dbf, #88ccff);
+  --accent-titre: light-dark(var(--ift), var(--laterite-vif));
 }
 
-/* Mode sombre : suit l'appareil (« Auto »), ou le choix fait avec le bouton (data-theme sur <html>). */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --laterite-doux: #3b2418;
-    --ift-doux: #1c2742;
-    --encre: #f3eee6;
-    --encre-2: #aeb4c2;
-    --fond: #0d1422;
-    --surface: #172036;
-    --trait: #26304a;
-    --bloc: #1c2945;
-    --alerte-doux: #3a2a12;
-    --danger-doux: #3a1616;
-    --lien: #f2915f;
-    --accent-titre: #e8682f;
-  }
+/* Sans choix explicite, le navigateur suit le thème de l'appareil. */
+:root[data-theme="light"] {
+  color-scheme: light;
 }
 :root[data-theme="dark"] {
-  --laterite-doux: #3b2418;
-  --ift-doux: #1c2742;
-  --encre: #f3eee6;
-  --encre-2: #aeb4c2;
-  --fond: #0d1422;
-  --surface: #172036;
-  --trait: #26304a;
-  --bloc: #1c2945;
-  --alerte-doux: #3a2a12;
-  --danger-doux: #3a1616;
-  --lien: #f2915f;
-  --accent-titre: #e8682f;
+  color-scheme: dark;
 }
 
 @theme inline {
+  --color-action: var(--laterite);
+  --text-color-danger: light-dark(var(--danger), #ff9898);
+  --text-color-laterite: var(--lien);
+  --text-color-ift: var(--lien);
+  --color-titre: var(--titre);
+  --color-accent: var(--accent-titre);
+  --color-ciel: var(--ift-ciel);
+  --color-soleil: var(--ift-jaune);
   --color-laterite: var(--laterite);
   --color-laterite-vif: var(--laterite-vif);
   --color-laterite-doux: var(--laterite-doux);
@@ -83,8 +70,9 @@
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 
   --radius-carte: 18px;
-  --shadow-carte: 0 1px 2px rgb(20 33 61 / 0.05), 0 6px 18px rgb(20 33 61 / 0.06);
-  --shadow-haute: 0 2px 6px rgb(20 33 61 / 0.08), 0 18px 40px rgb(20 33 61 / 0.12);
+  --shadow-carte: 0 1px 2px rgb(17 16 19 / 0.05), 0 6px 18px rgb(17 16 19 / 0.06);
+  --shadow-haute: 0 2px 6px rgb(17 16 19 / 0.08), 0 18px 40px rgb(17 16 19 / 0.12);
+  --shadow-action: 0 8px 20px rgb(30 115 190 / 0.28);
 }
 
 body {
@@ -102,7 +90,6 @@ body {
 }
 .titre em {
   font-style: normal;
-  /* Fond clair : latérite foncée (4,7:1, lisible aussi sur les titres moyens). Fond sombre : latérite vive. */
   color: var(--accent-titre);
 }
 .bg-bloc .titre em {
@@ -128,7 +115,7 @@ body {
 }
 
 :focus-visible {
-  outline: 3px solid var(--ift);
+  outline: 3px solid var(--lien);
   outline-offset: 2px;
 }
 
@@ -202,8 +189,10 @@ body {
   animation-delay: var(--delai, 0s);
 }
 
-/* Boutons pilule : soulèvement au survol, enfoncement à l'appui, flèche qui avance, reflet qui passe. */
-.bouton-anime {
+/* Boutons pilule : soulèvement au survol, enfoncement à l'appui, flèche qui avance, reflet qui passe.
+   Le second sélecteur couvre les boutons d'action qui n'utilisent pas encore la classe. */
+.bouton-anime,
+:is(a, button).rounded-full:is(.bg-laterite, .bg-ift, .bg-action) {
   position: relative;
   overflow: hidden;
   transition:
@@ -211,7 +200,8 @@ body {
     box-shadow 0.2s ease,
     background-color 0.2s ease;
 }
-.bouton-anime::after {
+.bouton-anime::after,
+:is(a, button).rounded-full:is(.bg-laterite, .bg-ift, .bg-action)::after {
   content: "";
   position: absolute;
   inset: 0 auto 0 0;
@@ -220,13 +210,16 @@ body {
   transform: translateX(-120%) skewX(-20deg);
   pointer-events: none;
 }
-.bouton-anime:hover {
+.bouton-anime:hover,
+:is(a, button).rounded-full:is(.bg-laterite, .bg-ift, .bg-action):hover {
   transform: translateY(-2px);
 }
-.bouton-anime:hover::after {
+.bouton-anime:hover::after,
+:is(a, button).rounded-full:is(.bg-laterite, .bg-ift, .bg-action):hover::after {
   animation: reflet 0.8s ease;
 }
-.bouton-anime:active {
+.bouton-anime:active,
+:is(a, button).rounded-full:is(.bg-laterite, .bg-ift, .bg-action):active {
   transform: translateY(0) scale(0.97);
 }
 .bouton-anime .fleche {
@@ -243,7 +236,9 @@ body {
     transform: none;
   }
   .bouton-anime:hover,
-  .bouton-anime:active {
+  .bouton-anime:active,
+  :is(a, button).rounded-full:is(.bg-laterite, .bg-ift, .bg-action):hover,
+  :is(a, button).rounded-full:is(.bg-laterite, .bg-ift, .bg-action):active {
     transform: none;
   }
 }

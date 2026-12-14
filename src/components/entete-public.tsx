@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { BarreBas, LienEntete } from "@/components/navigation";
 import { BoutonTheme } from "@/components/theme";
-import { Logo } from "@/components/ui";
+import { LienPilule, Logo } from "@/components/ui";
 import { ACCUEIL_PAR_ROLE, estRole } from "@/lib/roles";
 import { lireSession } from "@/lib/session";
 
@@ -22,11 +22,8 @@ async function destinationEspace() {
 // Lien « Se connecter » ou « Mon espace » selon la session (lue à chaque requête, d'où le Suspense).
 export async function LienCompte({ surBloc = true, pilule = false }: { surBloc?: boolean; pilule?: boolean }) {
   const d = await destinationEspace();
-  const style = pilule
-    ? "bouton-anime bg-laterite px-5 font-bold text-white shadow-[0_8px_20px_rgb(194_65_12/.25)]"
-    : surBloc
-      ? "bg-sur-bloc/10 hover:bg-sur-bloc/20"
-      : "border-[1.5px] border-trait bg-surface";
+  if (pilule) return <LienPilule href={d.href}>{d.connecte ? "Mon espace" : "Se connecter"}</LienPilule>;
+  const style = surBloc ? "bg-sur-bloc/10 hover:bg-sur-bloc/20" : "border-[1.5px] border-trait bg-surface";
   return (
     <Link href={d.href} className={`inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-4 ${style}`}>
       {d.connecte ? "Mon espace" : "Se connecter"}

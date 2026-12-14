@@ -64,7 +64,7 @@ async function Vitrine({ params }: Pick<PageProps<"/communautes/[slug]">, "param
     <main className="flex-1">
       <div
         aria-hidden
-        className="h-44 rounded-b-[34px] bg-bloc bg-[radial-gradient(260px_180px_at_80%_30%,rgb(226_87_43/.5),transparent_70%),radial-gradient(240px_200px_at_15%_90%,rgb(58_91_165/.6),transparent_70%)] sm:h-56"
+        className="h-44 rounded-b-[34px] bg-bloc bg-[radial-gradient(260px_180px_at_80%_30%,rgb(3_152_217/.5),transparent_70%),radial-gradient(240px_200px_at_15%_90%,rgb(30_115_190/.6),transparent_70%)] sm:h-56"
       />
       <div className="mx-auto w-full max-w-5xl px-5 sm:px-10">
         <div className="-mt-12 rounded-[30px] border-4 border-fond inline-block">

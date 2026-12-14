@@ -52,7 +52,7 @@ async function Contenu({ params }: Pick<PageProps<"/evenements/[slug]">, "params
 
   return (
     <main className="flex-1">
-      <div className="rounded-b-[34px] bg-bloc bg-[radial-gradient(300px_200px_at_80%_20%,rgb(226_87_43/.5),transparent_70%),radial-gradient(260px_220px_at_10%_100%,rgb(58_91_165/.6),transparent_70%)] px-5 pt-6 pb-20 text-sur-bloc sm:px-10 sm:pt-10 sm:pb-24">
+      <div className="rounded-b-[34px] bg-bloc bg-[radial-gradient(300px_200px_at_80%_20%,rgb(3_152_217/.5),transparent_70%),radial-gradient(260px_220px_at_10%_100%,rgb(30_115_190/.6),transparent_70%)] px-5 pt-6 pb-20 text-sur-bloc sm:px-10 sm:pt-10 sm:pb-24">
         <div className="mx-auto max-w-5xl">
           <p className="etiquette !text-sur-bloc/70">
             {e.format} · {e.themes.join(" · ")}

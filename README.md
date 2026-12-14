@@ -103,4 +103,11 @@ Code open source sous licence MIT (voir `LICENSE`).
 
 ## Logo
 
-Source unique : `src/lib/marque.ts` (symbole orange #FF3D00, lettres de la couleur du texte). Fichiers prêts à l'emploi dans `marque/` (`logo-fond-sombre.svg`, `logo-fond-clair.svg`, `symbole.svg`), régénérés par `node scripts/marque.mjs`. Icônes du site : `node scripts/icones.mjs`.
+Source unique : `src/lib/marque.ts` (symbole bleu IFT #1E73BE, lettres de la couleur du texte). Fichiers prêts à l'emploi dans `marque/` (`logo-fond-sombre.svg`, `logo-fond-clair.svg`, `symbole.svg`), régénérés par `node scripts/marque.mjs`. Icônes du site : `node scripts/icones.mjs`.
+
+## Photographies de l’accueil
+
+Photos d’illustration, et non des prises de vue à l’IFT. Pour les remplacer, conserver les noms de fichiers et le format paysage 3:2.
+
+- `public/rencontres.webp` : [photo](https://images.unsplash.com/photo-1531482615713-2afd69097998) sous [licence Unsplash](https://unsplash.com/license).
+- `public/atelier.webp` : [Zeal Creative Studios, atelier à Accra](https://www.pexels.com/photo/focused-students-in-it-workshop-in-accra-33920044/), [licence Pexels](https://www.pexels.com/license/).

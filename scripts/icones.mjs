@@ -1,26 +1,24 @@
 // Fabrique les icônes du site à partir du symbole d'Agora Tech (src/lib/marque.ts) :
 //   src/app/icon.svg       onglet du navigateur (symbole seul, fond transparent)
 //   src/app/favicon.ico    anciens navigateurs (16, 32 et 48 px)
-//   src/app/apple-icon.png écran d'accueil iPhone (180 px, fond bleu nuit)
+//   src/app/apple-icon.png écran d'accueil iPhone (180 px, fond clair)
 //   public/icone.svg, public/icone-192.png, public/icone-512.png, public/icone-masquable.png  application installée
 // Usage : node scripts/icones.mjs (à relancer seulement si le symbole change).
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { createElement as h } from "react";
 import { ImageResponse } from "next/og.js";
+import { COULEUR_MARQUE, SYMBOLE } from "../src/lib/marque.ts";
 
 const racine = join(import.meta.dirname, "..");
-const source = await import("node:fs/promises").then((fs) => fs.readFile(join(racine, "src/lib/marque.ts"), "utf8"));
-const d = /SYMBOLE = \{[^}]*d: "([^"]+)"/.exec(source)[1];
-const ORANGE = "#FF3D00";
-const NUIT = "#14213D";
+const FOND = "#F5F7FD";
 // Symbole centré dans un carré (433 × 387 → 433 × 433), avec une marge en pourcentage du côté.
 const carre = (marge, fond, arrondi = 0) => {
   const cote = 433 / (1 - 2 * marge);
   const x = (cote - 433) / 2;
   const y = (cote - 387) / 2;
   const f = fond ? `<rect width="${cote}" height="${cote}" rx="${cote * arrondi}" fill="${fond}"/>` : "";
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${cote.toFixed(1)} ${cote.toFixed(1)}">${f}<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" d="${d}" fill="${ORANGE}"/></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${cote.toFixed(1)} ${cote.toFixed(1)}">${f}<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" d="${SYMBOLE.d}" fill="${COULEUR_MARQUE}"/></svg>`;
 };
 const png = async (svg, taille) => {
   const uri = `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
@@ -29,12 +27,12 @@ const png = async (svg, taille) => {
 };
 
 await writeFile(join(racine, "src/app/icon.svg"), carre(0.02));
-await writeFile(join(racine, "public/icone.svg"), carre(0.18, NUIT, 0.22));
-await writeFile(join(racine, "src/app/apple-icon.png"), await png(carre(0.16, NUIT), 180));
-await writeFile(join(racine, "public/icone-192.png"), await png(carre(0.16, NUIT, 0.22), 192));
-await writeFile(join(racine, "public/icone-512.png"), await png(carre(0.16, NUIT, 0.22), 512));
+await writeFile(join(racine, "public/icone.svg"), carre(0.18, FOND, 0.22));
+await writeFile(join(racine, "src/app/apple-icon.png"), await png(carre(0.16, FOND), 180));
+await writeFile(join(racine, "public/icone-192.png"), await png(carre(0.16, FOND, 0.22), 192));
+await writeFile(join(racine, "public/icone-512.png"), await png(carre(0.16, FOND, 0.22), 512));
 // Masquable : le système découpe un cercle ou une goutte, le symbole doit rester dans les 80 % du centre.
-await writeFile(join(racine, "public/icone-masquable.png"), await png(carre(0.26, NUIT), 512));
+await writeFile(join(racine, "public/icone-masquable.png"), await png(carre(0.26, FOND), 512));
 
 // favicon.ico : conteneur ICO avec des images PNG (accepté par tous les navigateurs actuels).
 const tailles = [16, 32, 48];

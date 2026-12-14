@@ -2,7 +2,7 @@ import "server-only";
 import { PDFDocument, rgb } from "pdf-lib";
 
 export const encre = rgb(0x14 / 255, 0x21 / 255, 0x3d / 255);
-export const laterite = rgb(0xc2 / 255, 0x41 / 255, 0x0c / 255);
+export const laterite = rgb(0x1e / 255, 0x73 / 255, 0xbe / 255);
 export const gris = rgb(0x5b / 255, 0x64 / 255, 0x76 / 255);
 
 // Les polices de base des PDF ne connaissent pas certaines lettres (éwé : ɖ ɛ ɔ ŋ ƒ ʋ ɣ...).

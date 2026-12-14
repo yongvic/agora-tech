@@ -20,7 +20,7 @@ export function Decisions({ id, debutDefaut, finDefaut, conflit }: { id: string;
         <button
           type="submit"
           disabled={pValider || conflit}
-          className="min-h-12 w-full rounded-full bg-laterite px-5 font-bold text-white shadow-[0_8px_20px_rgb(194_65_12/.28)] disabled:opacity-50"
+          className="min-h-12 w-full rounded-full bg-laterite px-5 font-bold text-white shadow-action disabled:opacity-50"
         >
           {pValider ? "Validation…" : "Valider et publier"}
         </button>

@@ -7,7 +7,7 @@ export default function MiseEnPageAuth({ children }: LayoutProps<"/">) {
       <aside className="relative hidden overflow-hidden bg-bloc p-12 text-sur-bloc lg:flex lg:flex-col lg:justify-between">
         <div
           aria-hidden
-          className="absolute -right-24 -top-24 h-96 w-96 rounded-full bg-[radial-gradient(circle,rgb(226_87_43/.45),transparent_70%)]"
+          className="absolute -right-24 -top-24 h-96 w-96 rounded-full bg-[radial-gradient(circle,rgb(3_152_217/.45),transparent_70%)]"
         />
         <Logo surBloc />
         <div className="relative">

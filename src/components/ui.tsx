@@ -1,13 +1,13 @@
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
-import { LOGO, ORANGE_MARQUE, SYMBOLE } from "@/lib/marque";
+import { LOGO, COULEUR_MARQUE, SYMBOLE } from "@/lib/marque";
 
-// Logo d'Agora Tech (src/lib/marque.ts) : symbole orange, lettres de la couleur du texte (encre sur fond
+// Logo d'Agora Tech (src/lib/marque.ts) : symbole rouge IFT, lettres de la couleur du texte (encre sur fond
 // clair, blanc sur fond sombre). Hauteur réglée par la classe ; lisible dès 28 px de haut (h-7).
 export function LogoAgora({ className = "h-9" }: { className?: string }) {
   return (
     <svg viewBox={`0 0 ${LOGO.largeur} ${LOGO.hauteur}`} aria-hidden className={`w-auto shrink-0 ${className}`}>
-      <path d={LOGO.symbole} fill={ORANGE_MARQUE} />
+      <path d={LOGO.symbole} fill={COULEUR_MARQUE} />
       {LOGO.gora.map((d) => (
         <path key={d.slice(0, 16)} d={d} fill="currentColor" />
       ))}
@@ -22,7 +22,7 @@ export function LogoAgora({ className = "h-9" }: { className?: string }) {
 export function SymboleAgora({ className = "h-6" }: { className?: string }) {
   return (
     <svg viewBox={`0 0 ${SYMBOLE.largeur} ${SYMBOLE.hauteur}`} aria-hidden className={`w-auto shrink-0 ${className}`}>
-      <path d={SYMBOLE.d} fill={ORANGE_MARQUE} />
+      <path d={SYMBOLE.d} fill={COULEUR_MARQUE} />
     </svg>
   );
 }
@@ -54,9 +54,9 @@ const pilule = "bouton-anime inline-flex min-h-12 items-center justify-between g
 // Bouton principal arrondi avec flèche dans un rond (style validé en série 9).
 export function BoutonPilule({ children, className = "", ...props }: ComponentProps<"button">) {
   return (
-    <button {...props} className={`${pilule} bg-laterite text-white shadow-[0_8px_20px_rgb(194_65_12/.28)] ${className}`}>
+    <button {...props} className={`${pilule} bg-laterite text-white shadow-action ${className}`}>
       {children}
-      <span className="fleche grid h-9 w-9 place-items-center rounded-full bg-white text-laterite">
+      <span className="fleche grid h-9 w-9 place-items-center rounded-full bg-white text-action">
         <Fleche />
       </span>
     </button>
@@ -71,14 +71,16 @@ export function LienPilule({
 }: {
   href: string;
   children: ReactNode;
-  variante?: "principal" | "clair";
+  variante?: "principal" | "clair" | "contour";
   className?: string;
 }) {
   const couleurs =
-    variante === "principal"
-      ? "bg-laterite text-white shadow-[0_8px_20px_rgb(194_65_12/.28)]"
-      : "bg-sur-bloc text-[#14213d]";
-  const rond = variante === "principal" ? "bg-white text-laterite" : "bg-laterite text-white";
+    variante === "contour"
+      ? "border-[1.5px] border-ift bg-surface text-lien"
+      : variante === "principal"
+        ? "bg-laterite text-white shadow-action"
+        : "bg-sur-bloc text-[#161519]";
+  const rond = variante === "principal" ? "bg-white text-action" : "bg-laterite text-white";
   return (
     <Link href={href} className={`${pilule} ${couleurs} ${className}`}>
       {children}
@@ -218,7 +220,7 @@ export function Monogramme({ texte, taille = "md", logo }: { texte: string; tail
     return <img src={logo} alt="" width={taille === "lg" ? 96 : 48} height={taille === "lg" ? 96 : 48} className={`shrink-0 bg-white object-contain ring-1 ring-trait ${classes}`} />;
   }
   return (
-    <span aria-hidden className={`grid shrink-0 place-items-center bg-[#14213d] ring-1 ring-white/10 font-titre font-extrabold text-[#f7f3ec] ${classes}`}>
+    <span aria-hidden className={`grid shrink-0 place-items-center bg-bloc ring-1 ring-white/10 font-titre font-extrabold text-white ${classes}`}>
       {texte}
     </span>
   );

@@ -1,5 +1,5 @@
 // Logo et icône d'Agora Tech, d'après les fichiers fournis par l'équipe le 11/12 (Logo.svg, Icon.svg).
-// Symbole toujours orange ; lettres de la couleur du texte autour (encre sur fond clair, blanc sur fond
+// Symbole bleu IFT ; lettres de la couleur du texte autour (encre sur fond clair, blanc sur fond
 // sombre). Sans dépendance : utilisable dans les composants, les images générées (next/og) et les scripts.
 //
 // Logo retravaillé le 11/12 (mêmes formes, nouvelle mise en page) :
@@ -9,7 +9,7 @@
 //   sous 40 px ; il est maintenant lisible dès 28 px ;
 // - la barre du T descend jusqu'à la ligne de base de « ech », qui passe sous la boucle du g.
 
-export const ORANGE_MARQUE = "#FF3D00";
+export const COULEUR_MARQUE = "#1E73BE";
 
 // Symbole seul (icônes, favicon) : 433 × 387, tel que fourni.
 export const SYMBOLE = { largeur: 433, hauteur: 387, d: "M215.881 0.285657C224.501 -0.616063 234.467 0.732768 242.883 2.711C275.479 10.3749 293.978 42.7993 311.281 68.8036C324.598 88.8343 337.727 108.989 350.669 129.263C377.803 171.697 407.211 215.876 432.977 258.867C383.106 259.632 331.315 258.911 281.291 258.902L281.29 386.4L215.229 386.39L215.323 258.881L74.181 258.81C107.642 231.776 143.576 204.043 184.788 190.467C214.987 181.266 242.258 183.783 273.745 183.803L354.14 183.773C333.783 160.242 308.66 128.859 281.018 115.242C238.235 94.1673 203.122 118.151 170.779 143.971C147.466 162.583 126.31 182.762 103.884 201.903C74.2755 227.175 36.2557 267.509 0 280.517C13.9703 253.506 31.3537 228.146 48.1545 202.779L104.606 117.667L147.298 53.5952C168.272 22.2285 174.07 4.26688 215.881 0.285657Z" };
@@ -40,6 +40,6 @@ export function logoSvg(couleurTexte: string) {
   const tech = LOGO.tech
     .map((d) => `<path d="${d}" fill="${couleurTexte}" stroke="${couleurTexte}" stroke-width="${LOGO.traitTech}" stroke-linejoin="round"/>`)
     .join("");
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${LOGO.largeur}" height="${LOGO.hauteur}" viewBox="0 0 ${LOGO.largeur} ${LOGO.hauteur}" fill="none"><path d="${LOGO.symbole}" fill="${ORANGE_MARQUE}"/>${gora}${tech}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${LOGO.largeur}" height="${LOGO.hauteur}" viewBox="0 0 ${LOGO.largeur} ${LOGO.hauteur}" fill="none"><path d="${LOGO.symbole}" fill="${COULEUR_MARQUE}"/>${gora}${tech}</svg>`;
 }
 export const logoDataUri = (couleurTexte: string) => `data:image/svg+xml;base64,${Buffer.from(logoSvg(couleurTexte)).toString("base64")}`;
