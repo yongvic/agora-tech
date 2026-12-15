@@ -29,8 +29,8 @@ const LIBELLE_STATUT_COMMUNAUTE = {
   suspendue: "Suspendue par l'IFT : contacte l'IFT",
 } as const;
 
-// R-01 Espace responsable (refonte UX du 11/12) : d'abord ce qui demande une action aujourd'hui
-// (check-in, réponse à l'IFT, bilan, proposition), puis les événements à venir, puis le reste replié.
+// R-01 Espace responsable : d'abord ce qui demande une action aujourd'hui
+// (check-in, réponse à l'IFT, bilan, proposition), puis les événements, puis la page publique.
 export default function EspaceCommunaute() {
   return (
     <Suspense fallback={<div className="mx-auto w-full max-w-3xl px-5 py-6"><Chargement /></div>}>
@@ -91,6 +91,7 @@ async function Contenu() {
   const historique = demandes.filter((d) => d.statut === "refusee" || d.statut === "annulee" || (d.statut === "validee" && d.debut.getTime() < maintenant));
   const propositionsEnAttente = propositions.filter((p) => p.statut === "envoyee");
   const peutReserver = communautes.some((c) => c.statut === "validee");
+  const numeroWhatsapp = process.env.WHATSAPP_NUMERO?.trim();
   // Plusieurs communautés : chaque ligne dit à laquelle elle se rapporte.
   const deQui = (c: { nom: string }) => (communautes.length > 1 ? ` · ${c.nom}` : "");
   const rienAFaire = enCoursOuProche.length + bilansAFaire.length + contrePropositions.length + propositionsEnAttente.length === 0;
@@ -169,6 +170,14 @@ async function Contenu() {
               </Link>
             )}
           </div>
+          {peutReserver && (
+            <p className="text-sm text-encre-2">
+              Par WhatsApp, écris au numéro Agora Tech
+              {numeroWhatsapp ? <span className="font-mono"> ({numeroWhatsapp})</span> : null} depuis le téléphone enregistré dans{" "}
+              <Link href="/mon-espace/passeport" className="font-bold text-lien">ton passeport</Link>.
+              On te demande le nom de la communauté et l&apos;email du compte avant d&apos;enregistrer la demande.
+            </p>
+          )}
           {aVenir.length === 0 && enExamen.length === 0 ? (
             <p className="rounded-carte bg-surface p-4 text-sm text-encre-2 shadow-carte">
               Aucun événement prévu. Chaque événement commence par une réservation de salle : l&apos;IFT la valide, puis
@@ -280,11 +289,11 @@ async function Contenu() {
       )}
 
       {communautes.map((c) => (
-        <details key={c.id} className="rounded-carte bg-surface p-4 shadow-carte">
-          <summary className="min-h-11 cursor-pointer content-center">
-            <b>Page publique de {c.nom}</b>
-            <span className="block text-sm text-encre-2">{LIBELLE_STATUT_COMMUNAUTE[c.statut]} · modifier la présentation et les liens</span>
-          </summary>
+        <section key={c.id} aria-labelledby={`page-${c.id}`} className="rounded-carte bg-surface p-4 shadow-carte">
+          <h2 id={`page-${c.id}`} className="titre text-xl">
+            {communautes.length > 1 ? <>Page d&apos;arrivée de <em>{c.nom}</em></> : <>Page d&apos;<em>arrivée</em></>}
+          </h2>
+          <p className="mt-1 text-sm text-encre-2">{LIBELLE_STATUT_COMMUNAUTE[c.statut]}. Le logo et le texte sont ceux de la page publique.</p>
           <div className="mt-4">
             {c.statut === "validee" && (
               <Link href={`/communautes/${c.slug}`} className="mb-4 inline-flex min-h-11 items-center text-sm font-bold text-lien">
@@ -300,7 +309,7 @@ async function Contenu() {
               <Traduction cible="communaute" id={c.id} texteEn={c.descriptionEn} ia={iaActive} />
             </div>
           </div>
-        </details>
+        </section>
       ))}
     </CoquilleEspace>
   );

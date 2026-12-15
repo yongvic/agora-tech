@@ -13,7 +13,7 @@ import "dotenv/config";
 import { startPrismaDevServer } from "@prisma/dev";
 import { killServer } from "@prisma/dev/internal/state";
 import pg from "pg";
-import { MOT_DE_PASSE_DEMO, remplirDemo } from "./donnees-demo.mjs";
+import { MOT_DE_PASSE_DEMO, distinguerTelephonesDemo, remplirDemo } from "./donnees-demo.mjs";
 
 const MOT_DE_PASSE = MOT_DE_PASSE_DEMO;
 const PORT = 3100;
@@ -41,6 +41,7 @@ if (process.argv.includes("--neuf")) {
 await promisify(exec)("npx prisma migrate deploy", { env });
 const deja = Number((await db.query(`SELECT count(*) FROM "user"`)).rows[0].count);
 if (deja === 0) await remplirDemo(db);
+await distinguerTelephonesDemo(db);
 await db.end();
 
 console.log(`\nDémo prête : http://localhost:${PORT}  (mot de passe des comptes : ${MOT_DE_PASSE})\n`);

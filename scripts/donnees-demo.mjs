@@ -88,6 +88,46 @@ export async function estBaseDeDemo(client) {
   return rows[0].n === 0 || rows[0].demo > 0;
 }
 
+// Les anciennes démos donnaient le même téléphone à tout le monde : WhatsApp ne pouvait alors
+// reconnaître personne. On ne touche qu'à ce numéro partagé, et qu'à une base de démonstration.
+export async function distinguerTelephonesDemo(client) {
+  if (!(await estBaseDeDemo(client))) return;
+  const connus = [
+    ["admin@demo.test", "+228 90 00 00 01"],
+    ["awa@demo.test", "+228 90 00 00 02"],
+    ["kodjo@demo.test", "+228 90 00 00 03"],
+    ["kossi@demo.test", "+228 90 00 00 04"],
+    ["sena@demo.test", "+228 90 00 00 05"],
+    ["elom@demo.test", "+228 90 00 00 06"],
+    ["yawo@demo.test", "+228 90 00 00 07"],
+  ];
+  for (const [email, tel] of connus) {
+    await client.query(
+      `UPDATE "user" SET telephone = $2, "updatedAt" = now() WHERE email = $1 AND right(regexp_replace(coalesce(telephone, ''), '\\D', '', 'g'), 8) = '90123456'`,
+      [email, tel],
+    );
+  }
+  const { rows } = await client.query(
+    `SELECT id FROM "user" WHERE right(regexp_replace(coalesce(telephone, ''), '\\D', '', 'g'), 8) = '90123456' ORDER BY email`,
+  );
+  let i = 1;
+  for (const r of rows) {
+    const n = String(i++).padStart(6, "0");
+    await client.query(`UPDATE "user" SET telephone = $2, "updatedAt" = now() WHERE id = $1`, [r.id, `+228 91 ${n.slice(0, 2)} ${n.slice(2, 4)} ${n.slice(4, 6)}`]);
+  }
+  for (const [slug, tel] of [
+    ["gdg-lome", "+228 90 00 00 02"],
+    ["femmes-code-togo", "+228 90 00 00 02"],
+    ["data-lome", "+228 90 00 00 03"],
+    ["cyber-togo", "+228 90 00 00 06"],
+  ]) {
+    await client.query(
+      `UPDATE communaute SET "contactTelephone" = $2, "updatedAt" = now() WHERE slug = $1 AND right(regexp_replace("contactTelephone", '\\D', '', 'g'), 8) = '90000000'`,
+      [slug, tel],
+    );
+  }
+}
+
 // Vide toutes les tables (sauf l'historique des migrations), puis remplit.
 export async function reinitialiserDemo(client) {
   if (!(await estBaseDeDemo(client))) throw new Error("Refusé : cette base contient de vrais comptes, ce n'est pas une base de démonstration.");
@@ -103,7 +143,14 @@ export async function remplirDemo(client) {
   const hash = await hashPassword(MOT_DE_PASSE);
   const id = () => randomUUID();
 
-  async function compte(nom, email, role, { verifie = true, telephone = "+228 90 12 34 56" } = {}) {
+  let telSeq = 1;
+  const telephones = new Map();
+  function telDemo() {
+    const n = String(telSeq++).padStart(6, "0");
+    return `+228 90 ${n.slice(0, 2)} ${n.slice(2, 4)} ${n.slice(4, 6)}`;
+  }
+  async function compte(nom, email, role, { verifie = true, telephone = telDemo() } = {}) {
+    telephones.set(email, telephone);
     const u = id();
     await q(`INSERT INTO "user"(id,name,email,"emailVerified",role,telephone,"consentementLe","updatedAt") VALUES ($1,$2,$3,$4,$5,$6,now(),now())`, [u, nom, email, verifie, role, telephone]);
     await q(`INSERT INTO account(id,"accountId","providerId","userId",password,"updatedAt") VALUES ($1,$2,'credential',$2,$3,now())`, [id(), u, hash]);
@@ -137,8 +184,8 @@ export async function remplirDemo(client) {
     const c = id();
     await q(
       `INSERT INTO communaute(id,slug,nom,description,themes,statut,"contactNom","contactEmail","contactTelephone","traiteeLe","traiteePar","updatedAt","candidatureLe")
-       VALUES ($1,$2,$3,$4,$5,$6,'Contact',$7,'+228 90 00 00 00',$8,$9,now(), now() - interval '40 days')`,
-      [c, slug, nom, description, themes, statut, contactEmail, statut === "candidature" ? null : new Date(maintenant - 30 * J), statut === "candidature" ? null : admin],
+       VALUES ($1,$2,$3,$4,$5,$6,'Contact',$7,$8,$9,$10,now(), now() - interval '40 days')`,
+      [c, slug, nom, description, themes, statut, contactEmail, telephones.get(contactEmail) ?? telDemo(), statut === "candidature" ? null : new Date(maintenant - 30 * J), statut === "candidature" ? null : admin],
     );
     if (responsable) await q(`INSERT INTO responsable_communaute("communauteId","userId",principal) VALUES ($1,$2,true)`, [c, responsable]);
     return c;

@@ -840,3 +840,16 @@ model EvenementIntervenant {
   @@index([intervenantId])
   @@map("evenement_intervenant")
 }
+
+// Conversation WhatsApp d'une demande de salle. Le numéro est celui qui écrit, pas le numéro Agora Tech.
+// Aucune clé étrangère : à chaque message on revérifie que ce numéro gère encore la communauté.
+model ConversationWhatsapp {
+  telephone    String   @id
+  etape        String
+  userId       String?
+  communauteId String?
+  brouillon    Json
+  updatedAt    DateTime @updatedAt
+
+  @@map("conversation_whatsapp")
+}

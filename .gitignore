@@ -46,3 +46,7 @@ next-env.d.ts
 !.env.example
 
 .debug/
+
+# Session du worker WhatsApp local : clés du compte, à ne jamais publier.
+/workers/whatsapp/session
+/workers/whatsapp/node_modules
