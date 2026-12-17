@@ -83,6 +83,8 @@ const champsPublics = {
   description: true,
   descriptionEn: true,
   logo: true,
+  couleurAccent: true,
+  frequence: true,
   themes: true,
   siteWeb: true,
   reseaux: true,

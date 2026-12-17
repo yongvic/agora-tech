@@ -73,8 +73,10 @@ const cleJour = (d: Date) => d.toISOString().slice(0, 10); // Lomé = UTC
 function titreJour(jour: Date, maintenant: number) {
   const ecart = Math.floor(jour.getTime() / 86_400_000) - Math.floor(maintenant / 86_400_000);
   const date = jourLong(jour).replace(/ \d{4}$/, "");
+  const jourSemaine = new Date(jour.getTime()).getUTCDay();
   if (ecart <= 0) return { principal: "Aujourd'hui", detail: date };
   if (ecart === 1) return { principal: "Demain", detail: date };
+  if (ecart <= 6 && (jourSemaine === 6 || jourSemaine === 0)) return { principal: "Ce week-end", detail: date };
   return { principal: date, detail: null };
 }
 

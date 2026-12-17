@@ -16,6 +16,7 @@ import { FormulaireLogo } from "./formulaire-logo";
 import { stockageActif } from "@/lib/fichiers";
 import { Traduction } from "@/components/traduction";
 import { iaActive } from "@/lib/ia/gemini";
+import { deciderMembre, reglerAdhesion } from "./membres-actions";
 
 export const metadata: Metadata = { title: "Ma communauté" };
 
@@ -47,7 +48,7 @@ async function Contenu() {
   const communautes = await db.communaute.findMany({
     where: { responsables: { some: { userId: user.id } } },
     orderBy: { nom: "asc" },
-    select: { id: true, slug: true, nom: true, statut: true, description: true, descriptionEn: true, logo: true, themes: true, siteWeb: true, reseaux: true },
+    select: { id: true, slug: true, nom: true, statut: true, description: true, descriptionEn: true, logo: true, themes: true, siteWeb: true, reseaux: true, modeAdhesion: true },
   });
   const ids = communautes.map((c) => c.id);
   const maintenant = maintenantMs();
@@ -311,6 +312,16 @@ async function Contenu() {
           </div>
         </section>
       ))}
+      {communautes.filter((c) => c.statut === "validee").map((c) => <GestionMembres key={`membres-${c.id}`} c={c} />)}
     </CoquilleEspace>
   );
+}
+
+async function GestionMembres({ c }: { c: { id: string; nom: string; modeAdhesion: string } }) {
+  const membres = await db.membreCommunaute.findMany({ where: { communauteId: c.id }, orderBy: { demandeLe: "desc" }, select: { userId: true, statut: true, demandeLe: true, user: { select: { name: true, email: true } } } });
+  return <section className="grid gap-3 rounded-carte bg-surface p-5 shadow-carte">
+    <h2 className="titre text-xl">Les <em>membres</em> · {c.nom}</h2>
+    <form action={reglerAdhesion} className="flex flex-wrap items-center gap-3"><input type="hidden" name="communauteId" value={c.id}/><label className="libelle" htmlFor={`mode-${c.id}`}>Adhésion</label><select id={`mode-${c.id}`} name="mode" defaultValue={c.modeAdhesion ?? "libre"} className="min-h-11 rounded-lg border border-trait bg-fond px-3"><option value="libre">Libre</option><option value="validation">Après validation</option></select><button className="min-h-11 rounded-full bg-laterite px-4 text-sm font-bold text-white">Enregistrer</button><a href={`/communaute/membres/${c.id}.csv`} className="inline-flex min-h-11 items-center font-bold text-lien">Exporter en CSV</a></form>
+    {membres.length === 0 ? <p className="text-sm text-encre-2">Aucune demande ou adhésion pour le moment.</p> : <ul className="grid gap-2">{membres.map((m) => <li key={m.userId} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-trait p-3"><span><b>{m.user.name}</b><span className="block text-sm text-encre-2">{m.user.email} · {m.statut === "en_attente" ? "En attente" : m.statut === "membre" ? "Membre" : "Refusée"}</span></span><div className="flex gap-2">{m.statut === "en_attente" && <form action={deciderMembre}><input type="hidden" name="communauteId" value={c.id}/><input type="hidden" name="userId" value={m.userId}/><input type="hidden" name="decision" value="membre"/><button className="min-h-10 rounded-full bg-ift px-3 text-sm font-bold text-white">Accepter</button></form>}<form action={deciderMembre}><input type="hidden" name="communauteId" value={c.id}/><input type="hidden" name="userId" value={m.userId}/><input type="hidden" name="decision" value={m.statut === "en_attente" ? "refusee" : "retirer"}/><button className="min-h-10 rounded-full border border-trait px-3 text-sm font-bold">{m.statut === "en_attente" ? "Refuser" : "Retirer"}</button></form></div></li>)}</ul>}
+  </section>;
 }

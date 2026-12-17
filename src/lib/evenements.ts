@@ -89,7 +89,7 @@ const champsCarte = {
   statut: true,
   affiche: true,
   salle: { select: { nom: true } },
-  communaute: { select: { nom: true, slug: true } },
+  communaute: { select: { nom: true, slug: true, logo: true, couleurAccent: true } },
 } as const;
 
 // Événements publiés à partir d'une date donnée (arrondie à l'heure, pour que le cache reste utile).
@@ -136,7 +136,7 @@ export async function evenementPublic(slug: string) {
       description: true,
       titreEn: true,
       descriptionEn: true,
-      communaute: { select: { nom: true, slug: true, statut: true, logo: true } },
+      communaute: { select: { nom: true, slug: true, statut: true, logo: true, couleurAccent: true } },
       _count: { select: { inscriptions: { where: { statut: "inscrit" } } } },
     },
   });

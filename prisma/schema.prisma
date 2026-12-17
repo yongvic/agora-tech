@@ -90,6 +90,7 @@ model User {
   partenaire       Partenaire?
   votes            Vote[]
   suivis           SuiviCommunaute[]
+  adhesions        MembreCommunaute[]
 
   @@map("user")
 }
@@ -112,6 +113,10 @@ model Communaute {
   siteWeb       String?
   reseaux       Json? // { linkedin, facebook, x, instagram, whatsapp, github }
   logo          String? // URL du logo (Vercel Blob, dossier logos/)
+  couleurAccent String? // Couleur de marque dérivée du logo officiel
+  frequence     String?
+  modeAdhesion  ModeAdhesion @default(libre)
+  questionsAdhesion Json?
   descriptionEn String? // traduction anglaise proposée par l'IA, relue par le responsable
   statut        StatutCommunaute @default(candidature)
   motifRefus    String?
@@ -133,6 +138,7 @@ model Communaute {
   conventions   Convention[]
   propositions  PropositionSoutien[]
   suiveurs      SuiviCommunaute[]
+  membres       MembreCommunaute[]
   intervenants  Intervenant[]
 
   @@index([statut])
@@ -794,6 +800,34 @@ model SuiviCommunaute {
   @@id([userId, communauteId])
   @@index([communauteId])
   @@map("suivi_communaute")
+}
+
+enum ModeAdhesion {
+  libre
+  validation
+}
+
+enum StatutAdhesion {
+  en_attente
+  membre
+  refusee
+}
+
+// L'adhésion donne un statut communautaire. Le suivi reste une préférence email distincte.
+model MembreCommunaute {
+  userId             String
+  communauteId       String
+  statut             StatutAdhesion @default(en_attente)
+  afficherPubliquement Boolean       @default(false)
+  reponses            Json?
+  demandeLe           DateTime       @default(now())
+  rejointLe           DateTime?
+  communaute          Communaute     @relation(fields: [communauteId], references: [id], onDelete: Cascade)
+  user                User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, communauteId])
+  @@index([communauteId, statut])
+  @@map("membre_communaute")
 }
 
 enum StatutIntervenant {

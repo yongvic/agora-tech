@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { EnAnglais } from "@/components/en-anglais";
-import { SuivreCommunaute } from "./suivre";
 import { io } from "next/cache";
 import { Suspense } from "react";
 import { ListeEvenements } from "@/components/evenements";
@@ -12,6 +11,9 @@ import { EntetePublic, PiedDePage } from "@/components/entete-public";
 import { Carte, Monogramme } from "@/components/ui";
 import { communautePublique, initiales, RESEAUX, type Reseaux } from "@/lib/communautes";
 import { estConventionnee } from "@/lib/animation";
+import { ActionAdhesion } from "./adhesion-form";
+import { db } from "@/lib/db";
+import { SuivreCommunaute } from "./suivre";
 
 const LIBELLE_RESEAU: Record<(typeof RESEAUX)[number] | "site", string> = {
   site: "Site web",
@@ -62,20 +64,26 @@ async function Vitrine({ params }: Pick<PageProps<"/communautes/[slug]">, "param
 
   return (
     <main className="flex-1">
-      <div
-        aria-hidden
-        className="h-44 rounded-b-[34px] bg-bloc bg-[radial-gradient(260px_180px_at_80%_30%,rgb(3_152_217/.5),transparent_70%),radial-gradient(240px_200px_at_15%_90%,rgb(30_115_190/.6),transparent_70%)] sm:h-56"
-      />
+      <div aria-hidden className="relative h-48 overflow-hidden rounded-b-[34px] bg-bloc sm:h-64" style={{ backgroundImage: `radial-gradient(260px 180px at 80% 30%, ${c.couleurAccent ?? "#91DAFF"}88, transparent 70%), radial-gradient(240px 200px at 15% 90%, #1E73BE99, transparent 70%)` }}>
+        <span className="absolute -right-8 -top-20 size-72 rounded-full border-[26px] opacity-40" style={{ borderColor: c.couleurAccent ?? "#91DAFF" }} />
+        <span className="absolute bottom-3 left-[30%] size-24 rounded-full opacity-20" style={{ backgroundColor: c.couleurAccent ?? "#91DAFF" }} />
+      </div>
       <div className="mx-auto w-full max-w-5xl px-5 sm:px-10">
         <div className="-mt-12 rounded-[30px] border-4 border-fond inline-block">
           <Monogramme texte={initiales(c.nom)} taille="lg" logo={c.logo} />
         </div>
         <h1 className="titre mt-3 text-4xl sm:text-5xl">{c.nom}</h1>
         <p className="etiquette mt-2">{c.themes.join(" · ")}</p>
-        <div className="mt-4 max-w-sm">
+        <div id="adhesion" className="mt-4 flex flex-wrap items-center gap-3">
           <Suspense fallback={<div className="h-12 animate-pulse rounded-full bg-trait" />}>
+            <ActionAdhesion communauteId={c.id} slug={c.slug} />
             <SuivreCommunaute communauteId={c.id} slug={c.slug} nom={c.nom} />
           </Suspense>
+        </div>
+        <p className="mt-2 max-w-xl text-sm text-encre-2">En adhérant, tu reçois les nouvelles de la communauté. Ton nom ne sera jamais affiché publiquement sans ton accord.</p>
+        <div className="mt-5 flex flex-wrap gap-2">
+          {c.themes.map((theme) => <span key={theme} className="rounded-full px-3 py-1.5 text-xs font-bold" style={{ backgroundColor: `${c.couleurAccent ?? "#1E73BE"}22`, color: "var(--encre)" }}>{theme}</span>)}
+          {c.frequence && <span className="rounded-full border border-trait px-3 py-1.5 text-xs font-semibold">Rencontres · {c.frequence}</span>}
         </div>
         {conventionnee && (
           <p className="mt-3 inline-flex rounded-full bg-ift px-3 py-1.5 font-mono text-xs font-semibold text-white uppercase">Partenaire conventionné IFT</p>
@@ -139,6 +147,7 @@ async function Vitrine({ params }: Pick<PageProps<"/communautes/[slug]">, "param
                 <span className="text-xs font-semibold text-encre-2">inscriptions</span>
               </Carte>
             </div>
+            <NombreMembres communauteId={c.id} />
             {liens.length > 0 && (
               <Carte className="p-4">
                 <p className="etiquette mb-2">Retrouver la communauté</p>
@@ -158,4 +167,9 @@ async function Vitrine({ params }: Pick<PageProps<"/communautes/[slug]">, "param
       </div>
     </main>
   );
+}
+
+async function NombreMembres({ communauteId }: { communauteId: string }) {
+  const n = await db.membreCommunaute.count({ where: { communauteId, statut: "membre" } });
+  return <Carte className="p-4"><b className="block font-titre text-3xl font-extrabold">{n}</b><span className="text-xs font-semibold text-encre-2">membres · seuls les nombres sont publics</span></Carte>;
 }
