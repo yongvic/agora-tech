@@ -1,5 +1,5 @@
 // Reçoit les messages du numéro Agora Tech et les transmet au site. La session reste dans /app/session.
-import makeWASocket, { DisconnectReason, useMultiFileAuthState } from "@whiskeysockets/baileys";
+import makeWASocket, { DisconnectReason, useMultiFileAuthState as chargerSessionBaileys } from "@whiskeysockets/baileys";
 import { unlink } from "node:fs/promises";
 import pino from "pino";
 import QRCode from "qrcode";
@@ -81,7 +81,7 @@ async function reponsesDuSite(de, texte) {
 
 async function connecter() {
   const moi = ++generation;
-  const { state, saveCreds } = await useMultiFileAuthState(session);
+  const { state, saveCreds } = await chargerSessionBaileys(session);
   const sock = makeWASocket({ auth: state, logger });
   sock.ev.on("creds.update", saveCreds);
   sock.ev.on("connection.update", async (update) => {

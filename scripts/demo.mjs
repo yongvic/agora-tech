@@ -2,6 +2,7 @@
 // http://localhost:3100. Ne touche ni à la base de développement ni à la production, n'envoie aucun email.
 // Usage : npm run demo            (crée les données au premier lancement, puis les garde)
 //         npm run demo -- --neuf  (repart d'une base vide)
+//         npm run demo -- --ephemere  (base isolée sans persistance, avec pistes locales, port 3110)
 //
 // Comptes de test (mot de passe commun : MOT_DE_PASSE ci-dessous) :
 //   admin@demo.test (admin IFT) · awa@demo.test (responsable) · kossi@demo.test (participant)
@@ -16,18 +17,24 @@ import pg from "pg";
 import { MOT_DE_PASSE_DEMO, distinguerTelephonesDemo, remplirDemo } from "./donnees-demo.mjs";
 
 const MOT_DE_PASSE = MOT_DE_PASSE_DEMO;
-const PORT = 3100;
+const ephemere = process.argv.includes("--ephemere");
+const PORT = ephemere ? 3110 : 3100;
 
 // Une démo arrêtée brutalement laisse son état « en cours » : on le nettoie avant de redémarrer.
-await killServer("agora-demo").catch(() => false);
+if (!ephemere) await killServer("agora-demo").catch(() => false);
 console.log("Démarrage de la base de démonstration…");
-const serveur = await startPrismaDevServer({ name: "agora-demo", persistenceMode: "stateful", port: 51360, databasePort: 51361, shadowDatabasePort: 51362 });
+const serveur = await startPrismaDevServer(ephemere
+  ? { name: "agora-apercu-local", persistenceMode: "stateless", port: 51370, databasePort: 51371, shadowDatabasePort: 51372 }
+  : { name: "agora-demo", persistenceMode: "stateful", port: 51360, databasePort: 51361, shadowDatabasePort: 51362 });
 console.log("Base prête, migrations…");
 const url = serveur.database.connectionString;
-const env = { ...process.env, DATABASE_URL: url, DATABASE_URL_UNPOOLED: url, BETTER_AUTH_URL: `http://localhost:${PORT}` };
+const env = { ...process.env, DATABASE_URL: url, DATABASE_URL_UNPOOLED: url, BETTER_AUTH_URL: `http://localhost:${PORT}`, AGORA_APERCU_LOCAL: ephemere ? "1" : "0" };
 // Jamais d'envoi réel ni de synchro Notion depuis la démo. Les variables sont mises à vide (et non supprimées) :
 // Next.js relit .env au démarrage mais ne remplace jamais une variable déjà définie.
 for (const k of ["GMAIL_USER", "GMAIL_APP_PASSWORD", "NOTION_TOKEN", "NOTION_PAGE_ID", "GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "VERCEL_PROJECT_PRODUCTION_URL", "CRON_SECRET"]) env[k] = "";
+if (ephemere) {
+  for (const k of ["BLOB_READ_WRITE_TOKEN", "GEMINI_API_KEY", "WHATSAPP_ACCESS_TOKEN", "WHATSAPP_TOKEN"]) env[k] = "";
+}
 env.AGORA_DEMO = "1";
 
 const db = new pg.Client({ connectionString: url });
@@ -40,16 +47,16 @@ if (process.argv.includes("--neuf")) {
 }
 await promisify(exec)("npx prisma migrate deploy", { env });
 const deja = Number((await db.query(`SELECT count(*) FROM "user"`)).rows[0].count);
-if (deja === 0) await remplirDemo(db);
+if (deja === 0) await remplirDemo(db, { inclurePistesLocales: ephemere });
 await distinguerTelephonesDemo(db);
 await db.end();
 
 console.log(`\nDémo prête : http://localhost:${PORT}  (mot de passe des comptes : ${MOT_DE_PASSE})\n`);
-const site = spawn("npx", ["next", "dev", "-p", String(PORT)], { env, stdio: "inherit", shell: true });
-const arreter = async () => {
+const site = spawn(process.execPath, ["node_modules/next/dist/bin/next", "dev", "-p", String(PORT)], { env, stdio: "inherit" });
+const arreter = async (code = 0) => {
   site.kill();
   await serveur.close();
-  process.exit(0);
+  process.exit(typeof code === "number" ? code : 0);
 };
 process.on("SIGINT", arreter);
 process.on("SIGTERM", arreter);

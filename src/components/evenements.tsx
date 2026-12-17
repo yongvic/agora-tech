@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { heure, jourDuMois, jourLong, moisCourt } from "@/lib/evenements";
+import { etatPlaces, repereAgenda } from "@/lib/agenda-regles";
+import { accentCommunaute } from "@/lib/identite-communaute";
 
 type EvenementCarte = {
   slug: string;
@@ -11,36 +13,46 @@ type EvenementCarte = {
   affiche?: string | null;
   themes?: string[];
   salle: { nom: string } | null;
-  communaute: { nom: string };
+  communaute: { nom: string; couleurAccent?: string | null };
   _count?: { inscriptions: number };
 };
 
 // État des places, toujours écrit en mots (jamais porté par la seule couleur de la jauge).
-export function libellePlaces(capacite: number, inscrits: number) {
-  const restantes = capacite - inscrits;
+export function libellePlaces(capacite: number, inscrits: number, ferme = false) {
+  if (ferme) return "Inscriptions fermées";
+  const { restantes, valides } = etatPlaces(capacite, inscrits);
+  if (!valides) return "Capacité non renseignée";
   if (restantes <= 0) return "Complet · liste d'attente";
   if (restantes <= 5) return `Plus que ${restantes} place${restantes > 1 ? "s" : ""}`;
   return `${restantes} places libres`;
 }
 
-function Places({ e }: { e: EvenementCarte }) {
-  const inscrits = e._count?.inscriptions ?? 0;
-  const restantes = e.capacite - inscrits;
-  const ton = restantes <= 0 ? "text-alerte" : restantes <= 5 ? "text-lien" : "text-encre-2";
-  return <span className={`text-xs font-bold ${ton}`}>{libellePlaces(e.capacite, inscrits)}</span>;
+export function JaugePlaces({ capacite, inscrits, ferme = false }: { capacite: number; inscrits: number; ferme?: boolean }) {
+  const { statut, compte, pourcentage, valides } = etatPlaces(capacite, inscrits);
+  const ton = !ferme && statut === "complet" ? "text-alerte" : !ferme && statut === "limite" ? "text-lien" : "text-encre-2";
+  return (
+    <span className="block">
+      <span className={`block text-sm font-bold ${ton}`}>{libellePlaces(capacite, inscrits, ferme)}</span>
+      {valides && <span role="meter" aria-label="Places réservées" aria-valuemin={0} aria-valuemax={capacite} aria-valuenow={compte} aria-valuetext={`${compte} sur ${capacite}`}
+        className="mt-1 block h-1.5 max-w-48 overflow-hidden rounded-full bg-trait">
+        <span aria-hidden className="block h-full rounded-full bg-ift" style={{ width: `${pourcentage}%` }} />
+      </span>}
+    </span>
+  );
 }
 
 // Ligne d'agenda (décision UX du 11/12) : heure, titre, organisateur, salle, places. ~80 px de haut,
 // deux fois plus d'événements visibles par écran que les anciennes cartes. `avecDate` quand la liste
 // n'est pas déjà rangée par jour (recherche, page communauté). L'affiche, quand il y en a une, en vignette à
 // droite : décorative (le titre est déjà écrit), elle ne change pas la hauteur de la ligne.
-export function LigneEvenement({ e, avecDate = false }: { e: EvenementCarte; avecDate?: boolean }) {
+export function LigneEvenement({ e, avecDate = false, ferme = false }: { e: EvenementCarte; avecDate?: boolean; ferme?: boolean }) {
   return (
     <Link
       href={`/evenements/${e.slug}`}
-      className={`group grid ${e.affiche ? "grid-cols-[56px_minmax(0,1fr)_auto]" : "grid-cols-[56px_minmax(0,1fr)]"} items-start gap-3 rounded-2xl bg-surface px-3.5 py-3 shadow-carte hover:ring-2 hover:ring-laterite/40`}
+      className={`group grid ${e.affiche ? "grid-cols-[48px_minmax(0,1fr)_auto]" : "grid-cols-[48px_minmax(0,1fr)]"} items-start gap-3 rounded-2xl border-s-4 bg-surface px-3.5 py-3 shadow-carte hover:ring-2 hover:ring-laterite/40`}
+      style={{ borderColor: accentCommunaute(e.communaute.couleurAccent) }}
     >
-      <span className="pt-0.5 text-center">
+      <time dateTime={e.debut.toISOString()} className="pt-0.5 text-center">
         {avecDate ? (
           <>
             <b className="block font-titre text-2xl leading-none font-extrabold">{jourDuMois(e.debut)}</b>
@@ -49,16 +61,15 @@ export function LigneEvenement({ e, avecDate = false }: { e: EvenementCarte; ave
         ) : (
           <b className="block font-mono text-sm font-bold">{heure(e.debut).replace(" h ", ":")}</b>
         )}
-      </span>
+      </time>
       <span className="min-w-0">
         <b className="line-clamp-2 font-titre text-[17px] leading-tight font-bold uppercase group-hover:text-lien">{e.titre}</b>
-        <span className="mt-0.5 block truncate text-sm text-encre-2">
-          {e.format} · {e.communaute.nom}
+        <span className="mt-0.5 block text-sm font-bold text-lien">{e.format}</span>
+        <span className="block text-sm text-encre-2">
+          {e.communaute.nom}
           {avecDate ? ` · ${heure(e.debut)}` : ""} · {e.salle?.nom ?? "IFT"}
         </span>
-        <span className="mt-1 block">
-          <Places e={e} />
-        </span>
+        {e._count && <span className="mt-1 block"><JaugePlaces capacite={e.capacite} inscrits={e._count.inscriptions} ferme={ferme} /></span>}
       </span>
       {e.affiche && (
         // eslint-disable-next-line @next/next/no-img-element -- image distante déjà compressée, vignette décorative
@@ -71,13 +82,9 @@ export function LigneEvenement({ e, avecDate = false }: { e: EvenementCarte; ave
 const cleJour = (d: Date) => d.toISOString().slice(0, 10); // Lomé = UTC
 
 function titreJour(jour: Date, maintenant: number) {
-  const ecart = Math.floor(jour.getTime() / 86_400_000) - Math.floor(maintenant / 86_400_000);
   const date = jourLong(jour).replace(/ \d{4}$/, "");
-  const jourSemaine = new Date(jour.getTime()).getUTCDay();
-  if (ecart <= 0) return { principal: "Aujourd'hui", detail: date };
-  if (ecart === 1) return { principal: "Demain", detail: date };
-  if (ecart <= 6 && (jourSemaine === 6 || jourSemaine === 0)) return { principal: "Ce week-end", detail: date };
-  return { principal: date, detail: null };
+  const repere = repereAgenda(jour, maintenant);
+  return { principal: repere ?? date, detail: repere ? date : null };
 }
 
 // Liste rangée par jour : l'en-tête du jour reste visible pendant qu'on fait défiler ses événements.
@@ -90,13 +97,13 @@ export function ListeParJour({ evenements, maintenant }: { evenements: Evenement
         const t = titreJour(liste[0].debut, maintenant);
         return (
           <section key={cle} aria-label={t.detail ? `${t.principal}, ${t.detail}` : t.principal}>
-            <h3 className="sticky top-0 z-10 -mx-1 flex items-baseline gap-2 bg-fond/95 px-1 py-2 backdrop-blur">
+            <h2 className="sticky top-0 z-10 -mx-1 flex items-baseline gap-2 bg-fond/95 px-1 py-2 backdrop-blur">
               <span className="font-titre text-lg font-extrabold uppercase">{t.principal}</span>
               {t.detail && <span className="text-sm text-encre-2">{t.detail}</span>}
-            </h3>
+            </h2>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {liste.map((e) => (
-                <LigneEvenement key={e.slug} e={e} />
+                <LigneEvenement key={e.slug} e={e} ferme={e.fin.getTime() < maintenant} />
               ))}
             </div>
           </section>

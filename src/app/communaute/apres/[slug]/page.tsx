@@ -8,7 +8,7 @@ import { db } from "@/lib/db";
 import { PHOTOS_MAX, TYPES_MEDIA } from "@/lib/apres";
 import { jourLong, maintenantMs } from "@/lib/evenements";
 import { exigerRole } from "@/lib/session";
-import { decrirePhotoManuel, supprimerMedia, supprimerPhoto } from "../actions";
+import { decrirePhotoManuel, publierPhotoEnGalerie, supprimerMedia, supprimerPhoto } from "../actions";
 import { Traduction } from "@/components/traduction";
 import { EnvoiPhotos, FormulaireBilan, FormulaireCompteRendu, FormulaireEmargement, FormulaireMedia } from "../formulaires";
 import { stockageActif } from "@/lib/fichiers";
@@ -46,7 +46,7 @@ async function Contenu({ params }: Pick<PageProps<"/communaute/apres/[slug]">, "
       bilan: true,
       compteRendu: true,
       medias: { orderBy: { ajouteLe: "asc" } },
-      photos: { orderBy: [{ ordre: "asc" }, { ajouteLe: "asc" }], select: { id: true, url: true, description: true } },
+      photos: { orderBy: [{ ordre: "asc" }, { ajouteLe: "asc" }], select: { id: true, url: true, description: true, consentementGalerie: true } },
       avis: { orderBy: { createdAt: "desc" }, select: { id: true, note: true, retourPrive: true, masque: true } },
       _count: { select: { presences: true, inscriptions: { where: { statut: "inscrit" } } } },
     },
@@ -163,6 +163,18 @@ async function Contenu({ params }: Pick<PageProps<"/communaute/apres/[slug]">, "
                       <label className="sr-only" htmlFor={`desc-${p.id}`}>Description de la photo</label>
                       <input id={`desc-${p.id}`} name="description" defaultValue={p.description ?? ""} maxLength={200} placeholder={iaActive ? "Description en cours…" : "Décris la photo en une phrase"} className="min-h-10 rounded-lg border-[1.5px] border-trait bg-surface px-2.5 text-sm" />
                       <button type="submit" className="justify-self-start text-xs font-bold text-lien">Enregistrer la description</button>
+                    </form>
+                    <form key={String(p.consentementGalerie)} action={publierPhotoEnGalerie} className="grid gap-1">
+                      <input type="hidden" name="id" value={p.id} />
+                      {p.description ? (
+                        <>
+                          <label className="flex items-start gap-2 text-sm">
+                            <input type="checkbox" name="accord" defaultChecked={p.consentementGalerie} className="mt-1 accent-ift" />
+                            J’ai l’accord des personnes identifiables pour afficher cette photo dans la galerie de la communauté.
+                          </label>
+                          <button type="submit" className="min-h-9 justify-self-start text-xs font-bold text-lien">Enregistrer la visibilité</button>
+                        </>
+                      ) : <p className="text-xs text-encre-2">Ajoute une description avant le partage en galerie.</p>}
                     </form>
                     <form action={supprimerPhoto}>
                       <input type="hidden" name="id" value={p.id} />

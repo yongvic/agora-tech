@@ -136,7 +136,7 @@ export async function reinitialiserDemo(client) {
   await remplirDemo(client);
 }
 
-export async function remplirDemo(client) {
+export async function remplirDemo(client, { inclurePistesLocales = false } = {}) {
   const q = (sql, params = []) => client.query(sql, params);
   const maintenant = Date.now();
   const jourA = (jours, heure) => new Date(Math.floor((maintenant + jours * J) / J) * J + heure * H);
@@ -190,10 +190,32 @@ export async function remplirDemo(client) {
     if (responsable) await q(`INSERT INTO responsable_communaute("communauteId","userId",principal) VALUES ($1,$2,true)`, [c, responsable]);
     return c;
   }
-  const gdg = await communaute("GDG Lomé", "gdg-lome", "Les développeurs Google de Lomé : ateliers Android, Flutter, cloud et IA, un samedi sur deux à l'IFT.", ["Mobile", "Cloud", "IA"], "validee", awa, "awa@demo.test");
+  const gdg = await communaute("GDG Lomé", "gdg-lome", "Communauté de développeurs et de passionnés des technologies Google à Lomé. Les rendez-vous affichés ici sont fictifs.", ["Mobile", "Cloud", "IA"], "validee", awa, "awa@demo.test");
   const femmes = await communaute("Femmes & Code Togo", "femmes-code-togo", "Initier et accompagner les filles et les femmes vers les métiers du numérique, du premier programme au premier emploi.", ["Web", "Design"], "validee", awa, "awa@demo.test");
   const data = await communaute("Data Lomé", "data-lome", "Communauté data et IA : meetups, études de cas locales et hackathons de données ouvertes.", ["Data", "IA"], "validee", kodjo, "kodjo@demo.test");
   const cyber = await communaute("Cyber Togo", "cyber-togo", "Sécurité informatique pour les étudiants et les PME : CTF, conférences et bonnes pratiques.", ["Cyber"], "validee", elom, "elom@demo.test");
+  for (const [c, accent, frequence] of [
+    [gdg, "#1E73BE", null],
+    [femmes, "#91DAFF", "Deux fois par mois (démo)"],
+    [data, "#EEEE22", "Une fois par mois (démo)"],
+    [cyber, "#DD3333", "Une fois par mois (démo)"],
+  ]) {
+    await q(`UPDATE communaute SET "couleurAccent"=$2, frequence=$3 WHERE id=$1`, [c, accent, frequence]);
+  }
+  await q(`UPDATE communaute SET "modeAdhesion"='validation', "questionsAdhesion"=$2::jsonb WHERE id=$1`, [femmes, JSON.stringify(["Quels sujets aimerais-tu explorer ?", "Qu’attends-tu des rencontres ?"])]);
+  await q(`INSERT INTO membre_communaute("userId","communauteId",statut,"rejointLe") VALUES ($1,$2,'membre',now()), ($1,$3,'membre',now())`, [kossi, gdg, data]);
+  if (inclurePistesLocales) {
+    for (const [nom, slug, description, themes, site] of [
+      ["TDEV", "tdev", "Communauté de développeurs et de passionnés du numérique.", ["Web", "IA", "Open source"], "https://ourtdev.com/"],
+      ["Python Togo", "python-togo", "Communauté qui organise des rencontres et des formations autour de Python.", ["Python", "Data", "Open source"], "https://pytogo.org/"],
+      ["Les Pros de la Tech", "les-pros-de-la-tech", "Communauté qui organise des ateliers et des rencontres tech à Lomé.", ["IA", "Web", "Design"], "https://www.linkedin.com/company/les-pros-de-la-tech/"],
+    ]) {
+      const email = `${slug}@demo.test`;
+      const responsable = await compte(`Compte de démonstration ${slug}`, email, "responsable");
+      const c = await communaute(nom, slug, description, themes, "validee", responsable, email);
+      await q(`UPDATE communaute SET "siteWeb"=$2 WHERE id=$1`, [c, site]);
+    }
+  }
   await communaute("Robotique Jeunes", "robotique-jeunes", "Clubs de robotique pour lycéens, avec des compétitions régionales chaque année.", ["Robotique", "Hardware"], "candidature", null, "robot@demo.test");
   await communaute("Makers de Kara", "makers-kara", "Électronique, impression 3D et réparation : un atelier partagé ouvert aux jeunes de Kara, qui veut organiser des sessions à Lomé.", ["Hardware", "Robotique"], "candidature", null, "makers@demo.test");
   await communaute("Design Lomé", "design-lome", "Designers UX et UI de Lomé : revues de portfolio et ateliers de prototypage.", ["Design"], "candidature", null, "design@demo.test");
@@ -277,7 +299,7 @@ export async function remplirDemo(client) {
   }
 
   // Version anglaise relue (série 17)
-  await q(`UPDATE communaute SET "descriptionEn"=$2 WHERE id=$1`, [gdg, "Google developers in Lomé: Android, Flutter, cloud and AI workshops, every other Saturday at the IFT."]);
+  await q(`UPDATE communaute SET "descriptionEn"=$2 WHERE id=$1`, [gdg, "A community of developers and Google technology enthusiasts in Lomé. Listings on this demo are fictional."]);
 
   // Annuaire des intervenants : fiches publiées avec l'accord des personnes, une en attente.
   const intervenants = [

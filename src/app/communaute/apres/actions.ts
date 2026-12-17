@@ -226,7 +226,21 @@ export async function decrirePhotoManuel(formData: FormData) {
   const g = await evenementGere(p.evenementId);
   if (!g) return;
   const description = String(formData.get("description") ?? "").trim().slice(0, 200) || null;
-  await db.photo.update({ where: { id }, data: { description } });
+  await db.photo.updateMany({ where: { id }, data: { description, ...(!description && { consentementGalerie: false }) } });
+  rafraichir(g.ev.slug);
+}
+
+export async function publierPhotoEnGalerie(formData: FormData) {
+  const id = String(formData.get("id") ?? "");
+  const p = await db.photo.findUnique({ where: { id }, select: { evenementId: true } });
+  if (!p) return;
+  const g = await evenementGere(p.evenementId);
+  if (!g) return;
+  const consentementGalerie = formData.get("accord") === "on";
+  await db.photo.updateMany({
+    where: { id, ...(consentementGalerie && { description: { not: null } }) },
+    data: { consentementGalerie },
+  });
   rafraichir(g.ev.slug);
 }
 

@@ -4,13 +4,15 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { BoutonPilule, Champ, MessageErreur, MessageSucces } from "@/components/ui";
 import { connecter, demanderReinitialisation, inscrire, reinitialiser, type EtatFormulaire } from "./actions";
+import { avecSuite } from "@/lib/retour-auth";
 
 const etatInitial: EtatFormulaire = {};
 
-export function FormulaireInscription() {
+export function FormulaireInscription({ suite }: { suite?: string }) {
   const [etat, action, enCours] = useActionState(inscrire, etatInitial);
   return (
     <form action={action} className="grid gap-4" noValidate>
+      {suite && <input type="hidden" name="suite" value={suite} />}
       {etat.message && <MessageErreur>{etat.message}</MessageErreur>}
       <Champ label="Nom complet" name="nom" autoComplete="name" required defaultValue={etat.valeurs?.nom} erreur={etat.erreurs?.nom} />
       <Champ label="Email" name="email" type="email" autoComplete="email" required defaultValue={etat.valeurs?.email} erreur={etat.erreurs?.email} />
@@ -46,7 +48,7 @@ export function FormulaireInscription() {
       </BoutonPilule>
       <p className="text-center text-sm text-encre-2">
         Déjà un compte ?{" "}
-        <Link href="/connexion" className="font-bold text-lien">
+        <Link href={avecSuite("/connexion", suite)} className="font-bold text-lien">
           Se connecter
         </Link>
       </p>
@@ -70,7 +72,7 @@ export function FormulaireConnexion({ suite }: { suite?: string }) {
       </BoutonPilule>
       <p className="text-center text-sm text-encre-2">
         Pas encore de passeport ?{" "}
-        <Link href="/inscription" className="font-bold text-lien">
+        <Link href={avecSuite("/inscription", suite)} className="font-bold text-lien">
           Créer mon passeport
         </Link>
       </p>

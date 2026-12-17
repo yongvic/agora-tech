@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { lireSession } from "@/lib/session";
 import { basculerSuivi } from "./actions";
 import { BoutonEnvoi } from "./bouton-envoi";
+import { avecSuite } from "@/lib/retour-auth";
 
 // Bouton « Suivre cette communauté » : dépend de la personne connectée, lu à chaque requête.
 export async function SuivreCommunaute({ communauteId, slug, nom }: { communauteId: string; slug: string; nom: string }) {
@@ -11,8 +12,8 @@ export async function SuivreCommunaute({ communauteId, slug, nom }: { communaute
   if (!session) {
     return (
       <div className="grid gap-1.5">
-        <Link href={`/connexion?suite=/communautes/${slug}`} className="inline-flex min-h-12 items-center justify-center rounded-full bg-laterite px-5 font-bold text-white">
-          Suivre cette communauté
+        <Link href={avecSuite("/connexion", `/communautes/${slug}#adhesion`)} className="inline-flex min-h-12 items-center justify-center rounded-full border border-encre-2 bg-surface px-5 font-bold text-lien hover:bg-ift-doux">
+          Suivre par email
         </Link>
         {compte && <p className="text-xs text-encre-2">{compte}</p>}
       </div>

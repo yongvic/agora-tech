@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { ACCUEIL_PAR_ROLE, estRole } from "@/lib/roles";
 import { lireSession } from "@/lib/session";
 import { REGEX_TELEPHONE } from "@/lib/validation";
+import { avecSuite, cheminSur } from "@/lib/retour-auth";
 
 export type EtatProfilCompte = { erreurs?: Record<string, string>; valeurs?: Record<string, string> };
 
@@ -16,8 +17,9 @@ const schema = z.object({
 
 // Après une première connexion Google : téléphone et accord, obligatoires pour tout passeport (série 6).
 export async function completerProfil(_e: EtatProfilCompte, formData: FormData): Promise<EtatProfilCompte> {
+  const retour = cheminSur(formData.get("suite"));
   const session = await lireSession();
-  if (!session) redirect("/connexion");
+  if (!session) redirect(avecSuite("/connexion", retour));
   const r = schema.safeParse(Object.fromEntries(formData));
   if (!r.success) {
     const erreurs: Record<string, string> = {};
@@ -30,5 +32,5 @@ export async function completerProfil(_e: EtatProfilCompte, formData: FormData):
     data: { telephone: r.data.telephone, consentementLe: new Date() },
   });
   const role = session.user.role;
-  redirect(estRole(role) ? ACCUEIL_PAR_ROLE[role] : "/mon-espace");
+  redirect(retour ?? (estRole(role) ? ACCUEIL_PAR_ROLE[role] : "/mon-espace"));
 }

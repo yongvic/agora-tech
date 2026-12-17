@@ -3,6 +3,7 @@ import { cacheTag } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { REGEX_TELEPHONE } from "@/lib/validation";
+import { themesCommuns } from "@/lib/identite-communaute";
 
 // Thèmes proposés (filtres de l'accueil et de l'annuaire).
 export const THEMES = ["IA", "Web", "Mobile", "Data", "Cyber", "Design", "Cloud", "Robotique", "Hardware", "Autre"] as const;
@@ -100,7 +101,28 @@ export async function listerCommunautesPubliques() {
 export async function communautePublique(slug: string) {
   "use cache";
   cacheTag(TAG_COMMUNAUTES, tagCommunaute(slug));
-  return db.communaute.findFirst({ where: { slug, statut: "validee" }, select: champsPublics });
+  return db.communaute.findFirst({ where: { slug, statut: "validee" }, select: { ...champsPublics, modeAdhesion: true, questionsAdhesion: true } });
+}
+
+export async function prochesDe(communaute: { id: string; themes: string[] }) {
+  const autres = await listerCommunautesPubliques();
+  return autres.filter(c => c.id !== communaute.id)
+    .map(c => ({ c, score: themesCommuns(communaute.themes, c.themes) }))
+    .filter(({ score }) => score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 3).map(({ c }) => c);
+}
+
+export async function galerieCommunaute(communauteId: string, maintenant: number) {
+  return db.photo.findMany({
+    where: {
+      consentementGalerie: true, description: { not: null },
+      evenement: { communauteId, statut: "publie", debut: { lte: new Date(maintenant) } },
+    },
+    orderBy: [{ evenement: { debut: "desc" } }, { ordre: "asc" }, { id: "asc" }],
+    take: 6,
+    select: { id: true, url: true, description: true, evenement: { select: { slug: true, titre: true } } },
+  });
 }
 
 export function initiales(nom: string) {

@@ -9,6 +9,7 @@ import { ACCUEIL_PAR_ROLE, estRole } from "@/lib/roles";
 import { adresseIp, MINUTE, unDepasse } from "@/lib/limite";
 import { lireSession } from "@/lib/session";
 import { REGEX_TELEPHONE } from "@/lib/validation";
+import { avecSuite, cheminSur } from "@/lib/retour-auth";
 
 export type EtatFormulaire = {
   ok?: boolean;
@@ -24,14 +25,6 @@ function erreursParChamp(issues: z.core.$ZodIssue[]) {
     erreurs[champ] ??= issue.message;
   }
   return erreurs;
-}
-
-// Une redirection après connexion n'est acceptée que vers une page du site (jamais vers un autre domaine).
-function cheminSur(suite: FormDataEntryValue | null) {
-  if (typeof suite !== "string" || !suite.startsWith("/") || suite.includes("\\")) return null;
-  const base = "http://agora.local";
-  const url = new URL(suite, base);
-  return url.origin === base ? url.pathname + url.search : null;
 }
 
 const schemaInscription = z.object({
@@ -69,7 +62,7 @@ export async function inscrire(_etat: EtatFormulaire, formData: FormData): Promi
     }
     throw e;
   }
-  redirect(ACCUEIL_PAR_ROLE.participant);
+  redirect(cheminSur(formData.get("suite")) ?? ACCUEIL_PAR_ROLE.participant);
 }
 
 const schemaConnexion = z.object({
@@ -166,7 +159,7 @@ export async function connexionGoogle(formData: FormData) {
   if (!googleActif) redirect("/connexion?error=google");
   const suite = cheminSur(formData.get("suite"));
   const res = await auth.api.signInSocial({
-    body: { provider: "google", callbackURL: suite ?? "/connexion", newUserCallbackURL: "/completer-profil", errorCallbackURL: "/connexion" },
+    body: { provider: "google", callbackURL: suite ?? "/connexion", newUserCallbackURL: avecSuite("/completer-profil", suite), errorCallbackURL: suite ? `/connexion?error=google&suite=${encodeURIComponent(suite)}` : "/connexion" },
     headers: await headers(),
   });
   if (!res.url) redirect("/connexion?error=google");

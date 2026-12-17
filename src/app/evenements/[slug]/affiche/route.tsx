@@ -1,5 +1,6 @@
 import { afficheEvenement } from "@/lib/partage";
-import { evenementPublic } from "@/lib/evenements";
+import { evenementPublic, STATUTS_ORGANISATRICE } from "@/lib/evenements";
+import { lireImagePartage } from "@/lib/image-partage";
 
 // Affiche à télécharger pour un statut WhatsApp ou une story : la vraie affiche de l'événement si la
 // communauté en a envoyé une, sinon le visuel généré en portrait (1080 × 1350).
@@ -8,14 +9,13 @@ export async function GET(request: Request, { params }: RouteContext<"/evenement
   const { slug } = await params;
   const story = new URL(request.url).searchParams.get("format") === "story";
   const e = await evenementPublic(slug);
-  if (!e) return new Response("Événement introuvable.", { status: 404 });
-  if (e.affiche && !story) {
-    const r = await fetch(e.affiche);
-    if (r.ok) {
-      const type = r.headers.get("content-type") ?? "image/jpeg";
-      const extension = type.includes("png") ? "png" : type.includes("webp") ? "webp" : "jpg";
-      return new Response(await r.arrayBuffer(), {
-        headers: { "Content-Type": type, "Content-Disposition": `attachment; filename="agora-tech-${slug}.${extension}"`, "Cache-Control": "public, max-age=3600" },
+  if (!e || !STATUTS_ORGANISATRICE.includes(e.communaute.statut)) return new Response("Événement introuvable.", { status: 404 });
+  if (e.affiche && !story && e.statut === "publie") {
+    const r = await lireImagePartage(e.affiche, "affiche");
+    if (r) {
+      const extension = r.mime.includes("png") ? "png" : r.mime.includes("webp") ? "webp" : "jpg";
+      return new Response(new Uint8Array(r.donnees), {
+        headers: { "Content-Type": r.mime, "Content-Disposition": `attachment; filename="agora-tech-${slug}.${extension}"`, "Cache-Control": "public, max-age=3600" },
       });
     }
   }

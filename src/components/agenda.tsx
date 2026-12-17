@@ -2,6 +2,7 @@ import { io } from "next/cache";
 import Link from "next/link";
 import { ListeParJour } from "@/components/evenements";
 import { evenementsAVenir, evenementsDuMois, heure, maintenantMs } from "@/lib/evenements";
+import { repereAgenda } from "@/lib/agenda-regles";
 
 // Au-delà de ce nombre d'événements à venir, les filtres par thème aident à trouver ; en dessous, ils encombrent.
 const SEUIL_FILTRES = 8;
@@ -9,9 +10,10 @@ const SEUIL_FILTRES = 8;
 // Événements à venir, rangés par jour (lecture en cache par heure ; l'heure courante est lue à chaque requête).
 export async function ProchainsEvenements({ limite, vide, theme, filtres = false }: { limite: number; vide: string; theme?: string; filtres?: boolean }) {
   await io();
-  const maintenant = new Date();
-  maintenant.setUTCMinutes(0, 0, 0);
-  const tous = await evenementsAVenir(maintenant.toISOString(), limite);
+  const maintenant = maintenantMs();
+  const heureCourante = new Date(maintenant);
+  heureCourante.setUTCMinutes(0, 0, 0);
+  const tous = (await evenementsAVenir(heureCourante.toISOString(), limite)).filter(e => e.fin.getTime() >= maintenant);
   if (tous.length === 0) {
     return (
       <div className="rounded-carte bg-surface p-5 shadow-carte">
@@ -27,8 +29,8 @@ export async function ProchainsEvenements({ limite, vide, theme, filtres = false
   return (
     <>
       {montrerFiltres && (
-        <nav aria-label="Filtrer par thème" className="-mx-5 mb-4 overflow-x-auto px-5 [scrollbar-width:none]">
-          <ul className="flex gap-1.5">
+        <nav aria-label="Filtrer par thème" className="mb-4">
+          <ul className="flex flex-wrap gap-1.5">
             {[undefined, ...themes].map((t) => (
               <li key={t ?? "tous"} className="shrink-0">
                 <Link
@@ -43,7 +45,7 @@ export async function ProchainsEvenements({ limite, vide, theme, filtres = false
           </ul>
         </nav>
       )}
-      <ListeParJour evenements={evenements} maintenant={maintenantMs()} />
+      <ListeParJour evenements={evenements} maintenant={maintenant} />
     </>
   );
 }
@@ -92,12 +94,12 @@ export async function CalendrierMois({ mois }: { mois?: string }) {
           const duJour = j ? evenements.filter((e) => e.debut.getUTCDate() === j) : [];
           return (
             <div key={i} className={`min-h-24 rounded-xl p-2 ${j ? "bg-surface shadow-carte" : ""} ${j && estAujourdhui(j) ? "ring-2 ring-laterite" : ""}`}>
-              {j && <span className="font-mono text-xs text-encre-2">{j}</span>}
+              {j && <time dateTime={`${cleMois(annee, indexMois)}-${String(j).padStart(2, "0")}`} aria-current={estAujourdhui(j) ? "date" : undefined} className="font-mono text-xs text-encre-2">{j}{estAujourdhui(j) && <span className="block font-bold text-lien">Aujourd’hui</span>}</time>}
               <ul className="mt-1 grid gap-1">
                 {duJour.map((e) => (
                   <li key={e.slug}>
                     <Link href={`/evenements/${e.slug}`} title={`${e.titre} · ${e.communaute.nom}`} className="block truncate rounded-md bg-laterite-doux px-1.5 py-1 text-xs font-semibold hover:bg-laterite hover:text-white">
-                      {heure(e.debut)} {e.titre}
+                      <span className="block">{heure(e.debut)} · {e.format}</span>{e.titre}
                     </Link>
                   </li>
                 ))}
@@ -115,7 +117,7 @@ export async function CalendrierMois({ mois }: { mois?: string }) {
               <span className="text-sm">
                 <b className="block">{e.titre}</b>
                 <span className="text-encre-2">
-                  {heure(e.debut)} · {e.communaute.nom}
+                  {repereAgenda(e.debut, aujourdhui.getTime()) && `${repereAgenda(e.debut, aujourdhui.getTime())} · `}{heure(e.debut)} · {e.format} · {e.communaute.nom}
                 </span>
               </span>
             </Link>

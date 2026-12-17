@@ -17,6 +17,8 @@ import { stockageActif } from "@/lib/fichiers";
 import { Traduction } from "@/components/traduction";
 import { iaActive } from "@/lib/ia/gemini";
 import { deciderMembre, reglerAdhesion } from "./membres-actions";
+import { QUESTION_MAX, QUESTIONS_MAX, questionsAdhesion, reponsesAdhesion } from "@/lib/adhesions";
+import { ACCENTS_IFT } from "@/lib/identite-communaute";
 
 export const metadata: Metadata = { title: "Ma communauté" };
 
@@ -48,7 +50,7 @@ async function Contenu() {
   const communautes = await db.communaute.findMany({
     where: { responsables: { some: { userId: user.id } } },
     orderBy: { nom: "asc" },
-    select: { id: true, slug: true, nom: true, statut: true, description: true, descriptionEn: true, logo: true, themes: true, siteWeb: true, reseaux: true, modeAdhesion: true },
+    select: { id: true, slug: true, nom: true, statut: true, description: true, descriptionEn: true, logo: true, themes: true, siteWeb: true, reseaux: true, modeAdhesion: true, questionsAdhesion: true, couleurAccent: true, frequence: true },
   });
   const ids = communautes.map((c) => c.id);
   const maintenant = maintenantMs();
@@ -317,11 +319,54 @@ async function Contenu() {
   );
 }
 
-async function GestionMembres({ c }: { c: { id: string; nom: string; modeAdhesion: string } }) {
-  const membres = await db.membreCommunaute.findMany({ where: { communauteId: c.id }, orderBy: { demandeLe: "desc" }, select: { userId: true, statut: true, demandeLe: true, user: { select: { name: true, email: true } } } });
-  return <section className="grid gap-3 rounded-carte bg-surface p-5 shadow-carte">
-    <h2 className="titre text-xl">Les <em>membres</em> · {c.nom}</h2>
-    <form action={reglerAdhesion} className="flex flex-wrap items-center gap-3"><input type="hidden" name="communauteId" value={c.id}/><label className="libelle" htmlFor={`mode-${c.id}`}>Adhésion</label><select id={`mode-${c.id}`} name="mode" defaultValue={c.modeAdhesion ?? "libre"} className="min-h-11 rounded-lg border border-trait bg-fond px-3"><option value="libre">Libre</option><option value="validation">Après validation</option></select><button className="min-h-11 rounded-full bg-laterite px-4 text-sm font-bold text-white">Enregistrer</button><a href={`/communaute/membres/${c.id}.csv`} className="inline-flex min-h-11 items-center font-bold text-lien">Exporter en CSV</a></form>
-    {membres.length === 0 ? <p className="text-sm text-encre-2">Aucune demande ou adhésion pour le moment.</p> : <ul className="grid gap-2">{membres.map((m) => <li key={m.userId} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-trait p-3"><span><b>{m.user.name}</b><span className="block text-sm text-encre-2">{m.user.email} · {m.statut === "en_attente" ? "En attente" : m.statut === "membre" ? "Membre" : "Refusée"}</span></span><div className="flex gap-2">{m.statut === "en_attente" && <form action={deciderMembre}><input type="hidden" name="communauteId" value={c.id}/><input type="hidden" name="userId" value={m.userId}/><input type="hidden" name="decision" value="membre"/><button className="min-h-10 rounded-full bg-ift px-3 text-sm font-bold text-white">Accepter</button></form>}<form action={deciderMembre}><input type="hidden" name="communauteId" value={c.id}/><input type="hidden" name="userId" value={m.userId}/><input type="hidden" name="decision" value={m.statut === "en_attente" ? "refusee" : "retirer"}/><button className="min-h-10 rounded-full border border-trait px-3 text-sm font-bold">{m.statut === "en_attente" ? "Refuser" : "Retirer"}</button></form></div></li>)}</ul>}
+async function GestionMembres({ c }: { c: { id: string; nom: string; modeAdhesion: string; questionsAdhesion: unknown; couleurAccent: string | null; frequence: string | null } }) {
+  const membres = await db.membreCommunaute.findMany({
+    where: { communauteId: c.id }, orderBy: { demandeLe: "desc" },
+    select: { userId: true, statut: true, reponses: true, user: { select: { name: true, email: true } } },
+  });
+  const questions = questionsAdhesion(c.questionsAdhesion);
+  const champ = "min-h-11 w-full rounded-lg border border-encre-2 bg-fond px-3";
+  const bouton = "min-h-11 rounded-full bg-laterite px-4 text-sm font-bold text-white";
+  return <section aria-labelledby={`membres-${c.id}`} className="grid gap-4 rounded-carte bg-surface p-5 shadow-carte">
+    <h2 id={`membres-${c.id}`} className="titre text-xl">Les <em>membres</em> · {c.nom}</h2>
+    <form action={reglerAdhesion} className="grid gap-4">
+      <input type="hidden" name="communauteId" value={c.id} />
+      <div className="grid gap-3 sm:grid-cols-3">
+        <label className="grid gap-1 text-sm font-semibold">Adhésion
+          <select name="mode" defaultValue={c.modeAdhesion} className={champ}><option value="libre">Libre</option><option value="validation">Après validation</option></select>
+        </label>
+        <label className="grid gap-1 text-sm font-semibold">Accent de la fiche
+          <select name="accent" defaultValue={ACCENTS_IFT.find(a => a === c.couleurAccent) ?? ""} className={champ}><option value="">Par défaut</option>{ACCENTS_IFT.map((a, i) => <option key={a} value={a}>{["Bleu IFT", "Ciel", "Rouge", "Jaune"][i]}</option>)}</select>
+        </label>
+        <label className="grid gap-1 text-sm font-semibold">Rythme des rencontres
+          <input name="frequence" maxLength={100} defaultValue={c.frequence ?? ""} className={champ} />
+        </label>
+      </div>
+      <fieldset className="grid gap-2">
+        <legend className="font-bold">Questions facultatives</legend>
+        <p className="text-sm text-encre-2">Laisse les champs vides si tu n’as pas de question. Ne demande pas de données sensibles.</p>
+        {Array.from({ length: QUESTIONS_MAX }, (_, i) => <label key={i} className="grid gap-1 text-sm font-semibold">Question {i + 1}
+          <input name={`question-${i}`} maxLength={QUESTION_MAX} defaultValue={questions[i] ?? ""} className={champ} />
+        </label>)}
+      </fieldset>
+      <button type="submit" className={`justify-self-start ${bouton}`}>Enregistrer les réglages</button>
+    </form>
+    <p className="text-sm text-encre-2">{membres.filter(m => m.statut === "membre").length} membre(s) · {membres.filter(m => m.statut === "en_attente").length} demande(s) en attente</p>
+    <a href={`/communaute/membres/${c.id}.csv`} className="inline-flex min-h-11 w-fit items-center font-bold text-lien">Exporter les membres en CSV</a>
+    {membres.length === 0 ? <p className="text-sm text-encre-2">Aucune demande ou adhésion pour le moment.</p> : <ul className="grid gap-2">
+      {membres.map(m => <li key={m.userId} className="grid min-w-0 gap-2 rounded-xl border border-trait p-3">
+        <div className="break-all"><b>{m.user.name}</b><p className="text-sm text-encre-2">{m.user.email} · {{ en_attente: "En attente", membre: "Membre", refusee: "Demande refusée" }[m.statut]}</p></div>
+        {reponsesAdhesion(m.reponses).length > 0 && <details>
+          <summary className="min-h-10 cursor-pointer font-semibold text-lien">Réponses facultatives</summary>
+          <dl className="grid gap-2 break-words text-sm">{reponsesAdhesion(m.reponses).map(({ question, reponse }, i) => <div key={i}><dt className="font-bold">{question}</dt><dd className="whitespace-pre-wrap">{reponse}</dd></div>)}</dl>
+        </details>}
+        <form action={deciderMembre} className="flex flex-wrap gap-2">
+          <input type="hidden" name="communauteId" value={c.id} />
+          <input type="hidden" name="userId" value={m.userId} />
+          {m.statut === "en_attente" && <button type="submit" name="decision" value="membre" className={bouton}>Accepter</button>}
+          <button type="submit" name="decision" value={m.statut === "en_attente" ? "refusee" : "retirer"} className="min-h-11 rounded-full border border-encre-2 px-4 text-sm font-bold">{m.statut === "en_attente" ? "Refuser" : m.statut === "membre" ? "Retirer le membre" : "Effacer la demande"}</button>
+        </form>
+      </li>)}
+    </ul>}
   </section>;
 }

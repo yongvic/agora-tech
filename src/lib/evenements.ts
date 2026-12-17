@@ -89,7 +89,7 @@ const champsCarte = {
   statut: true,
   affiche: true,
   salle: { select: { nom: true } },
-  communaute: { select: { nom: true, slug: true, logo: true, couleurAccent: true } },
+  communaute: { select: { nom: true, slug: true, statut: true, logo: true, couleurAccent: true } },
 } as const;
 
 // Événements publiés à partir d'une date donnée (arrondie à l'heure, pour que le cache reste utile).
@@ -112,7 +112,7 @@ export async function evenementsDuMois(annee: number, mois: number) {
   return db.evenement.findMany({
     where: { statut: "publie", communaute: { statut: { in: STATUTS_ORGANISATRICE } }, debut: { gte: new Date(Date.UTC(annee, mois, 1)), lt: new Date(Date.UTC(annee, mois + 1, 1)) } },
     orderBy: { debut: "asc" },
-    select: { slug: true, titre: true, debut: true, communaute: { select: { nom: true } } },
+    select: { slug: true, titre: true, debut: true, format: true, communaute: { select: { nom: true } } },
   });
 }
 

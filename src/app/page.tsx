@@ -9,11 +9,13 @@ import { GrilleCommunautes } from "@/components/communautes";
 import { LienCompte, LiensPublics, NavigationMobile, PiedDePage } from "@/components/entete-public";
 import { libellePlaces } from "@/components/evenements";
 import { BoutonTheme } from "@/components/theme";
-import { LienPilule, LogoAgora } from "@/components/ui";
+import { LienPilule, LogoAgora, Monogramme } from "@/components/ui";
 import { chiffresAccueil } from "@/lib/accueil";
 import { initiales, listerCommunautesPubliques, THEMES } from "@/lib/communautes";
 import { evenementsAVenir, heure, jourDuMois, jourLong, maintenantMs, moisCourt } from "@/lib/evenements";
 import { lireSession } from "@/lib/session";
+import { accentCommunaute } from "@/lib/identite-communaute";
+import { repereAgenda } from "@/lib/agenda-regles";
 import { FormulaireCandidature } from "./candidature/formulaire";
 import styles from "./accueil.module.css";
 
@@ -162,7 +164,7 @@ function Introduction() {
               </clipPath>
             </defs>
           </svg>
-          <Image src="/rencontres.webp" alt="Deux personnes examinent du code ensemble devant un écran." fill preload sizes="(min-width: 900px) 53vw, 100vw" className={styles.photo} />
+          <Image src="/rencontres.webp" alt="Photo d’illustration : deux personnes examinent du code sur un écran." fill preload sizes="(min-width: 900px) 53vw, 100vw" className={styles.photo} />
           <Suspense fallback={null}><ALaUne /></Suspense>
         </div>
       </div>
@@ -203,27 +205,49 @@ function Explorer() {
 }
 
 async function Agenda() {
-  const evenements = await rencontres();
-  if (!evenements.length) {
+  const [une, ...suivants] = await rencontres();
+  if (!une) {
     return <p className="rounded-2xl bg-fond p-6 text-encre-2">Aucune date annoncée pour le moment. Les prochaines rencontres apparaîtront ici dès leur publication.</p>;
   }
+  const maintenant = maintenantMs();
+  const repere = (debut: Date) => debut.getTime() <= maintenant ? "En ce moment" : repereAgenda(debut, maintenant) ?? "À venir";
+  const accent = accentCommunaute(une.communaute.couleurAccent);
+  const organise = (c: typeof une.communaute) => c.statut === "validee"
+    ? <Link className="inline-flex min-h-11 w-fit items-center font-bold underline underline-offset-4" href={`/communautes/${c.slug}`}>{c.nom}</Link>
+    : <span className="font-bold">{c.nom}</span>;
   return (
-    <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-      {evenements.map((e) => (
-        <Link key={e.slug} href={`/evenements/${e.slug}`} className="group flex items-start gap-4 rounded-2xl border border-trait p-4 transition-colors hover:border-ift">
-          <DateCourte date={e.debut} />
-          <div className="min-w-0 flex-1">
-            <p className="text-xs font-semibold text-lien">{e.format} · {heure(e.debut)}</p>
-            <h3 className="mt-1 text-lg leading-tight font-bold group-hover:text-lien">{e.titre}</h3>
-            <p className="mt-2 text-sm text-encre-2">{e.communaute.nom} · {e.salle?.nom ?? "IFT"}</p>
-            <p className="mt-2 text-sm font-semibold">{libellePlaces(e.capacite, e._count.inscriptions)}</p>
-          </div>
-          {e.affiche && (
-            // eslint-disable-next-line @next/next/no-img-element -- vignette distante déjà optimisée à l'envoi
-            <img src={e.affiche} alt="" loading="lazy" width={52} height={65} className="aspect-[4/5] rounded-lg object-cover" />
-          )}
-        </Link>
-      ))}
+    <div className="grid items-start gap-5 lg:grid-cols-[1.25fr_1fr]">
+      <article className="relative grid min-w-0 gap-5 overflow-hidden rounded-[26px] border-t-8 bg-bloc p-5 text-white sm:p-8 lg:sticky lg:top-4" style={{ borderColor: accent }}>
+        <div aria-hidden className="pointer-events-none absolute -right-20 -top-20 size-60 rounded-full border-[30px] opacity-30" style={{ borderColor: accent }} />
+        <div className="relative flex flex-wrap items-center justify-between gap-2">
+          <span className="rounded-full bg-white px-3 py-1 text-sm font-bold text-bloc">{repere(une.debut)}</span>
+          <span className="text-sm font-bold text-laterite-vif">{une.format}</span>
+        </div>
+        <div className="relative">
+          <time dateTime={une.debut.toISOString()} className="text-sm font-semibold capitalize text-white">{jourLong(une.debut)} · {heure(une.debut)}</time>
+          <h3 className="mt-2 break-words font-titre text-4xl font-extrabold uppercase leading-none sm:text-5xl">
+            <Link href={`/evenements/${une.slug}`} className="hover:underline focus-visible:outline-white">{une.titre}</Link>
+          </h3>
+          <p className="mt-3 text-sm text-white">{une.salle?.nom ?? "Institut français du Togo"} · {libellePlaces(une.capacite, une._count.inscriptions)}</p>
+        </div>
+        <div className="relative flex flex-wrap items-center gap-3 border-t border-white/40 pt-4">
+          <Monogramme texte={initiales(une.communaute.nom)} logo={une.communaute.logo} />
+          <div><p className="text-sm text-white">Organisé par</p>{organise(une.communaute)}</div>
+          <Link href={`/evenements/${une.slug}`} aria-label={`Voir l’événement : ${une.titre}`} className="ml-auto inline-flex size-11 items-center justify-center rounded-full bg-white text-bloc"><Icone nom="fleche" /></Link>
+        </div>
+      </article>
+      {suivants.length > 0 && <ul aria-label="Autres rendez-vous à venir" className="grid min-w-0 gap-3">
+        {suivants.map(e => (
+          <li key={e.slug} className="flex min-w-0 items-start gap-3 rounded-2xl border border-trait border-s-4 bg-fond p-3 sm:p-4" style={{ borderInlineStartColor: accentCommunaute(e.communaute.couleurAccent) }}>
+            <DateCourte date={e.debut} />
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold text-lien">{repere(e.debut)} · {e.format} · {heure(e.debut)}</p>
+              <h3 className="mt-1 break-words text-lg leading-tight font-bold"><Link href={`/evenements/${e.slug}`} className="hover:text-lien hover:underline">{e.titre}</Link></h3>
+              <div className="text-sm text-encre-2">{organise(e.communaute)} <span className="block">{libellePlaces(e.capacite, e._count.inscriptions)}</span></div>
+            </div>
+          </li>
+        ))}
+      </ul>}
     </div>
   );
 }
@@ -289,7 +313,6 @@ export default function Accueil() {
       <Entete />
       <main className="flex-1">
         <Introduction />
-        <Explorer />
         <section id="agenda" aria-labelledby="titre-agenda" className="scroll-mt-6 bg-surface">
           <div className={`${styles.cadre} ${styles.section}`}>
             <div className={styles.enteteSection}>
@@ -302,10 +325,11 @@ export default function Accueil() {
             <Suspense fallback={<Chargement lignes={2} />}><Agenda /></Suspense>
           </div>
         </section>
+        <Explorer />
         <section aria-labelledby="titre-ift" className="bg-ift-doux/60">
           <div className={`${styles.cadre} grid items-stretch md:grid-cols-2`}>
             <div className={styles.atelier}>
-              <Image src="/atelier.webp" alt="Participants à un atelier informatique, chacun devant son ordinateur." fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
+              <Image src="/atelier.webp" alt="Photo d’illustration : un atelier informatique à Accra." fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
             </div>
             <div data-revele className={`${styles.section} md:pl-12 lg:pl-20`}>
               <p className={styles.legende}>L’Institut français du Togo</p>

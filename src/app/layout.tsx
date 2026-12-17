@@ -41,7 +41,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col">
         {estDemo && (
           <p className="bg-encre px-4 py-2 text-center text-xs font-semibold text-fond">
-            Site de démonstration : données fictives, remises à zéro chaque nuit. Aucun email n&apos;est envoyé.{" "}
+            {process.env.AGORA_APERCU_LOCAL === "1" ? "Aperçu local : données fictives, effacées à l’arrêt." : "Site de démonstration : données fictives, remises à zéro chaque nuit."} Aucun email n&apos;est envoyé.{" "}
             <a href="/connexion" className="underline underline-offset-2">
               Comptes de test
             </a>

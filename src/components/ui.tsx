@@ -30,7 +30,7 @@ export function SymboleAgora({ className = "h-6" }: { className?: string }) {
 // Logo de l'en-tête, avec la signature IFT.
 export function Logo({ surBloc = false }: { surBloc?: boolean }) {
   return (
-    <Link href="/" className="inline-flex flex-col items-start gap-1 leading-none" aria-label="Agora Tech, accueil">
+    <Link href="/" className="inline-flex flex-col items-start gap-1 leading-none" aria-label="Agora Tech, accueil, avec l'Institut français du Togo">
       <LogoAgora className="h-9 sm:h-11" />
       <span className={`flex items-center gap-1.5 text-xs ${surBloc ? "text-sur-bloc/70" : "text-encre-2"}`}>
         <span aria-hidden className="h-2.5 w-3.5 rounded-[2px] border-[1.5px] border-ift" />

@@ -32,7 +32,7 @@ async function Contenu() {
     orderBy: { evenement: { debut: "asc" } },
     select: { statut: true, evenement: { select: { slug: true, titre: true, debut: true, salle: { select: { nom: true } }, communaute: { select: { nom: true } } } } },
   });
-  const communautesAdherentes = await db.membreCommunaute.findMany({ where: { userId: user.id, statut: { in: ["membre", "en_attente"] } }, orderBy: { demandeLe: "desc" }, select: { communauteId: true, statut: true, communaute: { select: { nom: true, slug: true, logo: true } } } });
+  const communautesAdherentes = await db.membreCommunaute.findMany({ where: { userId: user.id }, orderBy: { demandeLe: "desc" }, select: { communauteId: true, statut: true, communaute: { select: { nom: true, slug: true, statut: true } } } });
   // Événements terminés où la personne était présente : avis à donner (30 jours) et attestations.
   const presences = await db.presence.findMany({
     where: { userId: user.id, evenement: { fin: { lt: new Date() }, statut: "publie" } },
@@ -63,9 +63,20 @@ async function Contenu() {
     <CoquilleEspace user={user} role={role} titre={<>Mes <em>événements</em></>} sousTitre={`Bonjour ${user.name.split(" ")[0]}`}>
       {!user.emailVerified && <BandeauVerification email={user.email} />}
 
-      <section aria-labelledby="titre-communautes" className="grid gap-2">
+      <section id="mes-communautes" aria-labelledby="titre-communautes" className="grid scroll-mt-6 gap-2">
         <h2 id="titre-communautes" className="titre mt-2 text-xl">Mes <em>communautés</em></h2>
-        {communautesAdherentes.length === 0 ? <div className="rounded-carte bg-surface p-4 shadow-carte"><p className="text-sm text-encre-2">Tu n’as pas encore rejoint de communauté.</p><Link href="/communautes" className="mt-2 inline-flex min-h-10 items-center font-bold text-lien">Découvrir les communautés →</Link></div> : communautesAdherentes.map((m) => <div key={m.communauteId} className="flex flex-wrap items-center justify-between gap-3 rounded-carte bg-surface p-4 shadow-carte"><Link href={`/communautes/${m.communaute.slug}`} className="font-bold hover:text-lien">{m.communaute.nom} <span className="text-sm font-normal text-encre-2">· {m.statut === "membre" ? "Membre" : "Demande en attente"}</span></Link>{m.statut === "membre" && <form action={quitterCommunaute}><input type="hidden" name="communauteId" value={m.communauteId}/><button className="min-h-11 rounded-full border border-trait px-4 text-sm font-bold">Quitter la communauté</button></form>}</div>)}
+        {communautesAdherentes.length === 0 ? <div className="rounded-carte bg-surface p-4 shadow-carte"><p className="text-sm text-encre-2">Tu n’as pas encore rejoint de communauté.</p><Link href="/communautes" className="mt-2 inline-flex min-h-11 items-center font-bold text-lien">Découvrir les communautés →</Link></div> : <ul className="grid gap-2">
+          {communautesAdherentes.map(m => <li key={m.communauteId} className="flex flex-wrap items-center justify-between gap-3 rounded-carte bg-surface p-4 shadow-carte">
+            <div>
+              {m.communaute.statut === "validee" ? <Link href={`/communautes/${m.communaute.slug}`} className="font-bold text-lien">{m.communaute.nom}</Link> : <b>{m.communaute.nom}</b>}
+              <p className="text-sm text-encre-2">{{ membre: "Membre", en_attente: "Demande en attente", refusee: "Demande refusée" }[m.statut]}</p>
+            </div>
+            <form action={quitterCommunaute}>
+              <input type="hidden" name="communauteId" value={m.communauteId} />
+              <button type="submit" className="min-h-11 rounded-full border border-encre-2 px-4 text-sm font-bold">{{ membre: "Quitter la communauté", en_attente: "Annuler ma demande", refusee: "Effacer ma demande" }[m.statut]}</button>
+            </form>
+          </li>)}
+        </ul>}
       </section>
 
       {proche && (

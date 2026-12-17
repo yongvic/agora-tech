@@ -4,10 +4,11 @@ import { useActionState } from "react";
 import { BoutonPilule, Champ } from "@/components/ui";
 import { completerProfil, type EtatProfilCompte } from "./actions";
 
-export function FormulaireCompleter({ nom, email }: { nom: string; email: string }) {
+export function FormulaireCompleter({ nom, email, suite }: { nom: string; email: string; suite?: string }) {
   const [etat, action, enCours] = useActionState(completerProfil, {} as EtatProfilCompte);
   return (
     <form action={action} className="grid gap-4" noValidate>
+      {suite && <input type="hidden" name="suite" value={suite} />}
       <p className="rounded-xl bg-surface px-4 py-3 text-sm shadow-carte">
         <b>{nom}</b>
         <span className="block text-encre-2">{email}</span>
