@@ -7,6 +7,7 @@ import { Chargement } from "@/components/chargement";
 import { EntetePublic, PiedDePage } from "@/components/entete-public";
 import { JaugePlaces } from "@/components/evenements";
 import { Carte, Monogramme } from "@/components/ui";
+import { logoCommunaute } from "@/lib/terrain";
 import { db } from "@/lib/db";
 import { initiales } from "@/lib/communautes";
 import { accentCommunaute } from "@/lib/identite-communaute";
@@ -325,7 +326,7 @@ async function ActionsParticipant({ evenementId, slug }: { evenementId: string; 
 function Organisateur({ nom, logo }: { nom: string; logo: string | null }) {
   return (
     <>
-      <Monogramme texte={initiales(nom)} logo={logo} />
+      <Monogramme texte={initiales(nom)} logo={logoCommunaute({ nom, logo })} />
       <span>
         <span className="etiquette">Organisé par</span>
         <b className="block">{nom}</b>

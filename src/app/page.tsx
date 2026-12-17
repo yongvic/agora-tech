@@ -16,6 +16,8 @@ import { evenementsAVenir, heure, jourDuMois, jourLong, maintenantMs, moisCourt 
 import { lireSession } from "@/lib/session";
 import { accentCommunaute } from "@/lib/identite-communaute";
 import { repereAgenda } from "@/lib/agenda-regles";
+import { GalerieEvenements } from "@/components/galerie";
+import { COMMUNAUTES_TERRAIN, GALERIE_TERRAIN, LOGO_DEVFEST_2026, logoCommunaute } from "@/lib/terrain";
 import { FormulaireCandidature } from "./candidature/formulaire";
 import styles from "./accueil.module.css";
 
@@ -83,9 +85,9 @@ async function Collectif() {
       <span aria-hidden className="flex -space-x-2">
         {communautes.slice(0, 4).map((c, i) => (
           <span key={c.slug} className={`grid size-9 place-items-center overflow-hidden rounded-full border-2 border-surface text-xs font-bold ${couleurs[i]}`}>
-            {c.logo ? (
+            {logoCommunaute(c) ? (
               // eslint-disable-next-line @next/next/no-img-element -- logos hébergés et compressés lors du dépôt
-              <img src={c.logo} alt="" width="36" height="36" className="size-full bg-white object-contain" />
+              <img src={logoCommunaute(c) ?? undefined} alt="" width="36" height="36" className="size-full bg-white object-contain" />
             ) : initiales(c.nom)}
           </span>
         ))}
@@ -231,7 +233,7 @@ async function Agenda() {
           <p className="mt-3 text-sm text-white">{une.salle?.nom ?? "Institut français du Togo"} · {libellePlaces(une.capacite, une._count.inscriptions)}</p>
         </div>
         <div className="relative flex flex-wrap items-center gap-3 border-t border-white/40 pt-4">
-          <Monogramme texte={initiales(une.communaute.nom)} logo={une.communaute.logo} />
+          <Monogramme texte={initiales(une.communaute.nom)} logo={logoCommunaute(une.communaute)} />
           <div><p className="text-sm text-white">Organisé par</p>{organise(une.communaute)}</div>
           <Link href={`/evenements/${une.slug}`} aria-label={`Voir l’événement : ${une.titre}`} className="ml-auto inline-flex size-11 items-center justify-center rounded-full bg-white text-bloc"><Icone nom="fleche" /></Link>
         </div>
@@ -249,6 +251,49 @@ async function Agenda() {
         ))}
       </ul>}
     </div>
+  );
+}
+
+// Galerie « Sur le terrain » : photos réelles des rendez-vous tech de Lomé et logos des communautés repérées.
+function SurLeTerrain() {
+  return (
+    <section aria-labelledby="titre-terrain" className="bg-surface">
+      <div className={`${styles.cadre} ${styles.section}`}>
+        <div className={styles.enteteSection}>
+          <div className="max-w-2xl">
+            <p className={styles.legende}>Sur le terrain</p>
+            <h2 id="titre-terrain" className={styles.titreSection}>La tech de Lomé, en images</h2>
+            <p className="mt-4 text-encre-2">Festivals, conférences et ateliers : quelques moments forts des communautés qui font vivre la tech à Lomé.</p>
+          </div>
+        </div>
+        <GalerieEvenements photos={GALERIE_TERRAIN} />
+        <div className="mt-8 flex flex-col gap-4 border-t border-trait pt-6 md:flex-row md:items-center md:justify-between">
+          <p className="etiquette shrink-0">Ils animent la scène locale</p>
+          <ul className="flex flex-wrap items-center gap-2.5">
+            {COMMUNAUTES_TERRAIN.map((c) => (
+              <li key={c.slug}>
+                <a href={c.site} target="_blank" rel="noopener noreferrer" title={`${c.nom} (site officiel)`} className="flex min-h-12 items-center gap-2.5 rounded-full border border-trait bg-surface py-1.5 pl-1.5 pr-4 text-sm font-bold hover:border-ift hover:text-lien">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- logo local déjà réduit */}
+                  <img src={c.logo} alt="" width="36" height="36" className="size-9 rounded-full bg-white object-contain ring-1 ring-trait" />
+                  {c.nom}
+                </a>
+              </li>
+            ))}
+            <li>
+              <a href="https://devfest.gdglome.org/" target="_blank" rel="noopener noreferrer" title="DevFest Lomé 2026 (site officiel)" className="flex min-h-12 items-center rounded-full bg-[#161519] px-4 py-1.5">
+                {/* eslint-disable-next-line @next/next/no-img-element -- logo local déjà réduit */}
+                <img src={LOGO_DEVFEST_2026} alt="DevFest Lomé 2026" width="68" height="40" className="h-9 w-auto" />
+              </a>
+            </li>
+          </ul>
+        </div>
+        <p className="mt-4 text-xs text-encre-2">
+          Photos : TDEV / Secrets de la Tech, Python Togo, GDG Lomé ; jardin de l’IFT : AKE Amazan, Wikimedia Commons,{" "}
+          <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">CC BY-SA 4.0</a>.
+          Logos et photos appartiennent à leurs communautés.
+        </p>
+      </div>
+    </section>
   );
 }
 
@@ -340,6 +385,7 @@ export default function Accueil() {
             </div>
           </div>
         </section>
+        <SurLeTerrain />
         <section id="communautes" aria-labelledby="titre-communautes" className={`${styles.cadre} ${styles.section} scroll-mt-6`}>
           <div className={styles.enteteSection}>
             <div>
