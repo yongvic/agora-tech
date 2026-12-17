@@ -183,9 +183,9 @@ export async function remplirDemo(client, { inclurePistesLocales = false } = {})
   async function communaute(nom, slug, description, themes, statut, responsable, contactEmail) {
     const c = id();
     await q(
-      `INSERT INTO communaute(id,slug,nom,description,themes,statut,"contactNom","contactEmail","contactTelephone","traiteeLe","traiteePar","updatedAt","candidatureLe")
-       VALUES ($1,$2,$3,$4,$5,$6,'Contact',$7,$8,$9,$10,now(), now() - interval '40 days')`,
-      [c, slug, nom, description, themes, statut, contactEmail, telephones.get(contactEmail) ?? telDemo(), statut === "candidature" ? null : new Date(maintenant - 30 * J), statut === "candidature" ? null : admin],
+      `INSERT INTO communaute(id,slug,nom,description,themes,statut,"contactNom","contactEmail","contactTelephone","traiteeLe","traiteePar","updatedAt","candidatureLe","valideeLe")
+       VALUES ($1,$2,$3,$4,$5,$6,'Contact',$7,$8,$9,$10,now(), now() - interval '40 days',$11)`,
+      [c, slug, nom, description, themes, statut, contactEmail, telephones.get(contactEmail) ?? telDemo(), statut === "candidature" ? null : new Date(maintenant - 30 * J), statut === "candidature" ? null : admin, ["validee", "suspendue"].includes(statut) ? new Date(maintenant - 30 * J) : null],
     );
     if (responsable) await q(`INSERT INTO responsable_communaute("communauteId","userId",principal) VALUES ($1,$2,true)`, [c, responsable]);
     return c;

@@ -161,7 +161,7 @@ async function Contenu({ params }: Pick<PageProps<"/communaute/apres/[slug]">, "
                     <form action={decrirePhotoManuel} className="grid gap-1.5">
                       <input type="hidden" name="id" value={p.id} />
                       <label className="sr-only" htmlFor={`desc-${p.id}`}>Description de la photo</label>
-                      <input id={`desc-${p.id}`} name="description" defaultValue={p.description ?? ""} maxLength={200} placeholder={iaActive ? "Description en cours…" : "Décris la photo en une phrase"} className="min-h-10 rounded-lg border-[1.5px] border-trait bg-surface px-2.5 text-sm" />
+                      <input id={`desc-${p.id}`} name="description" defaultValue={p.description ?? ""} maxLength={200} placeholder={iaActive ? "Description en cours…" : "Décris la photo en une phrase"} className="min-h-11 rounded-lg border-[1.5px] border-trait bg-surface px-2.5 text-sm" />
                       <button type="submit" className="justify-self-start text-xs font-bold text-lien">Enregistrer la description</button>
                     </form>
                     <form key={String(p.consentementGalerie)} action={publierPhotoEnGalerie} className="grid gap-1">

@@ -12,6 +12,7 @@ import { Badges } from "@/components/animation";
 import { badgesDe } from "@/lib/animation";
 import { BandeauVerification } from "./verification";
 import { quitterCommunaute } from "@/app/communautes/[slug]/adhesion";
+import { BoutonAttente } from "@/components/bouton-attente";
 
 export const metadata: Metadata = { title: "Mon espace" };
 
@@ -71,10 +72,13 @@ async function Contenu() {
               {m.communaute.statut === "validee" ? <Link href={`/communautes/${m.communaute.slug}`} className="font-bold text-lien">{m.communaute.nom}</Link> : <b>{m.communaute.nom}</b>}
               <p className="text-sm text-encre-2">{{ membre: "Membre", en_attente: "Demande en attente", refusee: "Demande refusée" }[m.statut]}</p>
             </div>
-            <form action={quitterCommunaute}>
-              <input type="hidden" name="communauteId" value={m.communauteId} />
-              <button type="submit" className="min-h-11 rounded-full border border-encre-2 px-4 text-sm font-bold">{{ membre: "Quitter la communauté", en_attente: "Annuler ma demande", refusee: "Effacer ma demande" }[m.statut]}</button>
-            </form>
+            {m.statut !== "refusee" && <details className="text-sm">
+              <summary className="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-encre-2 px-4 font-bold">{m.statut === "membre" ? "Quitter la communauté" : "Annuler ma demande"}</summary>
+              <form action={quitterCommunaute} className="mt-2">
+                <input type="hidden" name="communauteId" value={m.communauteId} />
+                <BoutonAttente className="min-h-11 rounded-full bg-danger px-4 font-bold text-white">{m.statut === "membre" ? "Oui, quitter" : "Oui, annuler"}</BoutonAttente>
+              </form>
+            </details>}
           </li>)}
         </ul>}
       </section>

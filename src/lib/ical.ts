@@ -6,7 +6,7 @@ const date = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/
 
 // Échappement des textes, puis pliage des lignes à 75 octets (continuation : une espace en début de ligne).
 export function echapper(texte: string) {
-  return texte.replace(/\\/g, "\\\\").replace(/;/g, "\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+  return texte.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
 }
 
 export function plier(ligne: string) {

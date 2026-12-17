@@ -18,5 +18,5 @@ export async function basculerSuivi(formData: FormData) {
   if (existe) await db.suiviCommunaute.delete({ where: cle });
   else await db.suiviCommunaute.create({ data: { userId: session.user.id, communauteId: c.id } });
   revalidatePath(`/communautes/${c.slug}`);
-  revalidatePath("/espace");
+  revalidatePath("/mon-espace");
 }

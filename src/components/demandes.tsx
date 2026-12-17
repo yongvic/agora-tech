@@ -41,7 +41,7 @@ export function EtapesDemande({ statut }: { statut: StatutDemande }) {
         const courante = i + 1 === atteinte && statut !== "validee";
         return (
           <li key={e} className="relative z-10 flex flex-col items-center gap-2 text-center font-mono text-xs font-semibold uppercase">
-            <span
+            <span aria-hidden
               className={`grid h-7 w-7 place-items-center rounded-full border-[3px] ${
                 faite ? "border-laterite bg-laterite text-white" : courante ? "border-laterite bg-surface" : "border-trait bg-surface"
               }`}

@@ -34,7 +34,7 @@ export async function calculerPreselection(editionId: string) {
       id: true,
       titre: true,
       debut: true,
-      communaute: { select: { id: true, nom: true, traiteeLe: true } },
+      communaute: { select: { id: true, nom: true, valideeLe: true } },
       // Présences vérifiées seulement : la présélection ne doit pas récompenser des passeports express non confirmés.
       presences: { where: PRESENCE_VERIFIEE, select: { userId: true } },
       avis: { where: { masque: false }, select: { note: true } },
@@ -59,10 +59,10 @@ export async function calculerPreselection(editionId: string) {
     });
 
   // Communautés : agrégats sur l'année.
-  type Agregat = { nom: string; traiteeLe: Date | null; evenements: number; mois: Set<number>; presences: Map<string, number>; notes: number[] };
+  type Agregat = { nom: string; valideeLe: Date | null; evenements: number; mois: Set<number>; presences: Map<string, number>; notes: number[] };
   const parCommunaute = new Map<string, Agregat>();
   for (const e of evenements) {
-    const c: Agregat = parCommunaute.get(e.communaute.id) ?? { nom: e.communaute.nom, traiteeLe: e.communaute.traiteeLe, evenements: 0, mois: new Set(), presences: new Map(), notes: [] };
+    const c: Agregat = parCommunaute.get(e.communaute.id) ?? { nom: e.communaute.nom, valideeLe: e.communaute.valideeLe, evenements: 0, mois: new Set(), presences: new Map(), notes: [] };
     c.evenements++;
     c.mois.add(e.debut.getUTCMonth());
     for (const p of e.presences) c.presences.set(p.userId, (c.presences.get(p.userId) ?? 0) + 1);
@@ -87,7 +87,7 @@ export async function calculerPreselection(editionId: string) {
     .map((x) => ({ cibleType: "communaute", cibleId: x.id, libelle: x.c.nom, detail: x.detail, score: x.scoreGeneral }));
   // Révélation : communauté validée pendant l'année.
   const candRevelation: Candidat[] = communautes
-    .filter((x) => x.c.traiteeLe && x.c.traiteeLe >= debut && x.c.traiteeLe < fin)
+    .filter((x) => x.c.valideeLe && x.c.valideeLe >= debut && x.c.valideeLe < fin)
     .map((x) => ({ cibleType: "communaute", cibleId: x.id, libelle: x.c.nom, detail: x.detail, score: x.scoreGeneral }));
   // Impact : personnes touchées, et celles qui reviennent comptent double.
   const candImpact: Candidat[] = communautes.map((x) => ({

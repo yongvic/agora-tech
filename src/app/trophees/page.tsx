@@ -96,7 +96,7 @@ async function Contenu() {
                 return (
                   <li key={n.id}>
                     <Carte className={`flex h-full flex-col p-4 ${laureat ? "ring-2 ring-laterite" : choisi ? "ring-2 ring-ift" : ""}`}>
-                      {laureat && <span className="etiquette text-laterite">Lauréat {edition.annee}</span>}
+                      {laureat && <span className="etiquette !text-laterite">Lauréat {edition.annee}</span>}
                       <Link href={lienCible(n, slugs)} className="font-titre text-xl leading-tight font-extrabold uppercase">
                         {n.libelle}
                       </Link>
@@ -108,7 +108,7 @@ async function Contenu() {
                           <button
                             type="submit"
                             disabled={choisi}
-                            className={`min-h-10 rounded-full px-4 text-sm font-bold ${choisi ? "bg-ift text-white" : "border-[1.5px] border-trait"}`}
+                            className={`min-h-11 rounded-full px-4 text-sm font-bold ${choisi ? "bg-ift text-white" : "border-[1.5px] border-trait"}`}
                           >
                             {choisi ? "Mon vote" : "Voter"}
                           </button>

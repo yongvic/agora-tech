@@ -13,6 +13,7 @@ import { changerLettre, nouveauQr } from "./actions";
 import { FormulaireProfil } from "./formulaire-profil";
 import { FormulaireCoordonnees, SuppressionCompte } from "./compte";
 import { MiseEnCacheHorsLigne } from "@/components/service-worker";
+import { BoutonAttente } from "@/components/bouton-attente";
 
 export const metadata: Metadata = { title: "Mon passeport" };
 
@@ -48,7 +49,7 @@ async function Contenu() {
       orderBy: { evenement: { debut: "asc" } },
       select: { evenement: { select: { titre: true, debut: true, salle: { select: { nom: true } } } } },
     }),
-    db.user.findUnique({ where: { id: user.id }, select: { lettreInfo: true, telephone: true } }),
+    db.user.findUnique({ where: { id: user.id }, select: { lettreInfo: true, telephone: true, emailVerified: true } }),
   ]);
   const coordonnees = abonnement;
   const profilComplet = Boolean(passeport.genre && passeport.trancheAge && passeport.statut);
@@ -102,10 +103,13 @@ async function Contenu() {
         <p className="mt-1 text-sm text-encre-2">Chaque semaine, les rendez-vous tech de l&apos;IFT par email. Désinscription en un clic.</p>
         <form action={changerLettre} className="mt-3">
           <input type="hidden" name="lettre" value={abonnement?.lettreInfo ? "non" : "oui"} />
-          <button type="submit" className={`min-h-11 rounded-full px-5 text-sm font-bold ${abonnement?.lettreInfo ? "border-[1.5px] border-trait" : "bg-laterite text-white"}`}>
+          <BoutonAttente enCours="Enregistrement…" className={`min-h-11 rounded-full px-5 text-sm font-bold ${abonnement?.lettreInfo ? "border-[1.5px] border-trait" : "bg-laterite text-white"}`}>
             {abonnement?.lettreInfo ? "Abonné·e : me désabonner" : "Recevoir la lettre d'info"}
-          </button>
+          </BoutonAttente>
         </form>
+        {abonnement?.lettreInfo && !abonnement.emailVerified ? (
+          <p className="mt-2 text-sm text-encre-2">Elle partira dès que ton adresse email sera confirmée (lien reçu à l&apos;inscription).</p>
+        ) : null}
       </Carte>
 
       <Carte className="p-5 text-encre">
@@ -120,11 +124,15 @@ async function Contenu() {
         </div>
       </Carte>
 
-      <form action={nouveauQr} className="text-center">
-        <button type="submit" className="min-h-10 text-xs font-semibold text-white/70 underline-offset-4 hover:underline">
+      <details className="text-center">
+        <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-semibold text-encre-2 underline-offset-4 hover:underline">
           Mon QR a circulé (capture d&apos;écran partagée) : en générer un nouveau
-        </button>
-      </form>
+        </summary>
+        <form action={nouveauQr} className="mt-2 grid justify-items-center gap-2">
+          <p className="text-sm text-encre-2">L&apos;ancien QR ne fonctionnera plus, y compris s&apos;il est enregistré sur un téléphone d&apos;organisateur.</p>
+          <BoutonAttente enCours="Génération…" className="min-h-11 rounded-full bg-laterite px-5 text-sm font-bold text-white">Oui, générer un nouveau QR</BoutonAttente>
+        </form>
+      </details>
     </div>
   );
 }

@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { BoutonPilule, MessageErreur, ZoneTexte } from "@/components/ui";
 import { donnerAvis, type EtatAvis } from "./actions";
+import { sansReinitialiser } from "@/components/envoi-formulaire";
 
 type Valeurs = {
   note?: number | null;
@@ -43,7 +44,7 @@ function Notes({ nom, legende, valeur, requis }: { nom: string; legende: string;
 export function FormulaireAvis({ evenementId, valeurs, criteres }: { evenementId: string; valeurs: Valeurs; criteres: Record<string, string> }) {
   const [etat, action, enCours] = useActionState(donnerAvis, {} as EtatAvis);
   return (
-    <form action={action} className="grid gap-5">
+    <form action={action} onSubmit={sansReinitialiser(action)} className="grid gap-5">
       <input type="hidden" name="evenementId" value={evenementId} />
       {etat.message && <MessageErreur>{etat.message}</MessageErreur>}
       <Notes nom="note" legende="Note globale" valeur={valeurs.note} requis />
@@ -62,7 +63,7 @@ export function FormulaireAvis({ evenementId, valeurs, criteres }: { evenementId
           ].map(([v, l]) => (
             <label key={v} className="cursor-pointer">
               <input type="radio" name="recommande" value={v} defaultChecked={valeurs.recommande === (v === "oui")} className="peer sr-only" />
-              <span className="inline-flex min-h-10 items-center rounded-full border-[1.5px] border-trait bg-surface px-5 text-sm font-semibold peer-checked:border-laterite peer-checked:bg-laterite peer-checked:text-white">
+              <span className="inline-flex min-h-11 items-center rounded-full border-[1.5px] border-trait bg-surface px-5 text-sm font-semibold peer-checked:border-laterite peer-checked:bg-laterite peer-checked:text-white">
                 {l}
               </span>
             </label>

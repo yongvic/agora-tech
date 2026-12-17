@@ -16,11 +16,17 @@ export function Partage({ slug, titre }: { slug: string; titre: string }) {
       }
       return;
     }
-    await navigator.clipboard.writeText(lien);
+    try {
+      await navigator.clipboard.writeText(lien);
+    } catch {
+      // Presse-papiers refusé (page non sécurisée, ancien navigateur) : on montre le lien à copier.
+      window.prompt("Copie ce lien :", lien);
+      return;
+    }
     setCopie(true);
     setTimeout(() => setCopie(false), 2500);
   }
-  const bouton = "inline-flex min-h-10 items-center rounded-full border-[1.5px] border-trait px-4 text-sm font-bold";
+  const bouton = "inline-flex min-h-11 items-center rounded-full border-[1.5px] border-trait px-4 text-sm font-bold";
   return (
     <div className="flex flex-wrap gap-2">
       <button

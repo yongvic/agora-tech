@@ -53,11 +53,11 @@ async function Contenu({ searchParams }: { searchParams: PageProps<"/admin/impac
         <Selecteur nom="annee" libelle="Année" valeur={String(annee)} options={annees.map((a) => [String(a), String(a)])} />
         <Selecteur nom="communaute" libelle="Communauté" valeur={communauteId ?? ""} options={[["", "Toutes"], ...communautes.map((c) => [c.id, c.nom] as [string, string])]} />
         <Selecteur nom="theme" libelle="Thème" valeur={theme ?? ""} options={[["", "Tous"], ...THEMES.map((t) => [t, t] as [string, string])]} />
-        <button type="submit" className="min-h-10 rounded-full bg-bloc px-4 text-sm font-bold text-sur-bloc">
+        <button type="submit" className="min-h-11 rounded-full bg-bloc px-4 text-sm font-bold text-sur-bloc">
           Appliquer
         </button>
         {!filtre && (
-          <a href={`/admin/impact/rapport?annee=${annee}`} className="ml-auto min-h-10 content-center rounded-full bg-laterite px-4 text-sm font-bold text-white">
+          <a href={`/admin/impact/rapport?annee=${annee}`} className="ml-auto min-h-11 content-center rounded-full bg-laterite px-4 text-sm font-bold text-white">
             Rapport annuel {annee} (PDF)
           </a>
         )}
@@ -68,7 +68,7 @@ async function Contenu({ searchParams }: { searchParams: PageProps<"/admin/impac
 
       <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-3">
         <Tuile valeur={String(i.evenements)} libelle="Événements" detail={`${i.communautesActives} communauté${i.communautesActives > 1 ? "s" : ""} active${i.communautesActives > 1 ? "s" : ""}`} />
-        <Tuile valeur={String(i.participantsUniques)} libelle="Participants uniques" detail={`${i.presences} présence${i.presences > 1 ? "s" : ""}${i.expressNonConfirmees ? `, dont ${i.expressNonConfirmees} express non confirmée${i.expressNonConfirmees > 1 ? "s" : ""}` : ""}`} />
+        <Tuile valeur={String(i.participantsUniques)} libelle="Participants uniques" detail={`${i.presences} présence${i.presences > 1 ? "s" : ""}${i.expressNonConfirmees ? `, dont ${i.expressNonConfirmees} express non vérifiée${i.expressNonConfirmees > 1 ? "s" : ""}` : ""}`} />
         <Tuile valeur={pourcent(i.tauxRetour)} libelle="Taux de retour" detail="venus au moins 2 fois" />
         <Tuile valeur={pourcent(i.partFemmes)} libelle="Part de femmes" detail={`sur ${i.genreConnu} réponse${i.genreConnu > 1 ? "s" : ""}`} />
         <Tuile valeur={pourcent(i.tauxPresence)} libelle="Taux de présence" detail="présents / inscrits" />
@@ -169,7 +169,7 @@ function Selecteur({ nom, libelle, valeur, options }: { nom: string; libelle: st
   return (
     <label className="grid gap-1">
       <span className="libelle">{libelle}</span>
-      <select name={nom} defaultValue={valeur} className="min-h-10 rounded-lg border-[1.5px] border-trait bg-surface px-2 text-sm">
+      <select name={nom} defaultValue={valeur} className="min-h-11 rounded-lg border-[1.5px] border-trait bg-surface px-2 text-sm">
         {options.map(([v, l]) => (
           <option key={v} value={v}>
             {l}

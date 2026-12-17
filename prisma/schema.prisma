@@ -128,6 +128,8 @@ model Communaute {
 
   candidatureLe DateTime  @default(now())
   traiteeLe     DateTime?
+  // Première validation par l'IFT : ne bouge plus ensuite (une réactivation ne rend pas la communauté « nouvelle »).
+  valideeLe     DateTime?
   traiteePar    String?
   validateur    User?     @relation("ValidateurCommunaute", fields: [traiteePar], references: [id], onDelete: SetNull)
   updatedAt     DateTime  @updatedAt
@@ -396,6 +398,9 @@ enum ModePresence {
   qr
   express
   manuel
+  // Saisie express d'un compte qui existait déjà, sans inscription à l'événement : l'organisateur a seulement
+  // tapé un email et un téléphone. Visible dans les listes, jamais comptée comme présence vérifiée.
+  express_compte
 }
 
 // Présence vérifiée à l'entrée : la donnée la plus précieuse (impact, avis, attestations, vote).

@@ -54,7 +54,7 @@ async function Contenu() {
   return (
     <CoquilleEspace user={user} role={role} titre={<>Espace <em>partenaire</em></>} sousTitre={p.nom}>
       <Carte className="p-5">
-        <h3 className="titre text-lg">Les communautés</h3>
+        <h2 className="titre text-lg">Les communautés</h2>
         <p className="mt-1 text-sm text-encre-2">Chiffres sur les événements passés à l&apos;IFT. Aucune donnée personnelle de participant.</p>
         <ul className="mt-4 grid gap-3">
           {annuaire.map((c) => (
@@ -74,12 +74,12 @@ async function Contenu() {
       </Carte>
 
       <Carte className="p-5">
-        <h3 className="titre mb-4 text-lg">Proposer un soutien</h3>
+        <h2 className="titre mb-4 text-lg">Proposer un soutien</h2>
         <FormulaireSoutien communautes={annuaire.map((c) => ({ id: c.id, nom: c.nom }))} types={Object.entries(TYPES_SOUTIEN)} />
       </Carte>
 
       <Carte className="p-5">
-        <h3 className="titre text-lg">Mes propositions</h3>
+        <h2 className="titre text-lg">Mes propositions</h2>
         {propositions.length === 0 ? (
           <p className="mt-2 text-sm text-encre-2">Aucune pour l&apos;instant.</p>
         ) : (
@@ -99,7 +99,7 @@ async function Contenu() {
       </Carte>
 
       <Carte className="p-5">
-        <h3 className="titre mb-4 text-lg">Publier une opportunité</h3>
+        <h2 className="titre mb-4 text-lg">Publier une opportunité</h2>
         <FormulaireOpportunite themes={THEMES} communautes={await db.communaute.findMany({ where: { statut: "validee" }, orderBy: { nom: "asc" }, select: { id: true, nom: true } })} />
         {opportunites.length > 0 && (
           <ul className="mt-5 grid gap-2 text-sm">

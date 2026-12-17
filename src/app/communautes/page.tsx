@@ -66,7 +66,7 @@ async function ContenuAnnuaire() {
     <>
         <section className="relative overflow-hidden rounded-[28px] bg-bloc px-6 py-10 text-sur-bloc sm:px-10 sm:py-14">
           <span aria-hidden className="absolute -right-16 -top-20 size-80 rounded-full border-[34px] border-laterite-vif/30" />
-          <p className="etiquette !text-white/75">Le réseau · {communautes.length} communautés</p>
+          <p className="etiquette !text-white/75">Le réseau · {communautes.length} communauté{communautes.length > 1 ? "s" : ""}</p>
           <h1 className="titre relative mt-3 max-w-3xl text-4xl sm:text-7xl">La tech de Lomé<br/><em>se retrouve ici.</em></h1>
           <p className="relative mt-5 max-w-xl text-white/90">Des collectifs pour apprendre, expérimenter et faire grandir les idées numériques au Togo.</p>
           <div className="relative mt-7 flex flex-wrap gap-3"><Link href="#annuaire" className="inline-flex min-h-12 items-center rounded-full bg-white px-5 font-bold text-[#11455F]">Explorer les communautés</Link><Link href="/#inscrire-communaute" className="inline-flex min-h-12 items-center rounded-full border border-white/50 px-5 font-bold text-white">Inscrire ma communauté</Link></div>

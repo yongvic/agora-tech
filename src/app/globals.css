@@ -114,9 +114,19 @@ body {
   color: var(--encre);
 }
 
-:focus-visible {
-  outline: 3px solid var(--lien);
-  outline-offset: 2px;
+/* Focus par défaut en couche « base » : une classe utilitaire (focus-visible:outline-white sur fond sombre)
+   peut ainsi le remplacer. */
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--lien);
+    outline-offset: 2px;
+  }
+
+  /* Champ fichier masqué dans un libellé cliquable : le focus clavier se voit sur le libellé. */
+  label:has(> input[type="file"]:focus-visible) {
+    outline: 3px solid var(--lien);
+    outline-offset: 2px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -260,4 +270,12 @@ body {
 .bouton-secondaire:focus-visible {
   outline: 2px solid var(--laterite);
   outline-offset: 2px;
+}
+
+/* Affiche : le champ fichier est masqué et ses libellés sont ailleurs (htmlFor). */
+@layer base {
+  :has(> #fichier-affiche:focus-visible) label[for="fichier-affiche"] {
+    outline: 3px solid var(--lien);
+    outline-offset: 2px;
+  }
 }

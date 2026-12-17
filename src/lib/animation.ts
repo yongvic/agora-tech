@@ -43,7 +43,7 @@ export async function filActivite(): Promise<Activite[]> {
       select: { publieLe: true, evenement: { select: { slug: true, titre: true, communaute: { select: { nom: true } } } } },
     }),
     db.media.groupBy({ by: ["evenementId"], where: { ajouteLe: { gte: depuis } }, _count: { _all: true }, _max: { ajouteLe: true } }),
-    db.communaute.findMany({ where: { statut: "validee", traiteeLe: { gte: depuis } }, orderBy: { traiteeLe: "desc" }, take: 4, select: { slug: true, nom: true, traiteeLe: true } }),
+    db.communaute.findMany({ where: { statut: "validee", valideeLe: { gte: depuis } }, orderBy: { valideeLe: "desc" }, take: 4, select: { slug: true, nom: true, valideeLe: true } }),
     db.opportunite.findMany({ where: { statut: "publiee", createdAt: { gte: depuis } }, orderBy: { createdAt: "desc" }, take: 4, select: { slug: true, titre: true, createdAt: true } }),
     db.editionTrophees.findMany({ where: { statut: { in: ["vote_ouvert", "publiee"] }, updatedAt: { gte: depuis } }, select: { annee: true, statut: true, updatedAt: true } }),
   ]);
@@ -61,7 +61,7 @@ export async function filActivite(): Promise<Activite[]> {
       const ev = evMedias.find((e) => e.id === m.evenementId);
       return ev ? [{ quand: m._max.ajouteLe!, texte: `${m._count._all} nouveau${m._count._all > 1 ? "x" : ""} média${m._count._all > 1 ? "s" : ""} pour « ${ev.titre} »`, lien: `/evenements/${ev.slug}` }] : [];
     }),
-    ...communautes.map((c) => ({ quand: c.traiteeLe!, texte: `Nouvelle communauté : ${c.nom}`, lien: `/communautes/${c.slug}` })),
+    ...communautes.map((c) => ({ quand: c.valideeLe!, texte: `Nouvelle communauté : ${c.nom}`, lien: `/communautes/${c.slug}` })),
     ...opportunites.map((o) => ({ quand: o.createdAt, texte: `Nouvelle opportunité : ${o.titre}`, lien: `/opportunites/${o.slug}` })),
     ...editions.map((e) => ({
       quand: e.updatedAt,

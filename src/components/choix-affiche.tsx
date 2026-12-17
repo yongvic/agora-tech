@@ -72,7 +72,8 @@ export function ChoixAffiche({
 
   const url = etat.etape === "ok" ? etat.url : "";
   return (
-    <div className="grid gap-3">
+    // Tant que l'affiche part, le formulaire parent refuse l'envoi (voir sansReinitialiser).
+    <div className="grid gap-3" data-envoi-en-cours={etat.etape === "envoi" || undefined}>
       <input type="hidden" name="affiche" value={url} />
       <input
         ref={champ}
@@ -92,8 +93,8 @@ export function ChoixAffiche({
             className={`aspect-[4/5] w-full rounded-xl border border-trait object-cover ${etat.etape === "envoi" ? "animate-pulse opacity-70" : ""}`}
           />
           <div className="grid gap-2">
-            <p role="status" className="text-sm font-semibold">
-              {etat.etape === "envoi" ? (iaActive ? "Envoi et lecture de l'affiche…" : "Envoi de l'affiche…") : etat.message}
+            <p role="status" tabIndex={-1} className="text-sm font-semibold">
+              {etat.etape === "envoi" ? `${iaActive ? "Envoi et lecture de l'affiche…" : "Envoi de l'affiche…"} Attends la fin avant de valider.` : etat.message}
             </p>
             {etat.etape === "ok" && (
               <div className="flex flex-wrap gap-2">

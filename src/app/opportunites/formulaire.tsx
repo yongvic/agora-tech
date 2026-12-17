@@ -45,10 +45,10 @@ export function FormulaireOpportunite({ themes, communautes = [] }: { themes: re
       <Champ label="Titre" name="titre" placeholder="Appel à projets numérique 2027" erreur={e.titre} />
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="grid gap-1.5">
-          <label htmlFor="type" className="libelle">
+          <label htmlFor="opportunite-type" className="libelle">
             Type
           </label>
-          <select id="type" name="type" defaultValue="appel_projets" className="min-h-12 rounded-xl border-[1.5px] border-trait bg-surface px-3">
+          <select id="opportunite-type" name="type" defaultValue="appel_projets" className="min-h-12 rounded-xl border-[1.5px] border-trait bg-surface px-3">
             {TYPES.map(([v, l]) => (
               <option key={v} value={v}>
                 {l}
@@ -59,10 +59,10 @@ export function FormulaireOpportunite({ themes, communautes = [] }: { themes: re
         <Champ label="Date limite" name="dateLimite" type="date" erreur={e.dateLimite} aide="Facultatif" />
       </div>
       <div className="grid gap-1.5">
-        <label htmlFor="description" className="libelle">
+        <label htmlFor="opportunite-description" className="libelle">
           Description
         </label>
-        <textarea id="description" name="description" rows={5} className="rounded-xl border-[1.5px] border-trait bg-surface px-3.5 py-2.5" />
+        <textarea id="opportunite-description" name="description" rows={5} className="rounded-xl border-[1.5px] border-trait bg-surface px-3.5 py-2.5" />
         {e.description && <p className="text-xs font-semibold text-danger">{e.description}</p>}
       </div>
       <Champ label="Lien pour candidater" name="lien" type="url" placeholder="https://" erreur={e.lien} aide="Facultatif" />

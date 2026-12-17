@@ -11,6 +11,7 @@ import { maintenantMs } from "@/lib/evenements";
 import { exigerRole } from "@/lib/session";
 import { changerStatutConvention } from "../actions";
 import { FormulaireDocument, FormulaireProlonger } from "../formulaires";
+import { BoutonAttente } from "@/components/bouton-attente";
 
 export const metadata: Metadata = { title: "Convention · Admin" };
 
@@ -133,9 +134,9 @@ async function Contenu({ params }: { params: PageProps<"/admin/conventions/[nume
               <form action={changerStatutConvention}>
                 <input type="hidden" name="numero" value={c.numero} />
                 <input type="hidden" name="statut" value="active" />
-                <button type="submit" className="min-h-11 w-full rounded-full bg-bloc font-bold text-sur-bloc">
+                <BoutonAttente enCours="Enregistrement…" className="min-h-11 w-full rounded-full bg-bloc font-bold text-sur-bloc">
                   Marquer comme signée
-                </button>
+                </BoutonAttente>
               </form>
             </Carte>
           )}
@@ -146,13 +147,17 @@ async function Contenu({ params }: { params: PageProps<"/admin/conventions/[nume
           )}
           {c.statut === "active" && (
             <Carte className="p-4">
-              <form action={changerStatutConvention}>
-                <input type="hidden" name="numero" value={c.numero} />
-                <input type="hidden" name="statut" value="resiliee" />
-                <button type="submit" className="min-h-11 w-full rounded-full border-[1.5px] border-danger font-bold text-danger">
-                  Résilier
-                </button>
-              </form>
+              <details>
+                <summary className="flex min-h-11 w-full cursor-pointer items-center justify-center rounded-full border-[1.5px] border-danger font-bold text-danger">Résilier</summary>
+                <form action={changerStatutConvention} className="mt-3 grid gap-2">
+                  <input type="hidden" name="numero" value={c.numero} />
+                  <input type="hidden" name="statut" value="resiliee" />
+                  <p className="text-sm text-encre-2">Une convention résiliée ne peut plus être réactivée.</p>
+                  <BoutonAttente enCours="Résiliation…" className="min-h-11 w-full rounded-full bg-danger font-bold text-white">
+                    Oui, résilier la convention
+                  </BoutonAttente>
+                </form>
+              </details>
             </Carte>
           )}
         </aside>

@@ -5,6 +5,7 @@ import { adherer } from "./adhesion";
 import { questionsAdhesion, REPONSE_MAX } from "@/lib/adhesions";
 import { avecSuite } from "@/lib/retour-auth";
 import { ZoneTexte } from "@/components/ui";
+import { BoutonAttente } from "@/components/bouton-attente";
 
 const bouton = "inline-flex min-h-12 items-center justify-center rounded-full bg-laterite px-6 font-bold text-white";
 
@@ -40,7 +41,8 @@ export async function ActionAdhesion({ communauteId, slug, validation, configura
           {questions.map((q, i) => <ZoneTexte key={q} label={q} id={`adhesion-reponse-${i}`} name={`reponse-${i}`} rows={2} maxLength={REPONSE_MAX} />)}
         </fieldset>
       )}
-      <button type="submit" className={bouton}>{validation ? "Envoyer ma demande d’adhésion" : "Adhérer"}</button>
+      <p className="text-sm text-encre-2">En adhérant, ton nom et ton adresse email sont visibles par les responsables de la communauté et par l’IFT.</p>
+      <BoutonAttente enCours="Envoi…" className={bouton}>{validation ? "Envoyer ma demande d’adhésion" : "Adhérer"}</BoutonAttente>
     </form>
   );
 }

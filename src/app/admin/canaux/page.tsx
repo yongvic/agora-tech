@@ -106,7 +106,7 @@ async function Contenu() {
         {echecsRelancables > 0 && (
           <Carte className="flex items-center p-4">
             <form action={relancerEchecs}>
-              <BoutonAction libelle="Relancer les échecs" enCours="…" secondaire />
+              <BoutonAction libelle="Relancer les échecs" enCours="Relance…" secondaire />
             </form>
           </Carte>
         )}

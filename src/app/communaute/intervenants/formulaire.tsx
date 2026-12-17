@@ -3,12 +3,13 @@
 import { useActionState } from "react";
 import { BoutonPilule, Champ, MessageErreur, ZoneTexte } from "@/components/ui";
 import { creerIntervenant, type EtatIntervenant } from "./actions";
+import { sansReinitialiser } from "@/components/envoi-formulaire";
 
 export function FormulaireIntervenant({ communautes, admin }: { communautes: { id: string; nom: string }[]; admin: boolean }) {
   const [etat, action, enCours] = useActionState(creerIntervenant, {} as EtatIntervenant);
   const e = etat.erreurs ?? {};
   return (
-    <form action={action} className="grid gap-3" noValidate key={etat.ok ? etat.message : "form"}>
+    <form action={action} onSubmit={sansReinitialiser(action)} className="grid gap-3" noValidate key={etat.ok ? etat.message : "form"}>
       {etat.message && !etat.ok && <MessageErreur>{etat.message}</MessageErreur>}
       {etat.ok && (
         <div role="status" className="rounded-xl bg-ift-doux px-3.5 py-2.5 text-sm font-semibold">

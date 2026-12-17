@@ -41,6 +41,8 @@ export async function deciderCommunaute(
     },
   });
   if (r.count === 0) return { ok: false, message: "Cette communauté a changé de statut entre-temps : recharge la page." };
+  // Date de première validation : posée une seule fois, une réactivation ne la change pas.
+  if (VERS[decision] === "validee") await db.communaute.updateMany({ where: { id, valideeLe: null }, data: { valideeLe: new Date() } });
 
   if (VERS[decision] === "validee") await rattacherContactExistant(id, communaute.contactEmail);
 

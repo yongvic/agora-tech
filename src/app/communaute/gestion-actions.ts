@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath, updateTag } from "next/cache";
+import { after } from "next/server";
 import { db } from "@/lib/db";
 import { envoyerMessageAuxInscrits, notifierChangementHoraire, notifierPromotion } from "@/lib/canaux/notifications";
 import { tagEvenement, TAG_EVENEMENTS } from "@/lib/evenements";
@@ -9,6 +10,7 @@ import { modifierEvenement, schemaMessage, schemaModification } from "@/lib/modi
 import { synchroniserApres } from "@/lib/notion/sync";
 import { exigerRole } from "@/lib/session";
 import { enregistrerAffiche } from "@/lib/affiches";
+import { supprimerFichier } from "@/lib/fichiers";
 
 export type EtatGestion = { ok?: boolean; message?: string; erreurs?: Record<string, string> };
 
@@ -17,7 +19,7 @@ async function evenementGere(evenementId: string) {
   const { user, role } = await exigerRole("responsable", "admin_ift");
   const ev = await db.evenement.findFirst({
     where: role === "admin_ift" ? { id: evenementId } : { id: evenementId, communaute: { responsables: { some: { userId: user.id } } } },
-    select: { id: true, slug: true, demande: { select: { numero: true } } },
+    select: { id: true, slug: true, affiche: true, demande: { select: { numero: true } } },
   });
   return ev ? { ev, user, admin: role === "admin_ift" } : null;
 }
@@ -81,6 +83,12 @@ export async function changerAfficheAction(_e: EtatGestion, formData: FormData):
     db.evenement.update({ where: { id: g.ev.id }, data: { affiche } }),
     db.demandeSalle.updateMany({ where: { evenement: { id: g.ev.id } }, data: { affiche } }),
   ]);
+  // L'ancienne affiche n'est plus servie : on la retire du stockage, sauf si un autre événement l'utilise encore.
+  const ancienne = g.ev.affiche;
+  if (ancienne && ancienne !== affiche) {
+    const ailleurs = await db.evenement.count({ where: { affiche: ancienne } }) + await db.demandeSalle.count({ where: { affiche: ancienne } });
+    if (!ailleurs) after(() => supprimerFichier(ancienne));
+  }
   rafraichir(g.ev.slug, g.ev.demande?.numero);
   return { ok: true, message: affiche ? "Affiche enregistrée." : "Affiche retirée : un visuel est généré à la place." };
 }

@@ -19,6 +19,7 @@ import { iaActive } from "@/lib/ia/gemini";
 import { deciderMembre, reglerAdhesion } from "./membres-actions";
 import { QUESTION_MAX, QUESTIONS_MAX, questionsAdhesion, reponsesAdhesion } from "@/lib/adhesions";
 import { ACCENTS_IFT } from "@/lib/identite-communaute";
+import { BoutonAttente } from "@/components/bouton-attente";
 
 export const metadata: Metadata = { title: "Ma communauté" };
 
@@ -121,7 +122,7 @@ async function Contenu() {
                 <span className="min-w-0">
                   <span className="etiquette !text-sur-bloc/75">{enCours ? "En ce moment" : momentRelatif(e.debut, maintenant)}</span>
                   <b className="block font-titre text-lg leading-tight font-bold uppercase">{e.titre}</b>
-                  <span className="text-sm text-sur-bloc/80">{e._count.inscriptions} inscrits · {e.salle?.nom ?? "IFT"}{deQui(e.communaute)}</span>
+                  <span className="text-sm text-sur-bloc/80">{e._count.inscriptions} inscrit{e._count.inscriptions > 1 ? "s" : ""} · {e.salle?.nom ?? "IFT"}{deQui(e.communaute)}</span>
                 </span>
                 <span className="shrink-0 rounded-full bg-laterite px-4 py-2.5 text-sm font-bold text-white">Ouvrir le check-in</span>
               </Link>
@@ -194,7 +195,7 @@ async function Contenu() {
                     <span className="flex items-center justify-between gap-2">
                       <span className="etiquette">{momentRelatif(e.debut, maintenant)}</span>
                       <span className="text-xs font-semibold text-encre-2">
-                        {e._count.inscriptions} / {e.capacite} inscrits
+                        {e._count.inscriptions} / {e.capacite} inscrit{e._count.inscriptions > 1 ? "s" : ""}
                       </span>
                     </span>
                     <b className="text-[15px] leading-tight">{e.titre}</b>
@@ -357,15 +358,22 @@ async function GestionMembres({ c }: { c: { id: string; nom: string; modeAdhesio
       {membres.map(m => <li key={m.userId} className="grid min-w-0 gap-2 rounded-xl border border-trait p-3">
         <div className="break-all"><b>{m.user.name}</b><p className="text-sm text-encre-2">{m.user.email} · {{ en_attente: "En attente", membre: "Membre", refusee: "Demande refusée" }[m.statut]}</p></div>
         {reponsesAdhesion(m.reponses).length > 0 && <details>
-          <summary className="min-h-10 cursor-pointer font-semibold text-lien">Réponses facultatives</summary>
+          <summary className="min-h-11 cursor-pointer font-semibold text-lien">Réponses facultatives</summary>
           <dl className="grid gap-2 break-words text-sm">{reponsesAdhesion(m.reponses).map(({ question, reponse }, i) => <div key={i}><dt className="font-bold">{question}</dt><dd className="whitespace-pre-wrap">{reponse}</dd></div>)}</dl>
         </details>}
-        <form action={deciderMembre} className="flex flex-wrap gap-2">
+        {m.statut === "membre" ? <details>
+          <summary className="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-encre-2 px-4 text-sm font-bold">Retirer le membre</summary>
+          <form action={deciderMembre} className="mt-2">
+            <input type="hidden" name="communauteId" value={c.id} />
+            <input type="hidden" name="userId" value={m.userId} />
+            <BoutonAttente name="decision" value="retirer" enCours="Retrait…" className="min-h-11 rounded-full bg-danger px-4 text-sm font-bold text-white">Oui, retirer {m.user.name}</BoutonAttente>
+          </form>
+        </details> : <form action={deciderMembre} className="flex flex-wrap gap-2">
           <input type="hidden" name="communauteId" value={c.id} />
           <input type="hidden" name="userId" value={m.userId} />
-          {m.statut === "en_attente" && <button type="submit" name="decision" value="membre" className={bouton}>Accepter</button>}
-          <button type="submit" name="decision" value={m.statut === "en_attente" ? "refusee" : "retirer"} className="min-h-11 rounded-full border border-encre-2 px-4 text-sm font-bold">{m.statut === "en_attente" ? "Refuser" : m.statut === "membre" ? "Retirer le membre" : "Effacer la demande"}</button>
-        </form>
+          {m.statut === "en_attente" && <BoutonAttente name="decision" value="membre" className={bouton}>Accepter</BoutonAttente>}
+          <BoutonAttente name="decision" value={m.statut === "en_attente" ? "refusee" : "retirer"} className="min-h-11 rounded-full border border-encre-2 px-4 text-sm font-bold">{m.statut === "en_attente" ? "Refuser" : "Effacer la demande"}</BoutonAttente>
+        </form>}
       </li>)}
     </ul>}
   </section>;

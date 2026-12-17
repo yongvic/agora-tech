@@ -8,8 +8,12 @@ import { db } from "@/lib/db";
 //    par la personne (lien de vérification ou choix du mot de passe).
 export const plafondExpress = (capacite: number) => Math.max(5, Math.ceil(capacite * 0.15));
 
-// Filtre Prisma des présences « vérifiées » : QR, coche dans la liste des inscrits, ou express confirmé.
-export const PRESENCE_VERIFIEE = { OR: [{ mode: { not: "express" as const } }, { user: { emailVerified: true } }] };
+// Filtre Prisma des présences « vérifiées » : QR, coche dans la liste des inscrits, ou passeport express confirmé.
+// Une saisie express sur un compte existant (express_compte) ne compte jamais : l'email et le téléphone
+// d'une personne suffiraient sinon à la déclarer présente.
+export const PRESENCE_VERIFIEE = {
+  OR: [{ mode: { in: ["qr" as const, "manuel" as const] } }, { mode: "express" as const, user: { emailVerified: true } }],
+};
 
 // Passeports express créés à l'entrée de cet événement (ceux qui consomment le plafond).
 export async function expressCrees(evenementId: string) {

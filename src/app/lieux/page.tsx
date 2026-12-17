@@ -55,6 +55,11 @@ async function ListeSalles() {
       <h2 id="titre-salles" className="titre text-xl">
         Les <em>salles</em>
       </h2>
+      {liste.length === 0 && (
+        <Carte className="p-4">
+          <p className="text-sm text-encre-2">Les salles seront bientôt listées ici.</p>
+        </Carte>
+      )}
       {liste.map((s) => (
         <Carte key={s.id} className="p-4">
           <p className="flex items-baseline justify-between gap-3">

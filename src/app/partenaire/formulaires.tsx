@@ -66,10 +66,10 @@ export function FormulaireSoutien({ communautes, types }: { communautes: { id: s
           {e.communauteId && <p className="text-xs font-semibold text-danger">{e.communauteId}</p>}
         </div>
         <div className="grid gap-1.5">
-          <label htmlFor="type" className="libelle">
+          <label htmlFor="soutien-type" className="libelle">
             Type de soutien
           </label>
-          <select id="type" name="type" defaultValue="financement" className="min-h-12 rounded-xl border-[1.5px] border-trait bg-surface px-3">
+          <select id="soutien-type" name="type" defaultValue="financement" className="min-h-12 rounded-xl border-[1.5px] border-trait bg-surface px-3">
             {types.map(([v, l]) => (
               <option key={v} value={v}>
                 {l}
@@ -79,10 +79,10 @@ export function FormulaireSoutien({ communautes, types }: { communautes: { id: s
         </div>
       </div>
       <div className="grid gap-1.5">
-        <label htmlFor="message" className="libelle">
+        <label htmlFor="soutien-message" className="libelle">
           Message
         </label>
-        <textarea id="message" name="message" rows={4} className={zone} placeholder="Ce que vous proposez, pour quel type d'événement, à quelles conditions." />
+        <textarea id="soutien-message" name="message" rows={4} className={zone} placeholder="Ce que vous proposez, pour quel type d'événement, à quelles conditions." />
         {e.message && <p className="text-xs font-semibold text-danger">{e.message}</p>}
       </div>
       <BoutonPilule type="submit" disabled={enCours} className="justify-self-start">

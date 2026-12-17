@@ -5,6 +5,7 @@ import { PDFDocument, rgb, StandardFonts } from "pdf-lib";
 import { encre, gris, laterite, pourPdf } from "@/lib/pdf";
 import QRCode from "qrcode";
 import { db } from "@/lib/db";
+import { NOM_ANONYME } from "@/lib/comptes";
 import { jourLong, plage, tagEvenement, TAG_EVENEMENTS } from "@/lib/evenements";
 
 export const TYPES_MEDIA = { photos: "Album photos", slides: "Présentation", replay: "Replay vidéo", code: "Code source", autre: "Autre lien" } as const;
@@ -74,6 +75,8 @@ export async function apresPublic(evenementId: string, slug: string) {
 
 // « Kossi Amegah » -> « Kossi A. » : les avis publics ne montrent pas les noms complets.
 export function prenomInitiale(nom: string) {
+  // Compte supprimé : l'avis reste (il compte dans la note), son auteur n'est plus nommé.
+  if (nom === NOM_ANONYME) return "Participant·e";
   const [prenom, ...reste] = nom.trim().split(/\s+/);
   return reste.length ? `${prenom} ${reste[reste.length - 1][0].toUpperCase()}.` : prenom;
 }

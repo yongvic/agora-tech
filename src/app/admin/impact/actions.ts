@@ -110,7 +110,7 @@ export async function envoyerRapportParEmail(_e: EtatEnvoiRapport, formData: For
         paragraphes: [
           "Bonjour,",
           ...(r.data.mot ? r.data.mot.split(/\n{2,}/) : []),
-          `Vous trouverez en pièce jointe le rapport d'impact ${r.data.annee} d'Agora Tech, le portail des communautés tech de l'Institut français du Togo : ${impact.evenements} événements, ${impact.participantsUniques} participants uniques, ${impact.presences} présences vérifiées.`,
+          `Vous trouverez en pièce jointe le rapport d'impact ${r.data.annee} d'Agora Tech, le portail des communautés tech de l'Institut français du Togo : ${impact.evenements} événements, ${impact.participantsUniques} participants uniques, ${impact.presences - impact.expressNonConfirmees} présences vérifiées.`,
           `Envoyé par ${user.name}, Institut français du Togo.`,
         ],
       },

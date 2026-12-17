@@ -32,7 +32,7 @@ export function CarteCommunaute({ c, grande = false }: { c: CommunauteCarte; gra
         {c.prochain && (
           <div className="mt-4 rounded-lg border-s-4 bg-fond px-3 py-2" style={{ borderColor: accent }}>
             <p className="text-xs font-semibold text-encre-2"><time dateTime={c.prochain.debut.toISOString()}>{dateCourte.format(c.prochain.debut)}</time> · {c.prochain.format}</p>
-            <Link href={`/evenements/${c.prochain.slug}`} className="inline-flex min-h-8 items-center text-sm font-bold text-lien hover:underline">{c.prochain.titre}</Link>
+            <Link href={`/evenements/${c.prochain.slug}`} className="inline-flex min-h-11 items-center text-sm font-bold text-lien hover:underline">{c.prochain.titre}</Link>
           </div>
         )}
         {c.membres !== undefined && !c.prochain && <p className="mt-3 text-sm text-encre-2">Aucun rendez-vous annoncé</p>}
