@@ -12,11 +12,15 @@ import { TABLES, type Proprietes, type TableNotion, type ValeurTexte } from "@/l
 // 2. Portail → Notion : chaque ligne dont les propriétés ont changé est réécrite.
 // La base Neon reste la source de vérité : une page créée à la main dans Notion est ignorée.
 
-// Jamais d'écriture dans Notion depuis le site de démonstration.
-export const notionActif = !estDemo && Boolean(process.env.NOTION_TOKEN && process.env.NOTION_PAGE_ID);
+// Site de démonstration : un espace Notion à lui, avec ses propres variables. Les variables de l'IFT
+// (NOTION_TOKEN, NOTION_PAGE_ID) y sont ignorées : une copie par erreur ne peut pas toucher au vrai Notion.
+const JETON = estDemo ? process.env.NOTION_DEMO_TOKEN : process.env.NOTION_TOKEN;
+const PAGE = estDemo ? process.env.NOTION_DEMO_PAGE_ID : process.env.NOTION_PAGE_ID;
+export const VARIABLES_NOTION = estDemo ? ["NOTION_DEMO_TOKEN", "NOTION_DEMO_PAGE_ID"] : ["NOTION_TOKEN", "NOTION_PAGE_ID"];
+export const notionActif = Boolean(JETON && PAGE);
 
 // L'identifiant de la page partagée, à partir de son adresse ou de l'identifiant seul.
-export function idPageParente(v = process.env.NOTION_PAGE_ID ?? "") {
+export function idPageParente(v = PAGE ?? "") {
   const brut = v.split("?")[0].replace(/-/g, "").match(/[0-9a-f]{32}$/i)?.[0];
   return brut ?? null;
 }
@@ -88,7 +92,7 @@ export type ResultatSynchro = { creees: number; misesAJour: number; venuesDeNoti
 
 export async function synchroniser(): Promise<ResultatSynchro> {
   const pageParente = idPageParente();
-  if (estDemo || !process.env.NOTION_TOKEN || !pageParente) return { ignoree: "Notion n'est pas configuré." };
+  if (!JETON || !pageParente) return { ignoree: "Notion n'est pas configuré." };
   if (!(await prendreVerrou(new Date()))) return { ignoree: "Une synchronisation est déjà en cours." };
 
   const total = { creees: 0, misesAJour: 0, venuesDeNotion: 0, refusees: 0, erreurs: 0 };
@@ -96,7 +100,7 @@ export async function synchroniser(): Promise<ResultatSynchro> {
   try {
     // Un tour, plus un tour par changement arrivé pendant la synchro (au plus 3).
     for (let tour = 0; tour < 3; tour++) {
-      const notion = new Client({ auth: process.env.NOTION_TOKEN });
+      const notion = new Client({ auth: JETON });
       const tags = new Set<string>();
       for (const table of TABLES) {
         const r = await synchroniserTable(notion, pageParente, table, tags);
@@ -170,13 +174,18 @@ async function synchroniserTable(
   // 1. Notion → portail.
   let curseur: string | undefined;
   let appliquee = false;
+  // Démonstration : les lignes de la veille (données remises à zéro chaque nuit) n'ont plus de lien.
+  const orphelines: string[] = [];
   do {
     const page = await notion.dataSources.query({ data_source_id: dataSourceId, start_cursor: curseur, page_size: 100 });
     for (const p of page.results) {
       if (!isFullPage(p)) continue;
       contenuNotion.set(p.id, empreinteComparable(p.properties, noms));
       const lienPage = liens.get(p.id);
-      if (!lienPage) continue;
+      if (!lienPage) {
+        if (estDemo) orphelines.push(p.id);
+        continue;
+      }
       const ligne = lignes.find((l) => l.id === lienPage.ligneId);
       if (!ligne) continue;
       const editeLe = new Date(p.last_edited_time);
@@ -208,6 +217,16 @@ async function synchroniserTable(
     }
     curseur = page.has_more ? (page.next_cursor ?? undefined) : undefined;
   } while (curseur);
+
+  // Démonstration seulement : les lignes orphelines vont à la corbeille de Notion (récupérables 30 jours).
+  // Sur le vrai portail, une page ajoutée à la main dans Notion reste intacte.
+  for (const id of orphelines) {
+    try {
+      await notion.pages.update({ page_id: id, in_trash: true });
+    } catch (e) {
+      console.error("Notion, ligne de démonstration périmée :", e);
+    }
+  }
 
   if (appliquee) lignes = await table.lignes(Date.now(), origine);
   const liensParLigne = new Map([...liens.values()].map((l) => [l.ligneId, l]));

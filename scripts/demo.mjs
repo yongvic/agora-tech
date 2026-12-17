@@ -31,7 +31,7 @@ const url = serveur.database.connectionString;
 const env = { ...process.env, DATABASE_URL: url, DATABASE_URL_UNPOOLED: url, BETTER_AUTH_URL: `http://localhost:${PORT}`, AGORA_APERCU_LOCAL: ephemere ? "1" : "0" };
 // Jamais d'envoi réel ni de synchro Notion depuis la démo. Les variables sont mises à vide (et non supprimées) :
 // Next.js relit .env au démarrage mais ne remplace jamais une variable déjà définie.
-for (const k of ["GMAIL_USER", "GMAIL_APP_PASSWORD", "NOTION_TOKEN", "NOTION_PAGE_ID", "GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "VERCEL_PROJECT_PRODUCTION_URL", "CRON_SECRET"]) env[k] = "";
+for (const k of ["GMAIL_USER", "GMAIL_APP_PASSWORD", "NOTION_TOKEN", "NOTION_PAGE_ID", "NOTION_DEMO_TOKEN", "NOTION_DEMO_PAGE_ID", "GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "VERCEL_PROJECT_PRODUCTION_URL", "CRON_SECRET"]) env[k] = "";
 if (ephemere) {
   for (const k of ["BLOB_READ_WRITE_TOKEN", "GEMINI_API_KEY", "WHATSAPP_ACCESS_TOKEN", "WHATSAPP_TOKEN"]) env[k] = "";
 }

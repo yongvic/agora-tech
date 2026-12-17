@@ -1,5 +1,6 @@
 // Site de démonstration (variable AGORA_DEMO=1) : données fictives remises à zéro chaque nuit,
-// aucun email envoyé, aucune écriture dans Notion, pages non indexées par les moteurs de recherche.
+// aucun email envoyé, pages non indexées par les moteurs de recherche. Notion : seulement un espace
+// propre à la démo (NOTION_DEMO_TOKEN, NOTION_DEMO_PAGE_ID), jamais celui de l'IFT.
 export const estDemo = process.env.AGORA_DEMO === "1";
 
 export const COMPTES_DEMO = [

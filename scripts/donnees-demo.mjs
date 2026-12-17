@@ -128,10 +128,11 @@ export async function distinguerTelephonesDemo(client) {
   }
 }
 
-// Vide toutes les tables (sauf l'historique des migrations), puis remplit.
+// Vide toutes les tables, puis remplit. Restent : l'historique des migrations, et les bases Notion déjà créées
+// (sinon chaque nuit en créerait 4 nouvelles dans la page Notion de la démo).
 export async function reinitialiserDemo(client) {
   if (!(await estBaseDeDemo(client))) throw new Error("Refusé : cette base contient de vrais comptes, ce n'est pas une base de démonstration.");
-  const { rows } = await client.query(`SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename <> '_prisma_migrations'`);
+  const { rows } = await client.query(`SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename NOT IN ('_prisma_migrations', 'base_notion')`);
   if (rows.length) await client.query(`TRUNCATE ${rows.map((r) => `"${r.tablename}"`).join(", ")} RESTART IDENTITY CASCADE`);
   await remplirDemo(client);
 }
