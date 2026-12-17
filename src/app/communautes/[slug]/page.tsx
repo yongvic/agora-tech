@@ -12,7 +12,7 @@ import { EntetePublic, PiedDePage } from "@/components/entete-public";
 import { Carte, Monogramme } from "@/components/ui";
 import { communautePublique, galerieCommunaute, initiales, prochesDe, RESEAUX, type Reseaux } from "@/lib/communautes";
 import { accentCommunaute } from "@/lib/identite-communaute";
-import { communauteTerrain, logoCommunaute, photoCommunaute } from "@/lib/terrain";
+import { communauteTerrain, fondCommunaute, photoCommunaute, visuelLogoCommunaute } from "@/lib/terrain";
 import { estConventionnee } from "@/lib/animation";
 import { ActionAdhesion } from "./adhesion-form";
 import { db } from "@/lib/db";
@@ -78,14 +78,13 @@ async function Vitrine({ params, searchParams }: PageProps<"/communautes/[slug]"
 
   return (
     <main className="flex-1 pb-12">
-      <div aria-hidden className="relative h-40 overflow-hidden rounded-b-[34px] bg-bloc sm:h-56" style={{ backgroundImage: `radial-gradient(340px 220px at 75% 30%, ${accent}99, transparent 80%), repeating-linear-gradient(130deg, transparent 0 16px, ${accent}33 16px 18px)` }}>
-        <span className="absolute -right-8 -top-20 size-72 rounded-full border-[26px] opacity-50" style={{ borderColor: accent }} />
-        <span className="absolute bottom-3 left-[30%] size-24 rounded-full opacity-30" style={{ backgroundColor: accent }} />
+      <div aria-hidden className="relative h-40 overflow-hidden rounded-b-[34px] bg-bloc sm:h-56" style={{ backgroundImage: `url("${fondCommunaute(c)}")`, backgroundSize: "cover", backgroundPosition: "right center" }}>
+        <span className="absolute inset-x-0 bottom-0 h-1.5" style={{ backgroundColor: accent }} />
       </div>
       <div className="mx-auto w-full max-w-5xl px-5 sm:px-10">
         <div className="relative flex flex-wrap items-end justify-between gap-2">
           <div className="-mt-10 w-fit rounded-[26px] border-4 border-fond bg-surface">
-            <Monogramme texte={initiales(c.nom)} taille="lg" logo={logoCommunaute(c)} />
+            <Monogramme texte={initiales(c.nom)} taille="lg" logo={visuelLogoCommunaute(c)} />
           </div>
           <Link href="/communautes" className="inline-flex min-h-11 items-center text-sm font-bold text-lien">← Toutes les communautés</Link>
         </div>
@@ -219,7 +218,7 @@ async function Vitrine({ params, searchParams }: PageProps<"/communautes/[slug]"
               {proches.map(p => (
                 <li key={p.slug}>
                   <Link href={`/communautes/${p.slug}`} className="flex h-full items-center gap-3 rounded-carte border-s-4 bg-surface p-3 shadow-carte hover:text-lien" style={{ borderColor: accentCommunaute(p.couleurAccent) }}>
-                    <Monogramme texte={initiales(p.nom)} logo={logoCommunaute(p)} />
+                    <Monogramme texte={initiales(p.nom)} logo={visuelLogoCommunaute(p)} />
                     <span><b className="block">{p.nom}</b><span className="text-sm text-encre-2">{p.themes.join(" · ")}</span></span>
                   </Link>
                 </li>

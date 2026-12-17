@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Monogramme } from "@/components/ui";
 import { accentCommunaute } from "@/lib/identite-communaute";
-import { logoCommunaute } from "@/lib/terrain";
+import { fondCommunaute, visuelLogoCommunaute } from "@/lib/terrain";
 
 type CommunauteCarte = {
   slug: string; nom: string; description: string; themes: string[]; logo?: string | null; couleurAccent?: string | null;
@@ -21,12 +21,11 @@ export function CarteCommunaute({ c, grande = false }: { c: CommunauteCarte; gra
   const href = `/communautes/${c.slug}`;
   return (
     <article className={`flex min-w-0 flex-col overflow-hidden rounded-[24px] border border-trait bg-surface shadow-carte motion-safe:transition-shadow hover:shadow-haute ${grande ? "sm:col-span-2 lg:row-span-2" : ""}`}>
-      <div aria-hidden className={`relative overflow-hidden bg-bloc ${grande ? "h-32 lg:min-h-48 lg:flex-1" : "h-24"}`} style={{ backgroundImage: `repeating-linear-gradient(130deg, transparent 0 16px, ${accent}44 16px 18px)` }}>
-        <span className="absolute -right-10 -top-16 size-64 rounded-full border-[30px] opacity-85" style={{ borderColor: accent }} />
-        <span className="absolute bottom-2 left-8 size-16 rounded-full opacity-50" style={{ backgroundColor: accent }} />
+      <div aria-hidden className={`relative overflow-hidden bg-bloc ${grande ? "h-32 lg:min-h-48 lg:flex-1" : "h-24"}`} style={{ backgroundImage: `url("${fondCommunaute(c)}")`, backgroundSize: "cover", backgroundPosition: "right center" }}>
+        <span className="absolute inset-x-0 bottom-0 h-1" style={{ backgroundColor: accent }} />
       </div>
       <div className="relative flex flex-1 flex-col p-5 pt-8">
-        <div className="absolute -top-7 left-5 rounded-2xl border-4 border-surface" aria-hidden><Monogramme texte={initiales(c.nom)} logo={logoCommunaute(c)} /></div>
+        <div className="absolute -top-7 left-5 rounded-2xl border-4 border-surface" aria-hidden><Monogramme texte={initiales(c.nom)} logo={visuelLogoCommunaute(c)} /></div>
         <p className="etiquette">{c.themes.join(" · ")}</p>
         <h3 className={`mt-2 break-words font-titre font-extrabold uppercase leading-none ${grande ? "text-4xl" : "text-2xl"}`}><Link href={href} className="hover:text-lien hover:underline">{c.nom}</Link></h3>
         <p className="mt-3 line-clamp-2 text-sm text-encre-2">{c.description}</p>

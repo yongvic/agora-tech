@@ -6,7 +6,7 @@ import { evenementsAVenir, evenementsDuMois, heure, jourLong, maintenantMs, mois
 import { repereAgenda } from "@/lib/agenda-regles";
 import { accentCommunaute } from "@/lib/identite-communaute";
 import { initiales } from "@/lib/communautes";
-import { IMAGES_TERRAIN, logoCommunaute, tempsFortsTerrain } from "@/lib/terrain";
+import { IMAGES_TERRAIN, visuelLogoCommunaute, tempsFortsTerrain } from "@/lib/terrain";
 
 // Agenda public (refonte du 17/12) : frise par jour avec pastilles de date, cartes lisibles avec le logo de la
 // communauté, et calendrier du mois. ListeParJour / LigneEvenement (evenements.tsx) restent inchangés pour
@@ -40,7 +40,7 @@ type EvenementAgenda = {
 
 // Petit logo rond de la communauté (logo envoyé, logo officiel repéré, sinon initiales).
 function PastilleCommunaute({ c, taille = "md" }: { c: CommunauteAgenda; taille?: "sm" | "md" }) {
-  const logo = logoCommunaute(c);
+  const logo = visuelLogoCommunaute(c);
   const classes = taille === "sm" ? "size-5 text-[9px]" : "size-7 text-[11px]";
   if (logo) {
     // eslint-disable-next-line @next/next/no-img-element -- logo local ou déjà réduit à l'envoi

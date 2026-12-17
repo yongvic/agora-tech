@@ -168,3 +168,53 @@ export function photoCommunaute(slug: string): { src: string; largeur: number; h
     default: return undefined;
   }
 }
+
+// ---------- Icônes et fonds de remplacement (seulement si la communauté n'a ni logo ni visuel) ----------
+// Icônes dessinées pour les communautés de démonstration sans logo réel.
+const ICONES_COMMUNAUTES = new Set(["femmes-code-togo", "data-lome", "cyber-togo", "robotique-jeunes", "makers-kara", "design-lome"]);
+// Fonds dessinés pour chaque communauté connue (celles qui ont un vrai logo gardent leur logo, mais n'ont pas de photo de couverture).
+const FONDS_COMMUNAUTES = new Set([...ICONES_COMMUNAUTES, "gdg-lome", "tdev", "python-togo", "les-pros-de-la-tech"]);
+
+const THEME_VISUEL: [RegExp, string][] = [
+  [/^ia$|intelligence|machine/, "ia"],
+  [/cyber|s[ée]curit/, "cyber"],
+  [/data|donn[ée]e/, "data"],
+  [/design|ux|ui/, "design"],
+  [/robot/, "robotique"],
+  [/hardware|maker|[ée]lectronique|iot/, "hardware"],
+  [/mobile|android|ios/, "mobile"],
+  [/cloud|devops/, "cloud"],
+  [/web|front|javascript/, "web"],
+];
+
+function visuelParTheme(themes: string[] | null | undefined) {
+  for (const t of themes ?? []) {
+    const n = t.trim().toLowerCase();
+    const trouve = THEME_VISUEL.find(([re]) => re.test(n));
+    if (trouve) return "theme-" + trouve[1];
+  }
+  return "theme-code";
+}
+
+type CommunauteVisuel = { slug?: string | null; nom?: string | null; themes?: string[] | null };
+
+function cleConnue(c: CommunauteVisuel, connues: Set<string>) {
+  const cles = [c.slug, c.nom].filter((x): x is string => Boolean(x)).map(cleTerrain);
+  return cles.find((k) => connues.has(k));
+}
+
+// Icône de remplacement : celle de la communauté si elle existe, sinon une icône choisie d'après ses thèmes.
+export function iconeCommunaute(c: CommunauteVisuel) {
+  return "/terrain/icones/" + (cleConnue(c, ICONES_COMMUNAUTES) ?? visuelParTheme(c.themes)) + ".svg";
+}
+
+// Fond de remplacement (bandeau de carte et de page) : celui de la communauté si elle existe, sinon selon ses thèmes.
+export function fondCommunaute(c: CommunauteVisuel) {
+  return "/terrain/fonds/" + (cleConnue(c, FONDS_COMMUNAUTES) ?? visuelParTheme(c.themes)) + ".svg";
+}
+
+// Visuel affiché à la place du logo : logo envoyé, sinon logo officiel repéré, sinon icône dessinée.
+export function visuelLogoCommunaute(c: CommunauteVisuel & { logo?: string | null }) {
+  return logoCommunaute(c) ?? iconeCommunaute(c);
+}
+

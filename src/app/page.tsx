@@ -17,7 +17,7 @@ import { lireSession } from "@/lib/session";
 import { accentCommunaute } from "@/lib/identite-communaute";
 import { repereAgenda } from "@/lib/agenda-regles";
 import { GalerieEvenements } from "@/components/galerie";
-import { COMMUNAUTES_TERRAIN, GALERIE_TERRAIN, LOGO_DEVFEST_2026, logoCommunaute } from "@/lib/terrain";
+import { COMMUNAUTES_TERRAIN, GALERIE_TERRAIN, LOGO_DEVFEST_2026, visuelLogoCommunaute } from "@/lib/terrain";
 import { FormulaireCandidature } from "./candidature/formulaire";
 import styles from "./accueil.module.css";
 
@@ -85,10 +85,8 @@ async function Collectif() {
       <span aria-hidden className="flex -space-x-2">
         {communautes.slice(0, 4).map((c, i) => (
           <span key={c.slug} className={`grid size-9 place-items-center overflow-hidden rounded-full border-2 border-surface text-xs font-bold ${couleurs[i]}`}>
-            {logoCommunaute(c) ? (
-              // eslint-disable-next-line @next/next/no-img-element -- logos hébergés et compressés lors du dépôt
-              <img src={logoCommunaute(c) ?? undefined} alt="" width="36" height="36" className="size-full bg-white object-contain" />
-            ) : initiales(c.nom)}
+            {/* eslint-disable-next-line @next/next/no-img-element -- logos hébergés et compressés lors du dépôt */}
+            <img src={visuelLogoCommunaute(c)} alt="" width="36" height="36" className="size-full bg-white object-contain" />
           </span>
         ))}
       </span>
@@ -233,7 +231,7 @@ async function Agenda() {
           <p className="mt-3 text-sm text-white">{une.salle?.nom ?? "Institut français du Togo"} · {libellePlaces(une.capacite, une._count.inscriptions)}</p>
         </div>
         <div className="relative flex flex-wrap items-center gap-3 border-t border-white/40 pt-4">
-          <Monogramme texte={initiales(une.communaute.nom)} logo={logoCommunaute(une.communaute)} />
+          <Monogramme texte={initiales(une.communaute.nom)} logo={visuelLogoCommunaute(une.communaute)} />
           <div><p className="text-sm text-white">Organisé par</p>{organise(une.communaute)}</div>
           <Link href={`/evenements/${une.slug}`} aria-label={`Voir l’événement : ${une.titre}`} className="ml-auto inline-flex size-11 items-center justify-center rounded-full bg-white text-bloc"><Icone nom="fleche" /></Link>
         </div>
