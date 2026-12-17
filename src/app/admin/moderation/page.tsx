@@ -96,7 +96,7 @@ async function Contenu() {
           </div>
           <form action={basculerAvis}>
             <input type="hidden" name="id" value={a.id} />
-            <button type="submit" className={`min-h-10 rounded-full px-4 text-sm font-bold ${a.masque ? "bg-bloc text-sur-bloc" : "text-danger"}`}>
+            <button type="submit" className={`min-h-11 rounded-full px-4 text-sm font-bold ${a.masque ? "bg-bloc text-sur-bloc" : "text-danger"}`}>
               {a.masque ? "Rétablir" : "Masquer"}
             </button>
           </form>

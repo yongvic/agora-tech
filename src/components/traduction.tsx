@@ -39,12 +39,12 @@ export function Traduction({ cible, id, titreEn, texteEn, avecTitre = false, ia 
         <input type="hidden" name="id" value={id} />
         {avecTitre && (
           <label className="grid gap-1.5">
-            <span className="libelle">Title</span>
+            <span className="libelle">Titre en anglais</span>
             <input name="titreEn" defaultValue={titreEn ?? ""} maxLength={120} className="min-h-12 rounded-xl border-[1.5px] border-trait bg-surface px-3.5" />
           </label>
         )}
         <label className="grid gap-1.5">
-          <span className="libelle">English text</span>
+          <span className="libelle">Texte en anglais</span>
           <textarea name="texteEn" defaultValue={texteEn ?? ""} rows={6} maxLength={10000} className="rounded-xl border-[1.5px] border-trait bg-surface p-3 text-[15px]" />
         </label>
         <div className="flex flex-wrap items-center gap-2" lang="fr">

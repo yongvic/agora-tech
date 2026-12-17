@@ -53,7 +53,7 @@ function BlocRattachement({
       <form action={confirmerRattachement}>
         <input type="hidden" name="communauteId" value={communauteId} />
         <input type="hidden" name="userId" value={compte.id} />
-        <button type="submit" className="min-h-10 rounded-full bg-bloc px-4 text-sm font-bold text-sur-bloc">
+        <button type="submit" className="min-h-11 rounded-full bg-bloc px-4 text-sm font-bold text-sur-bloc">
           Confirmer : ce compte gère la communauté
         </button>
       </form>
@@ -211,7 +211,7 @@ async function Contenu({ searchParams }: Pick<PageProps<"/admin/communautes">, "
                           Motif (gardé dans la fiche)
                         </label>
                         <textarea id={`motif-${c.id}`} name="motif" required rows={3} maxLength={500} className="rounded-xl border-[1.5px] border-trait bg-surface p-2 text-sm" />
-                        <button type="submit" className="min-h-10 rounded-full bg-danger px-4 text-sm font-bold text-white">
+                        <button type="submit" className="min-h-11 rounded-full bg-danger px-4 text-sm font-bold text-white">
                           Confirmer le refus
                         </button>
                       </FormulaireDecision>

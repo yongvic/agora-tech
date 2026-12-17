@@ -41,7 +41,7 @@ type EvenementAgenda = {
 // Petit logo rond de la communauté (logo envoyé, logo officiel repéré, sinon initiales).
 function PastilleCommunaute({ c, taille = "md" }: { c: CommunauteAgenda; taille?: "sm" | "md" }) {
   const logo = visuelLogoCommunaute(c);
-  const classes = taille === "sm" ? "size-5 text-[9px]" : "size-7 text-[11px]";
+  const classes = taille === "sm" ? "size-5 text-xs" : "size-7 text-xs";
   if (logo) {
     // eslint-disable-next-line @next/next/no-img-element -- logo local ou déjà réduit à l'envoi
     return <img src={logo} alt="" width={28} height={28} className={"shrink-0 rounded-full bg-white object-contain ring-1 ring-trait " + classes} />;
@@ -64,11 +64,11 @@ function PastilleDate({ date, maintenant }: { date: Date; maintenant: number }) 
         aria-label={jourLong(date)}
         className={"grid w-[4.25rem] justify-items-center rounded-2xl py-2 leading-none shadow-carte sm:w-20 " + (aujourdhui ? "bg-ift text-white" : "bg-surface text-encre")}
       >
-        <span className={"text-[11px] font-bold tracking-[0.1em] uppercase " + (aujourdhui ? "text-white/85" : "text-lien")}>{JOURS_COURTS[date.getUTCDay()]}</span>
+        <span className={"text-xs font-bold tracking-[0.1em] uppercase " + (aujourdhui ? "text-white/85" : "text-lien")}>{JOURS_COURTS[date.getUTCDay()]}</span>
         <b className="mt-1 font-titre text-[2rem] font-extrabold sm:text-[2.4rem]">{date.getUTCDate()}</b>
-        <span className={"mt-0.5 text-[11px] font-semibold uppercase " + (aujourdhui ? "text-white/85" : "text-encre-2")}>{moisCourt(date)}</span>
+        <span className={"mt-0.5 text-xs font-semibold uppercase " + (aujourdhui ? "text-white/85" : "text-encre-2")}>{moisCourt(date)}</span>
       </time>
-      {repere && <span className="whitespace-nowrap rounded-full bg-soleil px-2 py-0.5 text-center text-[10px] font-extrabold tracking-[0.06em] text-black uppercase">{repere}</span>}
+      {repere && <span className="whitespace-nowrap rounded-full bg-soleil px-2 py-0.5 text-center text-xs font-extrabold tracking-[0.06em] text-black uppercase">{repere}</span>}
     </div>
   );
 }
@@ -88,7 +88,7 @@ function CarteAgenda({ e, maintenant }: { e: EvenementAgenda; maintenant: number
           <span className="font-mono text-sm font-bold text-encre">
             {hhmm(e.debut)}<span className="text-encre-2"> – {hhmm(e.fin)}</span>
           </span>
-          {enCours && <span className="rounded-full bg-succes px-2 py-0.5 text-[11px] font-bold text-white">En ce moment</span>}
+          {enCours && <span className="rounded-full bg-succes px-2 py-0.5 text-xs font-bold text-white">En ce moment</span>}
           <span className="rounded-full bg-ift-doux px-2.5 py-0.5 text-xs font-bold text-lien">{e.format}</span>
         </span>
         <b className="mt-2 line-clamp-2 block font-titre text-xl leading-[1.05] font-extrabold uppercase group-hover:text-lien sm:text-2xl">{e.titre}</b>
@@ -103,7 +103,7 @@ function CarteAgenda({ e, maintenant }: { e: EvenementAgenda; maintenant: number
         {e.themes && e.themes.length > 0 && (
           <span className="mt-2 flex flex-wrap gap-1">
             {e.themes.slice(0, 3).map((t) => (
-              <span key={t} className="rounded-md border border-trait px-1.5 py-0.5 text-[11px] font-semibold text-encre-2">{t}</span>
+              <span key={t} className="rounded-md border border-trait px-1.5 py-0.5 text-xs font-semibold text-encre-2">{t}</span>
             ))}
           </span>
         )}
@@ -194,7 +194,7 @@ function TempsForts({ maintenant }: { maintenant: number }) {
                     <span className="etiquette">{t.dateLibelle} · {t.communaute.nom}</span>
                     <b className="block truncate font-titre text-lg leading-tight uppercase">{t.titre}</b>
                   </span>
-                  <span className={"shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold " + (passe ? "bg-fond text-encre-2" : "bg-soleil text-black")}>{passe ? "Passé" : "À venir"}</span>
+                  <span className={"shrink-0 rounded-full px-2.5 py-1 text-xs font-bold " + (passe ? "bg-fond text-encre-2" : "bg-soleil text-black")}>{passe ? "Passé" : "À venir"}</span>
                 </a>
               </li>
             );
@@ -248,7 +248,7 @@ export async function ProchainsEvenements({ limite, vide, theme, filtres = false
                   <Link
                     href={t ? "/agenda?theme=" + encodeURIComponent(t) : "/agenda"}
                     aria-current={t === choisi ? "page" : undefined}
-                    className={"inline-flex min-h-10 items-center rounded-full px-4 text-sm font-bold motion-safe:transition-colors " + (t === choisi ? "bg-bloc text-white" : "border border-trait bg-fond hover:border-ift hover:text-lien")}
+                    className={"inline-flex min-h-11 items-center rounded-full px-4 text-sm font-bold motion-safe:transition-colors " + (t === choisi ? "bg-bloc text-white" : "border border-trait bg-fond hover:border-ift hover:text-lien")}
                   >
                     {t ?? "Tous"}
                     {!t && <span className={"ml-1.5 rounded-full px-1.5 text-xs " + (choisi ? "bg-trait" : "bg-white/20")}>{tous.length}</span>}
@@ -337,13 +337,13 @@ export async function CalendrierMois({ mois }: { mois?: string }) {
                         >
                           <PastilleCommunaute c={e.communaute} taille="sm" />
                           <span className="min-w-0">
-                            <span className="block font-mono text-[10px] font-bold opacity-80">{hhmm(e.debut)}</span>
+                            <span className="block font-mono text-xs font-bold opacity-80">{hhmm(e.debut)}</span>
                             <span className="line-clamp-2 block leading-tight font-semibold">{e.titre}</span>
                           </span>
                         </Link>
                       </li>
                     ))}
-                    {duJour.length > 3 && <li className="px-1 text-[11px] font-bold text-lien">+ {duJour.length - 3} autre{duJour.length - 3 > 1 ? "s" : ""}</li>}
+                    {duJour.length > 3 && <li className="px-1 text-xs font-bold text-lien">+ {duJour.length - 3} autre{duJour.length - 3 > 1 ? "s" : ""}</li>}
                   </ul>
                 )}
               </div>

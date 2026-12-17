@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
-import { LOGO, COULEUR_MARQUE, SYMBOLE } from "@/lib/marque";
+import { LOGO, COULEUR_MARQUE } from "@/lib/marque";
 
 // Logo d'Agora Tech (src/lib/marque.ts) : symbole rouge IFT, lettres de la couleur du texte (encre sur fond
 // clair, blanc sur fond sombre). Hauteur réglée par la classe ; lisible dès 28 px de haut (h-7).
@@ -14,15 +14,6 @@ export function LogoAgora({ className = "h-9" }: { className?: string }) {
       {LOGO.tech.map((d) => (
         <path key={d.slice(0, 16)} d={d} fill="currentColor" stroke="currentColor" strokeWidth={LOGO.traitTech} strokeLinejoin="round" />
       ))}
-    </svg>
-  );
-}
-
-// Symbole seul (A et T entrelacés), pour les petites places.
-export function SymboleAgora({ className = "h-6" }: { className?: string }) {
-  return (
-    <svg viewBox={`0 0 ${SYMBOLE.largeur} ${SYMBOLE.hauteur}`} aria-hidden className={`w-auto shrink-0 ${className}`}>
-      <path d={SYMBOLE.d} fill={COULEUR_MARQUE} />
     </svg>
   );
 }
@@ -188,7 +179,7 @@ export function ChoixThemes({
         {themes.map((t) => (
           <label key={t} className="cursor-pointer">
             <input type="checkbox" name="themes" value={t} defaultChecked={coches.includes(t)} className="peer sr-only" />
-            <span className="inline-flex min-h-10 items-center rounded-full border-[1.5px] border-trait bg-surface px-4 text-sm font-semibold peer-checked:border-laterite peer-checked:bg-laterite peer-checked:text-white peer-focus-visible:outline-3 peer-focus-visible:outline-ift">
+            <span className="inline-flex min-h-11 items-center rounded-full border-[1.5px] border-trait bg-surface px-4 text-sm font-semibold peer-checked:border-laterite peer-checked:bg-laterite peer-checked:text-white peer-focus-visible:outline-3 peer-focus-visible:outline-ift">
               {t}
             </span>
           </label>

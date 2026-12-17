@@ -93,11 +93,11 @@ async function Contenu() {
                 )}
               </>
             )}
-            {e.statut === "vote_ouvert" && <Etape id={e.id} etape="clore" libelle="Clore le vote" enCours="…" />}
+            {e.statut === "vote_ouvert" && <Etape id={e.id} etape="clore" libelle="Clore le vote" enCours="Clôture…" />}
             {e.statut === "close" && (
               <>
-                <Etape id={e.id} etape="publier" libelle="Publier les lauréats" enCours="…" />
-                <Etape id={e.id} etape="rouvrir" libelle="Rouvrir le vote" enCours="…" secondaire />
+                <Etape id={e.id} etape="publier" libelle="Publier les lauréats" enCours="Publication…" />
+                <Etape id={e.id} etape="rouvrir" libelle="Rouvrir le vote" enCours="Réouverture…" secondaire />
               </>
             )}
             {e.statut !== "preparation" && (

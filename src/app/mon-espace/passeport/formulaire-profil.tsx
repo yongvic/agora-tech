@@ -15,7 +15,7 @@ function Groupe({ nom, legende, choix, valeur }: { nom: string; legende: string;
         {Object.entries(choix).map(([cle, libelle]) => (
           <label key={cle} className="cursor-pointer">
             <input type="radio" name={nom} value={cle} defaultChecked={valeur === cle} className="peer sr-only" />
-            <span className="inline-flex min-h-10 items-center rounded-full border-[1.5px] border-trait bg-surface px-4 text-sm font-semibold peer-checked:border-laterite peer-checked:bg-laterite peer-checked:text-white peer-focus-visible:outline-3 peer-focus-visible:outline-ift">
+            <span className="inline-flex min-h-11 items-center rounded-full border-[1.5px] border-trait bg-surface px-4 text-sm font-semibold peer-checked:border-laterite peer-checked:bg-laterite peer-checked:text-white peer-focus-visible:outline-3 peer-focus-visible:outline-ift">
               {libelle}
             </span>
           </label>

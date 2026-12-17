@@ -12,7 +12,7 @@ import { demanderIA } from "@/lib/ia/gemini";
 import { CONSIGNE_CONVENTION, interpreterConvention, SCHEMA_CONVENTION, type LectureConvention } from "@/lib/ia/convention";
 import { depasse, MINUTE } from "@/lib/limite";
 
-export type EtatConvention = { erreurs?: Record<string, string>; message?: string };
+export type EtatConvention = { ok?: boolean; erreurs?: Record<string, string>; message?: string };
 
 const MAX_ENGAGEMENTS = 20;
 
@@ -116,7 +116,7 @@ export async function prolongerConvention(_e: EtatConvention, formData: FormData
   synchroniserApres();
   revalidatePath(`/admin/conventions/${c.numero}`);
   revalidatePath("/admin/conventions");
-  return { message: "Échéance prolongée." };
+  return { ok: true, message: "Échéance prolongée." };
 }
 
 // ---------- PDF signé : dépôt, lecture par l'IA, rattachement ----------

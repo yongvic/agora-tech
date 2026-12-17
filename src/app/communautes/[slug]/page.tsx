@@ -98,7 +98,7 @@ async function Vitrine({ params, searchParams }: PageProps<"/communautes/[slug]"
         <p className="mt-2 max-w-xl text-sm text-encre-2">L’adhésion et le suivi par email sont indépendants. Seul le nombre de membres est public.</p>
         <div className="mt-5 flex flex-wrap gap-2">
           {c.themes.map((theme) => <span key={theme} className="rounded-full px-3 py-1.5 text-sm font-bold" style={{ backgroundColor: `${accent}22` }}>{theme}</span>)}
-          <span className="rounded-full border border-trait px-3 py-1.5 text-sm font-semibold">Rythme : {c.frequence ?? "non renseigné"}</span>
+          {c.frequence && <span className="rounded-full border border-trait px-3 py-1.5 text-sm font-semibold">Rythme : {c.frequence}</span>}
         </div>
         {conventionnee && (
           <p className="mt-3 inline-flex rounded-full bg-ift px-3 py-1.5 font-mono text-xs font-semibold text-white uppercase">Partenaire conventionné IFT</p>
@@ -201,7 +201,7 @@ async function Vitrine({ params, searchParams }: PageProps<"/communautes/[slug]"
                 <ul className="grid gap-1">
                   {liens.map(([nom, url]) => (
                     <li key={nom}>
-                      <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center font-semibold text-lien">
+                      <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-semibold text-lien">
                         {LIBELLE_RESEAU[nom]} ↗
                       </a>
                     </li>
@@ -246,7 +246,7 @@ function SurLeTerrain({ slug, nom, accent }: { slug: string; nom: string; accent
       {photo && (
         <figure className={`relative aspect-[16/7] ${photo.visuel ? "bg-[#161519]" : "bg-bloc"}`}>
           <Image src={photo.src} alt={photo.alt} fill sizes="(min-width: 1024px) 40rem, 100vw" className={photo.visuel ? "object-contain" : "object-cover"} />
-          <figcaption className="absolute bottom-2 right-2 rounded-full bg-black/60 px-2.5 py-1 text-[11px] text-white">
+          <figcaption className="absolute bottom-2 right-2 rounded-full bg-black/60 px-2.5 py-1 text-xs text-white">
             Photo : <a href={photo.source} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">{photo.credit}</a>
           </figcaption>
         </figure>

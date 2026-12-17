@@ -8,6 +8,13 @@ import { startTransition, useEffect, useRef, type FormEvent } from "react";
 export function sansReinitialiser(action: (donnees: FormData) => void) {
   return (ev: FormEvent<HTMLFormElement>) => {
     ev.preventDefault();
+    // Un fichier est encore en cours d'envoi (affiche) : envoyer maintenant le perdrait.
+    const enCours = ev.currentTarget.querySelector<HTMLElement>("[data-envoi-en-cours]");
+    if (enCours) {
+      enCours.scrollIntoView({ behavior: "smooth", block: "center" });
+      enCours.querySelector<HTMLElement>("[role=status]")?.focus();
+      return;
+    }
     const bouton = (ev.nativeEvent as SubmitEvent).submitter;
     const donnees = new FormData(ev.currentTarget, bouton);
     startTransition(() => action(donnees));

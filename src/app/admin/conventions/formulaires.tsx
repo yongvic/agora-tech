@@ -171,7 +171,7 @@ export function FormulaireConvention({ communautes }: { communautes: { id: strin
               <button
                 type="button"
                 onClick={() => setLignes((l) => l.filter((x) => x !== id))}
-                className="min-h-10 self-end rounded-full px-3 text-sm font-semibold text-encre-2 md:mb-1"
+                className="min-h-11 self-end rounded-full px-3 text-sm font-semibold text-encre-2 md:mb-1"
                 aria-label={`Retirer l'engagement ${k + 1}`}
               >
                 Retirer
@@ -186,7 +186,7 @@ export function FormulaireConvention({ communautes }: { communautes: { id: strin
               setLignes((l) => [...l, prochain]);
               setProchain((p) => p + 1);
             }}
-            className="mt-3 min-h-10 rounded-full border-[1.5px] border-trait px-4 text-sm font-bold"
+            className="mt-3 min-h-11 rounded-full border-[1.5px] border-trait px-4 text-sm font-bold"
           >
             + Ajouter un engagement
           </button>
@@ -206,9 +206,9 @@ export function FormulaireProlonger({ numero, minimum }: { numero: number; minim
     <form onSubmit={sansReinitialiser(action)} className="grid gap-3">
       <input type="hidden" name="numero" value={numero} />
       <Champ label="Nouvelle échéance" name="dateEcheance" type="date" min={minimum} erreur={etat.erreurs?.dateEcheance} />
-      {etat.message && !etat.erreurs && <MessageSucces>{etat.message}</MessageSucces>}
+      {etat.message && (etat.ok ? <MessageSucces>{etat.message}</MessageSucces> : <MessageErreur>{etat.message}</MessageErreur>)}
       <BoutonPilule type="submit" disabled={enCours}>
-        {enCours ? "…" : "Renouveler"}
+        {enCours ? "Renouvellement…" : "Renouveler"}
       </BoutonPilule>
     </form>
   );

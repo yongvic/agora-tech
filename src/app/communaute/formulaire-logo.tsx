@@ -33,8 +33,9 @@ export function FormulaireLogo({ communauteId, initiales, logo, actif }: { commu
   return (
     <form onSubmit={sansReinitialiser(action)} className="flex flex-wrap items-center gap-3">
       <input type="hidden" name="communauteId" value={communauteId} />
-      <Monogramme texte={initiales} logo={apercu ?? logo} />
-      <label className="bouton-secondaire min-h-11 cursor-pointer rounded-full px-4 text-sm font-bold">
+      {/* Après un échec, l'aperçu local n'est plus montré : on revient au logo enregistré. */}
+      <Monogramme texte={initiales} logo={(etat.message && !etat.ok ? null : apercu) ?? logo} />
+      <label className="bouton-secondaire inline-flex min-h-11 cursor-pointer items-center rounded-full px-4 text-sm font-bold has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-lien">
         <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={choisir} disabled={enCours || preparation} />
         {enCours || preparation ? "Envoi…" : logo ? "Changer le logo" : "Ajouter un logo"}
       </label>
@@ -44,7 +45,7 @@ export function FormulaireLogo({ communauteId, initiales, logo, actif }: { commu
         </button>
       )}
       {etat.message && (
-        <p role="status" className={`w-full text-sm ${etat.ok ? "text-succes" : "text-danger"}`}>
+        <p role={etat.ok ? "status" : "alert"} className={`w-full text-sm ${etat.ok ? "text-succes" : "text-danger"}`}>
           {etat.message}
         </p>
       )}

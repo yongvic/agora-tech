@@ -52,7 +52,7 @@ async function Contenu() {
                 <FormulaireSalle salle={s} />
                 <form action={basculerSalle}>
                   <input type="hidden" name="id" value={s.id} />
-                  <button type="submit" className="min-h-10 rounded-full px-1 text-sm font-bold text-encre-2">
+                  <button type="submit" className="min-h-11 rounded-full px-1 text-sm font-bold text-encre-2">
                     {s.active ? "Désactiver (n'est plus proposée aux communautés)" : "Réactiver"}
                   </button>
                 </form>

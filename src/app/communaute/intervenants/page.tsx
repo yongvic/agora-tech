@@ -9,6 +9,7 @@ import { jourCourt } from "@/lib/evenements";
 import { exigerRole } from "@/lib/session";
 import { lierEvenement, renvoyerAccord, supprimerIntervenant } from "./actions";
 import { FormulaireIntervenant } from "./formulaire";
+import { BoutonAttente } from "@/components/bouton-attente";
 
 export const metadata: Metadata = { title: "Intervenants" };
 
@@ -100,7 +101,7 @@ async function Contenu() {
                           <input type="hidden" name="id" value={i.id} />
                           <input type="hidden" name="evenementId" value={e.id} />
                           {jourCourt(e.debut)} · {e.titre}
-                          <button name="retirer" value="oui" aria-label={`Retirer ${i.nom} de ${e.titre}`} className="grid h-7 w-7 place-items-center rounded-full hover:bg-white">
+                          <button name="retirer" value="oui" aria-label={`Retirer ${i.nom} de ${e.titre}`} className="grid h-11 w-11 place-items-center rounded-full hover:bg-white">
                             ×
                           </button>
                         </form>
@@ -130,14 +131,17 @@ async function Contenu() {
                   {i.statut === "en_attente" && (
                     <form action={renvoyerAccord}>
                       <input type="hidden" name="id" value={i.id} />
-                      <button className="min-h-11 px-2 text-sm font-bold text-lien">Renvoyer la demande</button>
+                      <BoutonAttente enCours="Envoi…" className="min-h-11 px-2 text-sm font-bold text-lien">Renvoyer la demande</BoutonAttente>
                     </form>
                   )}
                   {(i.statut === "en_attente" || i.statut === "public") && (
-                    <form action={supprimerIntervenant} className="ml-auto">
-                      <input type="hidden" name="id" value={i.id} />
-                      <button className="min-h-11 px-2 text-sm font-bold text-danger">Supprimer la fiche</button>
-                    </form>
+                    <details className="ml-auto">
+                      <summary className="inline-flex min-h-11 cursor-pointer items-center px-2 text-sm font-bold text-danger">Supprimer la fiche</summary>
+                      <form action={supprimerIntervenant} className="mt-2">
+                        <input type="hidden" name="id" value={i.id} />
+                        <BoutonAttente enCours="Suppression…" className="min-h-11 rounded-full bg-danger px-4 text-sm font-bold text-white">Oui, supprimer la fiche</BoutonAttente>
+                      </form>
+                    </details>
                   )}
                 </div>
               </Carte>

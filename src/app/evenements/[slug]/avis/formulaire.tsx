@@ -63,7 +63,7 @@ export function FormulaireAvis({ evenementId, valeurs, criteres }: { evenementId
           ].map(([v, l]) => (
             <label key={v} className="cursor-pointer">
               <input type="radio" name="recommande" value={v} defaultChecked={valeurs.recommande === (v === "oui")} className="peer sr-only" />
-              <span className="inline-flex min-h-10 items-center rounded-full border-[1.5px] border-trait bg-surface px-5 text-sm font-semibold peer-checked:border-laterite peer-checked:bg-laterite peer-checked:text-white">
+              <span className="inline-flex min-h-11 items-center rounded-full border-[1.5px] border-trait bg-surface px-5 text-sm font-semibold peer-checked:border-laterite peer-checked:bg-laterite peer-checked:text-white">
                 {l}
               </span>
             </label>

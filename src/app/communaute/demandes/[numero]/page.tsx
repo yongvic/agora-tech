@@ -14,6 +14,7 @@ import { iaActive } from "@/lib/ia/gemini";
 import { exigerRole } from "@/lib/session";
 import { accepterContreProposition, annulerDemande } from "../actions";
 import { AnnulationResponsable } from "./annulation";
+import { BoutonAttente } from "@/components/bouton-attente";
 
 export const metadata: Metadata = { title: "Suivi de la demande" };
 
@@ -77,16 +78,19 @@ async function Contenu({ params }: Pick<PageProps<"/communaute/demandes/[numero]
             <div className="flex flex-wrap gap-2">
               <form action={accepterContreProposition}>
                 <input type="hidden" name="numero" value={d.numero} />
-                <button type="submit" className="min-h-11 rounded-full bg-laterite px-5 text-sm font-bold text-white">
+                <BoutonAttente enCours="Publication…" className="min-h-11 rounded-full bg-laterite px-5 text-sm font-bold text-white">
                   Accepter ce créneau
-                </button>
+                </BoutonAttente>
               </form>
-              <form action={annulerDemande}>
-                <input type="hidden" name="numero" value={d.numero} />
-                <button type="submit" className="min-h-11 rounded-full border-[1.5px] border-trait px-5 text-sm font-bold">
-                  Refuser et annuler la demande
-                </button>
-              </form>
+              <details>
+                <summary className="inline-flex min-h-11 cursor-pointer items-center rounded-full border-[1.5px] border-trait px-5 text-sm font-bold">Refuser et annuler la demande</summary>
+                <form action={annulerDemande} className="mt-2">
+                  <input type="hidden" name="numero" value={d.numero} />
+                  <BoutonAttente enCours="Annulation…" className="min-h-11 rounded-full bg-danger px-5 text-sm font-bold text-white">
+                    Oui, annuler la demande
+                  </BoutonAttente>
+                </form>
+              </details>
             </div>
           </div>
         )}
@@ -158,10 +162,16 @@ async function Contenu({ params }: Pick<PageProps<"/communaute/demandes/[numero]
           )}
         </dl>
         {d.statut === "en_attente" && (
-          <form action={annulerDemande} className="mt-4">
-            <input type="hidden" name="numero" value={d.numero} />
-            <button type="submit" className="min-h-10 text-sm font-bold text-danger">Annuler la demande</button>
-          </form>
+          <details className="mt-4">
+            <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-bold text-danger">Annuler la demande</summary>
+            <form action={annulerDemande} className="mt-2">
+              <input type="hidden" name="numero" value={d.numero} />
+              <p className="text-sm text-encre-2">La demande sera retirée ; il faudra en déposer une nouvelle.</p>
+              <BoutonAttente enCours="Annulation…" className="mt-2 min-h-11 rounded-full bg-danger px-5 text-sm font-bold text-white">
+                Oui, annuler la demande
+              </BoutonAttente>
+            </form>
+          </details>
         )}
       </Carte>
     </>

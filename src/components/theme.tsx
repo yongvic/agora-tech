@@ -26,7 +26,7 @@ export function BoutonTheme({ className = "" }: { className?: string }) {
     }
   }
   return (
-    <button type="button" onClick={changer} aria-label={`${LIBELLE[theme]} (changer)`} title={LIBELLE[theme]} className={`grid h-10 w-10 place-items-center rounded-full ${className}`}>
+    <button type="button" onClick={changer} aria-label={`${LIBELLE[theme]} (changer)`} title={LIBELLE[theme]} className={`grid h-11 w-11 place-items-center rounded-full ${className}`}>
       <svg aria-hidden viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2">
         {theme === "dark" ? (
           <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" />

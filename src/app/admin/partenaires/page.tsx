@@ -59,7 +59,7 @@ async function Contenu() {
               <form action={deciderPartenaire}>
                 <input type="hidden" name="id" value={p.id} />
                 <input type="hidden" name="decision" value="valider" />
-                <button type="submit" className="min-h-10 rounded-full bg-bloc px-4 text-sm font-bold text-sur-bloc">
+                <button type="submit" className="min-h-11 rounded-full bg-bloc px-4 text-sm font-bold text-sur-bloc">
                   Valider
                 </button>
               </form>
@@ -68,7 +68,7 @@ async function Contenu() {
               <form action={deciderPartenaire}>
                 <input type="hidden" name="id" value={p.id} />
                 <input type="hidden" name="decision" value="refuser" />
-                <button type="submit" className="min-h-10 rounded-full border-[1.5px] border-trait px-4 text-sm font-bold">
+                <button type="submit" className="min-h-11 rounded-full border-[1.5px] border-trait px-4 text-sm font-bold">
                   {p.statut === "valide" ? "Retirer l'accès" : "Refuser"}
                 </button>
               </form>
