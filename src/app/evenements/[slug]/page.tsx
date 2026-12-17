@@ -5,10 +5,11 @@ import { Suspense } from "react";
 import { io } from "next/cache";
 import { Chargement } from "@/components/chargement";
 import { EntetePublic, PiedDePage } from "@/components/entete-public";
-import { libellePlaces } from "@/components/evenements";
+import { JaugePlaces } from "@/components/evenements";
 import { Carte, Monogramme } from "@/components/ui";
 import { db } from "@/lib/db";
 import { initiales } from "@/lib/communautes";
+import { accentCommunaute } from "@/lib/identite-communaute";
 import { evenementPublic, heure, jourLong, plage, maintenantMs, STATUTS_ORGANISATRICE } from "@/lib/evenements";
 import { rangAttente } from "@/lib/inscriptions";
 import { apresPublic, assurerAttestation, CRITERES, droitAvis, TYPES_MEDIA } from "@/lib/apres";
@@ -47,12 +48,12 @@ async function Contenu({ params }: Pick<PageProps<"/evenements/[slug]">, "params
   await io(); // « terminé » dépend de l'heure actuelle : calculé à chaque requête
   const inscrits = e._count?.inscriptions ?? 0;
   const termine = e.fin.getTime() < maintenantMs();
-  const remplissage = Math.min(100, Math.round((inscrits / e.capacite) * 100));
+  const accent = accentCommunaute(e.communaute.couleurAccent);
   const apres = termine && e.statut === "publie" ? await apresPublic(e.id, e.slug) : null;
 
   return (
     <main className="flex-1">
-      <div className="rounded-b-[34px] bg-bloc px-5 pt-6 pb-20 text-sur-bloc sm:px-10 sm:pt-10 sm:pb-24" style={{ backgroundImage: `radial-gradient(300px 200px at 80% 20%, ${e.communaute.couleurAccent ?? "#91DAFF"}88, transparent 70%), radial-gradient(260px 220px at 10% 100%, rgb(30 115 190 / .6), transparent 70%)` }}>
+      <div className="rounded-b-[34px] border-t-4 bg-bloc px-5 pt-6 pb-20 text-sur-bloc sm:px-10 sm:pt-10 sm:pb-24" style={{ borderColor: accent, backgroundImage: `radial-gradient(300px 200px at 85% 20%, ${accent}33, transparent 75%)` }}>
         <div className="mx-auto max-w-5xl">
           <p className="etiquette !text-sur-bloc/70">
             {e.format} · {e.themes.join(" · ")}
@@ -128,17 +129,9 @@ async function Contenu({ params }: Pick<PageProps<"/evenements/[slug]">, "params
             </a>
           )}
           <Carte className="grid gap-4 p-5">
-            <div>
-          <div className="flex items-baseline justify-between">
-                <b className="font-titre text-3xl font-extrabold">
-                  {inscrits}
-                  <span className="text-lg text-encre-2"> / {e.capacite}</span>
-                </b>
-                <span className="font-mono text-xs font-semibold uppercase">{libellePlaces(e.capacite, inscrits)}</span>
-              </div>
-              <div className="mt-2 h-2 overflow-hidden rounded-full bg-trait">
-                <div className="h-full rounded-full bg-laterite" style={{ width: `${remplissage}%` }} />
-              </div>
+            <div className="grid gap-1">
+              <p className="font-titre text-xl font-extrabold">{inscrits} <span className="text-encre-2">/ {e.capacite} places réservées</span></p>
+              <JaugePlaces capacite={e.capacite} inscrits={inscrits} ferme={termine || e.statut !== "publie"} />
             </div>
             {e.statut === "publie" && !termine ? (
               <Suspense fallback={<div className="h-12 animate-pulse rounded-full bg-trait" />}>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import { EnAnglais } from "@/components/en-anglais";
 import { io } from "next/cache";
 import { Suspense } from "react";
@@ -9,7 +10,8 @@ import { evenementsCommunaute, jourCourt, maintenantMs } from "@/lib/evenements"
 import { Chargement } from "@/components/chargement";
 import { EntetePublic, PiedDePage } from "@/components/entete-public";
 import { Carte, Monogramme } from "@/components/ui";
-import { communautePublique, initiales, RESEAUX, type Reseaux } from "@/lib/communautes";
+import { communautePublique, galerieCommunaute, initiales, prochesDe, RESEAUX, type Reseaux } from "@/lib/communautes";
+import { accentCommunaute } from "@/lib/identite-communaute";
 import { estConventionnee } from "@/lib/animation";
 import { ActionAdhesion } from "./adhesion-form";
 import { db } from "@/lib/db";
@@ -32,27 +34,38 @@ export async function generateMetadata({ params }: PageProps<"/communautes/[slug
 }
 
 // P-04 Page vitrine d'une communauté.
-export default function PageCommunaute({ params }: PageProps<"/communautes/[slug]">) {
+export default function PageCommunaute({ params, searchParams }: PageProps<"/communautes/[slug]">) {
   return (
     <>
       <EntetePublic />
       <Suspense fallback={<div className="mx-auto w-full max-w-5xl px-5 py-10"><Chargement /></div>}>
-        <Vitrine params={params} />
+        <Vitrine params={params} searchParams={searchParams} />
       </Suspense>
       <PiedDePage />
     </>
   );
 }
 
-async function Vitrine({ params }: Pick<PageProps<"/communautes/[slug]">, "params">) {
-  const { slug } = await params;
+async function Vitrine({ params, searchParams }: PageProps<"/communautes/[slug]">) {
+  const [{ slug }, { adhesion }] = await Promise.all([params, searchParams]);
   const c = await communautePublique(slug);
   if (!c) notFound();
+  const accent = accentCommunaute(c.couleurAccent);
   const reseaux = (c.reseaux ?? {}) as Reseaux;
   await io(); // séparation « à venir / passés » selon l'heure actuelle
-  const evenements = await evenementsCommunaute(c.id);
   const maintenant = maintenantMs();
-  const conventionnee = await estConventionnee(c.id, maintenant);
+  const [evenements, conventionnee, proches, photos, intervenants] = await Promise.all([
+    evenementsCommunaute(c.id),
+    estConventionnee(c.id, maintenant),
+    prochesDe(c),
+    galerieCommunaute(c.id, maintenant),
+    db.intervenant.findMany({
+      where: { statut: "public", OR: [{ communauteId: c.id }, { evenements: { some: { evenement: { communauteId: c.id, statut: "publie" } } } }] },
+      select: { slug: true, nom: true, fonction: true },
+      orderBy: [{ nom: "asc" }, { slug: "asc" }],
+      take: 8,
+    }),
+  ]);
   const aVenir = evenements.filter((e) => e.fin.getTime() >= maintenant).reverse();
   const passes = evenements.filter((e) => e.fin.getTime() < maintenant);
   const inscriptionsTotal = evenements.reduce((n, e) => n + e._count.inscriptions, 0);
@@ -63,27 +76,29 @@ async function Vitrine({ params }: Pick<PageProps<"/communautes/[slug]">, "param
   );
 
   return (
-    <main className="flex-1">
-      <div aria-hidden className="relative h-48 overflow-hidden rounded-b-[34px] bg-bloc sm:h-64" style={{ backgroundImage: `radial-gradient(260px 180px at 80% 30%, ${c.couleurAccent ?? "#91DAFF"}88, transparent 70%), radial-gradient(240px 200px at 15% 90%, #1E73BE99, transparent 70%)` }}>
-        <span className="absolute -right-8 -top-20 size-72 rounded-full border-[26px] opacity-40" style={{ borderColor: c.couleurAccent ?? "#91DAFF" }} />
-        <span className="absolute bottom-3 left-[30%] size-24 rounded-full opacity-20" style={{ backgroundColor: c.couleurAccent ?? "#91DAFF" }} />
+    <main className="flex-1 pb-12">
+      <div aria-hidden className="relative h-40 overflow-hidden rounded-b-[34px] bg-bloc sm:h-56" style={{ backgroundImage: `radial-gradient(340px 220px at 75% 30%, ${accent}99, transparent 80%), repeating-linear-gradient(130deg, transparent 0 16px, ${accent}33 16px 18px)` }}>
+        <span className="absolute -right-8 -top-20 size-72 rounded-full border-[26px] opacity-50" style={{ borderColor: accent }} />
+        <span className="absolute bottom-3 left-[30%] size-24 rounded-full opacity-30" style={{ backgroundColor: accent }} />
       </div>
       <div className="mx-auto w-full max-w-5xl px-5 sm:px-10">
-        <div className="-mt-12 rounded-[30px] border-4 border-fond inline-block">
-          <Monogramme texte={initiales(c.nom)} taille="lg" logo={c.logo} />
+        <div className="relative flex flex-wrap items-end justify-between gap-2">
+          <div className="-mt-10 w-fit rounded-[26px] border-4 border-fond bg-surface">
+            <Monogramme texte={initiales(c.nom)} taille="lg" logo={c.logo} />
+          </div>
+          <Link href="/communautes" className="inline-flex min-h-11 items-center text-sm font-bold text-lien">← Toutes les communautés</Link>
         </div>
-        <h1 className="titre mt-3 text-4xl sm:text-5xl">{c.nom}</h1>
-        <p className="etiquette mt-2">{c.themes.join(" · ")}</p>
-        <div id="adhesion" className="mt-4 flex flex-wrap items-center gap-3">
+        <h1 className="titre mt-3 break-words text-4xl sm:text-5xl">{c.nom}</h1>
+        <div id="adhesion" className="mt-4 flex scroll-mt-6 flex-wrap items-center gap-3">
           <Suspense fallback={<div className="h-12 animate-pulse rounded-full bg-trait" />}>
-            <ActionAdhesion communauteId={c.id} slug={c.slug} />
+            <ActionAdhesion communauteId={c.id} slug={c.slug} validation={c.modeAdhesion === "validation"} configuration={c.questionsAdhesion} erreur={typeof adhesion === "string" ? adhesion : undefined} />
             <SuivreCommunaute communauteId={c.id} slug={c.slug} nom={c.nom} />
           </Suspense>
         </div>
-        <p className="mt-2 max-w-xl text-sm text-encre-2">En adhérant, tu reçois les nouvelles de la communauté. Ton nom ne sera jamais affiché publiquement sans ton accord.</p>
+        <p className="mt-2 max-w-xl text-sm text-encre-2">L’adhésion et le suivi par email sont indépendants. Seul le nombre de membres est public.</p>
         <div className="mt-5 flex flex-wrap gap-2">
-          {c.themes.map((theme) => <span key={theme} className="rounded-full px-3 py-1.5 text-xs font-bold" style={{ backgroundColor: `${c.couleurAccent ?? "#1E73BE"}22`, color: "var(--encre)" }}>{theme}</span>)}
-          {c.frequence && <span className="rounded-full border border-trait px-3 py-1.5 text-xs font-semibold">Rencontres · {c.frequence}</span>}
+          {c.themes.map((theme) => <span key={theme} className="rounded-full px-3 py-1.5 text-sm font-bold" style={{ backgroundColor: `${accent}22` }}>{theme}</span>)}
+          <span className="rounded-full border border-trait px-3 py-1.5 text-sm font-semibold">Rythme : {c.frequence ?? "non renseigné"}</span>
         </div>
         {conventionnee && (
           <p className="mt-3 inline-flex rounded-full bg-ift px-3 py-1.5 font-mono text-xs font-semibold text-white uppercase">Partenaire conventionné IFT</p>
@@ -98,16 +113,14 @@ async function Vitrine({ params }: Pick<PageProps<"/communautes/[slug]">, "param
               <p className="mt-3 whitespace-pre-line leading-relaxed">{c.description}</p>
               {c.descriptionEn && <EnAnglais texte={c.descriptionEn} />}
             </section>
-            {aVenir.length > 0 && (
-              <section aria-labelledby="titre-avenir">
-                <h2 id="titre-avenir" className="titre text-xl">
-                  À <em>venir</em>
-                </h2>
-                <div className="mt-3">
+            <section aria-labelledby="titre-avenir">
+              <h2 id="titre-avenir" className="titre text-xl">Prochains <em>rendez-vous</em></h2>
+              <div className="mt-3">
+                {aVenir.length > 0 ? (
                   <ListeEvenements evenements={aVenir} />
-                </div>
-              </section>
-            )}
+                ) : <p className="text-sm text-encre-2">Aucun rendez-vous annoncé pour le moment.</p>}
+              </div>
+            </section>
             <section aria-labelledby="titre-historique">
               <h2 id="titre-historique" className="titre text-xl">
                 <em>Historique</em>
@@ -120,20 +133,37 @@ async function Vitrine({ params }: Pick<PageProps<"/communautes/[slug]">, "param
                 [...parAnnee.entries()].map(([annee, liste]) => (
                   <div key={annee} className="mt-3">
                     <p className="mb-2 font-mono text-sm font-semibold text-lien">{annee}</p>
-                    <ul className="grid gap-2">
+                    <ol className="grid gap-2 border-s-2 border-trait ps-3" style={{ borderColor: accent }}>
                       {liste.map((e) => (
                         <li key={e.slug}>
                           <Link href={`/evenements/${e.slug}`} className="block rounded-carte bg-surface p-3.5 shadow-carte hover:text-lien">
-                            <span className="etiquette">{jourCourt(e.debut)} · {e._count.inscriptions} inscrits</span>
+                            <span className="etiquette"><time dateTime={e.debut.toISOString()}>{jourCourt(e.debut)}</time> · {e.format}</span>
                             <b className="block font-titre text-base font-bold uppercase">{e.titre}</b>
                           </Link>
                         </li>
                       ))}
-                    </ul>
+                    </ol>
                   </div>
                 ))
               )}
             </section>
+            {photos.length > 0 && (
+              <section aria-labelledby="titre-galerie">
+                <h2 id="titre-galerie" className="titre text-xl">En <em>images</em></h2>
+                <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+                  {photos.map(p => (
+                    <li key={p.id} className="overflow-hidden rounded-carte bg-surface shadow-carte">
+                      <Link href={`/evenements/${p.evenement.slug}`} className="block">
+                        <div className="relative aspect-[4/3]">
+                          <Image src={p.url} alt={p.description ?? ""} fill unoptimized className="object-cover" />
+                        </div>
+                        <span className="block p-3 text-sm font-semibold">{p.evenement.titre}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
           </div>
 
           <aside className="grid content-start gap-3">
@@ -148,6 +178,22 @@ async function Vitrine({ params }: Pick<PageProps<"/communautes/[slug]">, "param
               </Carte>
             </div>
             <NombreMembres communauteId={c.id} />
+            {intervenants.length > 0 && (
+              <section aria-labelledby="titre-intervenants">
+                <Carte className="p-4">
+                  <h2 id="titre-intervenants" className="titre text-xl">Les <em>intervenants</em></h2>
+                  <ul className="mt-2 divide-y divide-trait">
+                    {intervenants.map(i => (
+                      <li key={i.slug}>
+                        <Link className="block min-h-11 py-2 text-sm font-bold text-lien" href={`/intervenants/${i.slug}`}>
+                          {i.nom}{i.fonction && <span className="block font-normal text-encre-2">{i.fonction}</span>}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </Carte>
+              </section>
+            )}
             {liens.length > 0 && (
               <Carte className="p-4">
                 <p className="etiquette mb-2">Retrouver la communauté</p>
@@ -164,6 +210,21 @@ async function Vitrine({ params }: Pick<PageProps<"/communautes/[slug]">, "param
             )}
           </aside>
         </div>
+        {proches.length > 0 && (
+          <section aria-labelledby="titre-proches" className="mt-10">
+            <h2 id="titre-proches" className="titre text-xl">Communautés <em>proches</em></h2>
+            <ul className="mt-3 grid gap-3 sm:grid-cols-3">
+              {proches.map(p => (
+                <li key={p.slug}>
+                  <Link href={`/communautes/${p.slug}`} className="flex h-full items-center gap-3 rounded-carte border-s-4 bg-surface p-3 shadow-carte hover:text-lien" style={{ borderColor: accentCommunaute(p.couleurAccent) }}>
+                    <Monogramme texte={initiales(p.nom)} logo={p.logo} />
+                    <span><b className="block">{p.nom}</b><span className="text-sm text-encre-2">{p.themes.join(" · ")}</span></span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </div>
     </main>
   );
@@ -171,5 +232,5 @@ async function Vitrine({ params }: Pick<PageProps<"/communautes/[slug]">, "param
 
 async function NombreMembres({ communauteId }: { communauteId: string }) {
   const n = await db.membreCommunaute.count({ where: { communauteId, statut: "membre" } });
-  return <Carte className="p-4"><b className="block font-titre text-3xl font-extrabold">{n}</b><span className="text-xs font-semibold text-encre-2">membres · seuls les nombres sont publics</span></Carte>;
+  return <Carte className="p-4"><b className="block font-titre text-3xl font-extrabold">{n}</b><span className="text-xs font-semibold text-encre-2">{n === 1 ? "membre" : "membres"} sur Agora Tech</span></Carte>;
 }

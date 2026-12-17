@@ -10,6 +10,7 @@ import { ComptesDemo } from "@/components/demo";
 import { MessageErreur, MessageSucces } from "@/components/ui";
 import { connexionGoogle } from "../actions";
 import { BoutonGoogle, FormulaireConnexion, Separateur } from "../formulaires";
+import { cheminSur } from "@/lib/retour-auth";
 
 export const metadata: Metadata = { title: "Se connecter" };
 
@@ -28,13 +29,13 @@ export default function PageConnexion({ searchParams }: PageProps<"/connexion">)
 }
 
 async function Formulaire({ searchParams }: Pick<PageProps<"/connexion">, "searchParams">) {
+  const { suite, error, motdepasse } = await searchParams;
+  const s = cheminSur(typeof suite === "string" ? suite : null) ?? undefined;
   const session = await lireSession();
   if (session) {
     const role = session.user.role;
-    redirect(estRole(role) ? ACCUEIL_PAR_ROLE[role] : "/");
+    redirect(s ?? (estRole(role) ? ACCUEIL_PAR_ROLE[role] : "/"));
   }
-  const { suite, error, motdepasse } = await searchParams;
-  const s = typeof suite === "string" ? suite : undefined;
   return (
     <>
       {motdepasse === "change" && (

@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   /* config options here */
+  ...(process.env.AGORA_APERCU_LOCAL === "1" ? { distDir: ".next/apercu-local" } : {}),
   cacheComponents: true,
   partialPrefetching: true,
   // Réseau coupé pendant une navigation ou une action : Next.js attend et réessaie au lieu d'échouer.

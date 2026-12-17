@@ -3,22 +3,23 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
-import { lireSession } from "@/lib/session";
+import { lireSession, profilComplet } from "@/lib/session";
+import { deposerAdhesion } from "@/lib/adhesions";
+import { avecSuite } from "@/lib/retour-auth";
 
 export async function adherer(formData: FormData) {
-  const slug = String(formData.get("slug") ?? "");
+  const slug = formData.get("slug");
+  if (typeof slug !== "string" || !/^[a-z0-9-]{1,100}$/.test(slug)) return;
+  const page = `/communautes/${slug}`;
   const session = await lireSession();
-  if (!session) redirect(`/inscription?suite=${encodeURIComponent(`/communautes/${slug}`)}`);
-  const c = await db.communaute.findFirst({ where: { slug, statut: "validee" }, select: { id: true, slug: true, modeAdhesion: true } });
-  if (!c) return;
-  const statut = c.modeAdhesion === "libre" ? "membre" : "en_attente";
-  await db.membreCommunaute.upsert({
-    where: { userId_communauteId: { userId: session.user.id, communauteId: c.id } },
-    create: { userId: session.user.id, communauteId: c.id, statut, rejointLe: statut === "membre" ? new Date() : null },
-    update: { statut, demandeLe: new Date(), rejointLe: statut === "membre" ? new Date() : null },
-  });
-  revalidatePath(`/communautes/${c.slug}`);
+  if (!session) redirect(avecSuite("/inscription", `${page}#adhesion`));
+  if (!profilComplet(session.user)) redirect(avecSuite("/completer-profil", `${page}#adhesion`));
+  const resultat = await deposerAdhesion(session.user.id, slug, formData);
+  revalidatePath(page);
+  revalidatePath("/communautes");
+  revalidatePath("/communaute");
   revalidatePath("/mon-espace");
+  redirect(`${page}${resultat === "enregistree" ? "" : `?adhesion=${resultat}`}#adhesion`);
 }
 
 export async function quitterCommunaute(formData: FormData) {
@@ -27,7 +28,9 @@ export async function quitterCommunaute(formData: FormData) {
   const communauteId = String(formData.get("communauteId") ?? "");
   const m = await db.membreCommunaute.findUnique({ where: { userId_communauteId: { userId: session.user.id, communauteId } }, select: { communaute: { select: { slug: true } } } });
   if (!m) return;
-  await db.membreCommunaute.delete({ where: { userId_communauteId: { userId: session.user.id, communauteId } } });
+  await db.membreCommunaute.deleteMany({ where: { userId: session.user.id, communauteId } });
   revalidatePath(`/communautes/${m.communaute.slug}`);
+  revalidatePath("/communautes");
+  revalidatePath("/communaute");
   revalidatePath("/mon-espace");
 }

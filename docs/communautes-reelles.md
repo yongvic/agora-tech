@@ -1,14 +1,16 @@
 ﻿# Communautés réelles à Lomé et au Togo
 
-État au 17 décembre 2026. La recherche web n’était pas accessible pendant cette session. Les pistes ci-dessous ne sont donc pas présentées comme vérifiées : aucune nouvelle communauté n’est ajoutée aux données de démonstration tant qu’une activité datée et un compte/site officiel ne peuvent pas être consultés.
+Sources consultées le 17 décembre 2026. Une source publique confirme l’activité locale ; elle ne vaut ni validation IFT ni accord de publication.
 
-| Nom | Description / thèmes | Lien officiel | Dernière activité constatée | Confiance |
-|---|---|---|---|---|
-| GDG Lomé | Présente dans la démo existante ; mobile, cloud, IA | À vérifier | Non constatée dans cette session | Faible, nom seul dans les données locales |
-| Femmes & Code Togo | Présente dans la démo existante ; web, design | À vérifier | Non constatée dans cette session | Faible, nom seul dans les données locales |
-| Data Lomé | Présente dans la démo existante ; data, IA | À vérifier | Non constatée dans cette session | Faible, nom seul dans les données locales |
-| Cyber Togo | Présente dans la démo existante ; cybersécurité | À vérifier | Non constatée dans cette session | Faible, nom seul dans les données locales |
+| Communauté | Source officielle | Activité datée à Lomé |
+|---|---|---|
+| GDG Lomé | [Chapitre GDG](https://gdg.community.dev/gdg-lome/) | [DevFest Lomé, le 12 décembre 2026](https://gdg.community.dev/events/details/google-gdg-lome-presents-devfest-lome-2026-batir-lavenir-de-lagritech/), dans les événements passés du chapitre ; [programme des deux jours](https://devfest.gdglome.org/). Les sources divergent sur le lieu du premier jour. |
+| TDEV | [Site de la communauté](https://ourtdev.com/) | TDEV Festival, 21 et 22 novembre 2026 : [bilan publié par TDEV](https://www.linkedin.com/posts/tdevorg_tdev-tdevfestival2026-tech-activity-7530668286410354688-z6g7), [article de presse](https://media.secretsdelatech.com/tdev-festival-2026-bilan-lome-partenariats-innovations). |
+| Python Togo | [Site de la communauté](https://pytogo.org/) | PyCon Togo, 28 au 30 août 2026 : [bilan de l’organisation](https://report.pytogo.org/report-pycon-togo-2026/conference-background). |
+| Les Pros de la Tech | [Page de la communauté](https://www.linkedin.com/company/les-pros-de-la-tech/) | [Bilan de l’atelier Vibe Coding du 11 novembre 2026 à l’IFT](https://www.linkedin.com/posts/les-pros-de-la-tech_novembrenum%C3%A9rique-techmeetup-lesprosdelatech-activity-7526624347453870080-MrLy) ; [rendez-vous du 19 décembre annoncé](https://luma.com/wysf1rcg), pas encore tenu à la date de consultation. |
 
-Pistes non retenues faute de vérification : Women Techmakers Lomé, communautés Python et WordPress, OpenStreetMap, Wikimedia, OWASP, AWS, Azure, Mozilla, blockchain et clubs étudiants. Les mentions de ces noms ne valent pas preuve d’existence locale ou d’activité récente.
+Femmes & Code Togo, Data Lomé et Cyber Togo restent des entrées historiques de démonstration, non retenues comme communautés vérifiées. Les autres pistes n'ont pas été ajoutées.
 
-Ne pas publier de coordonnées ou de noms personnels trouvés en ligne. Les responsables de toute donnée de démonstration doivent rester des comptes fictifs `@demo.test`. Demander l’accord de chaque communauté avant la mise en ligne réelle de son nom et de sa marque.
+Les trois nouveaux profils ne sont chargés qu'avec `npm run demo -- --ephemere`, sur une base locale non persistante. Ils ne contiennent ni événement réel, ni logo, ni nom ou coordonnées d'un responsable réel. Les comptes associés sont fictifs (`@demo.test`).
+
+Avant une mise en ligne réelle, demander à chaque communauté via son canal officiel de valider la fiche, le nom, le fichier de logo et ses conditions d'utilisation. Aucun accord n'a été obtenu ni présumé et aucune demande externe n'a été envoyée.

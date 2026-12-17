@@ -2,8 +2,11 @@ import "server-only";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
-import { evenementPublic, heure, jourLong } from "@/lib/evenements";
+import { evenementPublic, heure, jourLong, STATUTS_ORGANISATRICE } from "@/lib/evenements";
 import { LOGO, logoDataUri } from "@/lib/marque";
+import { initiales } from "@/lib/communautes";
+import { accentCommunaute } from "@/lib/identite-communaute";
+import { imagePartage } from "@/lib/image-partage";
 
 // Partage en image (série 9) : l'affiche d'un événement, aux couleurs d'Agora Tech.
 // Même dessin pour l'aperçu des liens (paysage) et l'image à télécharger pour les statuts (portrait).
@@ -20,28 +23,31 @@ function chargerPolices() {
   return polices;
 }
 
-export const afficheLisible = (url: string | null | undefined): url is string => Boolean(url && /\.(jpg|png)$/.test(url));
-
 // story : 1080 × 1920, plein écran pour les statuts WhatsApp et les stories (même dessin que le portrait).
 export async function afficheEvenement(slug: string, format: "paysage" | "portrait" | "story") {
   const e = await evenementPublic(slug);
-  if (!e) return null;
+  if (!e || !STATUTS_ORGANISATRICE.includes(e.communaute.statut)) return null;
   const portrait = format !== "paysage";
   const taille = format === "story" ? { width: 1080, height: 1920 } : portrait ? { width: 1080, height: 1350 } : { width: 1200, height: 630 };
   const titre = e.titre.length > 70 ? `${e.titre.slice(0, 68)}…` : e.titre;
-  // Aperçu des liens : la vraie affiche à droite quand il y en a une (JPEG ou PNG, lisibles par next/og).
-  const avecAffiche = !portrait && afficheLisible(e.affiche);
+  const accent = accentCommunaute(e.communaute.couleurAccent);
+  const [logo, illustration] = await Promise.all([
+    imagePartage(e.communaute.logo, "logo"),
+    !portrait ? imagePartage(e.affiche, "affiche") : null,
+  ]);
+  const largeurLogo = portrait ? 84 : 62;
   const texte = (
       <div
         style={{
-          width: avecAffiche ? taille.width - 470 : "100%",
+          width: illustration ? taille.width - 390 : "100%",
           height: "100%",
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
           padding: format === "story" ? "160px 90px" : portrait ? 90 : 64,
           background: "#11455F",
-          backgroundImage: "radial-gradient(circle at 85% 10%, rgba(226,87,43,0.55), transparent 45%), radial-gradient(circle at 10% 95%, rgba(58,91,165,0.6), transparent 45%)",
+          backgroundImage: `radial-gradient(circle at 90% 5%, ${accent}40, transparent 48%)`,
+          borderTop: `12px solid ${accent}`,
           color: "#FFFFFF",
           fontFamily: "Barlow",
         }}
@@ -52,8 +58,16 @@ export async function afficheEvenement(slug: string, format: "paysage" | "portra
           <div style={{ display: "flex", opacity: 0.75 }}>{e.format.toUpperCase()}</div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: portrait ? 28 : 18 }}>
-          <div style={{ display: "flex", fontSize: portrait ? 40 : 30, color: "#91DAFF", fontWeight: 600 }}>{e.communaute.nom}</div>
-          <div style={{ display: "flex", fontFamily: "Barlow Condensed", fontSize: portrait ? 120 : 84, fontWeight: 800, lineHeight: 0.95, textTransform: "uppercase" }}>{titre}</div>
+          <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: portrait ? 40 : 30, color: "#91DAFF", fontWeight: 600 }}>
+            <div style={{ display: "flex", width: largeurLogo, height: largeurLogo, flexShrink: 0, borderRadius: 12, background: "#fff", color: "#11455F", alignItems: "center", justifyContent: "center", borderBottom: `5px solid ${accent}` }}>
+              {logo ? (
+                // eslint-disable-next-line @next/next/no-img-element -- rendu par next/og
+                <img src={logo} alt="" width={largeurLogo - 16} height={largeurLogo - 16} style={{ objectFit: "contain" }} />
+              ) : initiales(e.communaute.nom)}
+            </div>
+            <div style={{ display: "flex", flex: 1 }}>{e.communaute.nom}</div>
+          </div>
+          <div style={{ display: "flex", fontFamily: "Barlow Condensed", fontSize: portrait ? (titre.length > 45 ? 98 : 118) : (illustration || titre.length > 50 ? 64 : 82), fontWeight: 800, lineHeight: 0.95, textTransform: "uppercase" }}>{titre}</div>
           <div style={{ display: "flex", fontSize: portrait ? 42 : 32, opacity: 0.9 }}>
             {jourLong(e.debut)} · {heure(e.debut)}
           </div>
@@ -68,11 +82,11 @@ export async function afficheEvenement(slug: string, format: "paysage" | "portra
       </div>
   );
   return new ImageResponse(
-    avecAffiche ? (
+    illustration ? (
       <div style={{ width: "100%", height: "100%", display: "flex", background: "#11455F" }}>
         {texte}
         {/* eslint-disable-next-line @next/next/no-img-element -- rendu en image par next/og, pas dans une page */}
-        <img src={e.affiche!} alt="" width={470} height={taille.height} style={{ width: 470, height: taille.height, objectFit: "cover" }} />
+        <img src={illustration} alt="" width={390} height={taille.height} style={{ width: 390, height: taille.height, objectFit: "cover" }} />
       </div>
     ) : (
       texte

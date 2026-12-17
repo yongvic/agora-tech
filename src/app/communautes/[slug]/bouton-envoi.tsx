@@ -9,9 +9,9 @@ export function BoutonEnvoi({ suit }: { suit: boolean }) {
       type="submit"
       disabled={pending}
       aria-pressed={suit}
-      className={`inline-flex min-h-12 items-center justify-center rounded-full px-5 font-bold disabled:opacity-60 ${suit ? "bouton-secondaire" : "bg-laterite text-white"}`}
+      className={`inline-flex min-h-12 items-center justify-center rounded-full border border-encre-2 px-5 font-bold text-lien disabled:opacity-60 ${suit ? "bg-ift-doux" : "bg-surface hover:bg-ift-doux"}`}
     >
-      {pending ? "…" : suit ? "✓ Tu suis cette communauté" : "Suivre cette communauté"}
+      {pending ? "Enregistrement…" : suit ? "✓ Suivi par email" : "Suivre par email"}
     </button>
   );
 }

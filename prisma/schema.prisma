@@ -474,6 +474,7 @@ model Photo {
   largeur     Int?
   hauteur     Int?
   description String?
+  consentementGalerie Boolean @default(false)
   ordre       Int      @default(0)
   ajouteLe    DateTime @default(now())
 

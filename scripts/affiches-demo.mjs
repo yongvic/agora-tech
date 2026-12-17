@@ -24,10 +24,10 @@ const fonts = [
 
 // Une identité par communauté : fond, encre, accent et motif décoratif.
 const STYLES = {
-  "gdg-lome": { fond: "#0f2a4a", encre: "#ffffff", accent: "#34d399", second: "#60a5fa", motif: "cercles" },
-  "femmes-code-togo": { fond: "#3b0a45", encre: "#ffffff", accent: "#f472b6", second: "#fbbf24", motif: "chevrons" },
-  "data-lome": { fond: "#062e2e", encre: "#ecfeff", accent: "#22d3ee", second: "#a3e635", motif: "barres" },
-  "cyber-togo": { fond: "#0a0f0a", encre: "#e7ffe7", accent: "#4ade80", second: "#facc15", motif: "grille" },
+  "gdg-lome": { fond: "#11455F", encre: "#FFFFFF", accent: "#1E73BE", second: "#91DAFF", motif: "cercles" },
+  "femmes-code-togo": { fond: "#11455F", encre: "#FFFFFF", accent: "#91DAFF", second: "#1E73BE", motif: "chevrons" },
+  "data-lome": { fond: "#11455F", encre: "#FFFFFF", accent: "#EEEE22", second: "#91DAFF", motif: "barres" },
+  "cyber-togo": { fond: "#11455F", encre: "#FFFFFF", accent: "#DD3333", second: "#91DAFF", motif: "grille" },
 };
 
 const absolu = (style) => h("div", { style: { position: "absolute", display: "flex", ...style } });
@@ -62,8 +62,10 @@ function affiche(e, graine) {
     h(
       "div",
       { style: { display: "flex", flexDirection: "column", padding: "90px 80px 0", flexGrow: 1 } },
-      h("div", { style: { display: "flex", fontFamily: "Barlow Condensed", fontWeight: 600, fontSize: 40, letterSpacing: 6, color: s.accent, textTransform: "uppercase" } }, e.communauteNom),
-      h("div", { style: { display: "flex", marginTop: 24, fontFamily: "Barlow Condensed", fontWeight: 600, fontSize: 34, letterSpacing: 4, background: s.accent, color: s.fond, padding: "6px 18px", alignSelf: "flex-start", textTransform: "uppercase" } }, e.format),
+      h("div", { style: { display: "flex", alignItems: "center", gap: 20, fontFamily: "Barlow Condensed", fontWeight: 600, fontSize: 40, letterSpacing: 4, textTransform: "uppercase" } },
+        h("div", { style: { display: "flex", background: "#FFFFFF", color: "#11455F", borderBottom: `6px solid ${s.accent}`, borderRadius: 16, padding: "10px 20px", letterSpacing: 0 } }, e.communauteNom.split(/\s+/).filter(m => /^[\p{L}\d]/u.test(m)).slice(0, 2).map(m => m[0]).join("")),
+        e.communauteNom),
+      h("div", { style: { display: "flex", marginTop: 24, fontFamily: "Barlow Condensed", fontWeight: 600, fontSize: 34, letterSpacing: 4, background: "#FFFFFF", color: "#11455F", padding: "6px 18px", borderLeft: `8px solid ${s.accent}`, alignSelf: "flex-start", textTransform: "uppercase" } }, e.format),
       h("div", { style: { display: "flex", flexGrow: 1 } }),
       h("div", { style: { display: "flex", fontFamily: "Barlow Condensed", fontWeight: 800, fontSize: taille, lineHeight: 0.95, textTransform: "uppercase", maxWidth: 900 } }, e.titre),
       h("div", { style: { display: "flex", marginTop: 36, fontSize: 36, lineHeight: 1.35, maxWidth: 880, opacity: 0.88 } }, e.accroche),
@@ -74,7 +76,7 @@ function affiche(e, graine) {
       h(
         "div",
         { style: { display: "flex", flexDirection: "column" } },
-        h("div", { style: { display: "flex", fontFamily: "Barlow Condensed", fontWeight: 800, fontSize: 64, color: s.second } }, `${e.heure} H 00`),
+        h("div", { style: { display: "flex", fontFamily: "Barlow Condensed", fontWeight: 800, fontSize: 64, color: "#91DAFF" } }, `${e.heure} H 00`),
         h("div", { style: { display: "flex", fontSize: 30, marginTop: 6 } }, "Institut français du Togo · Lomé"),
       ),
       h("div", { style: { display: "flex", fontFamily: "Barlow Condensed", fontWeight: 600, fontSize: 32, textAlign: "right", textTransform: "uppercase", letterSpacing: 2 } }, `Entrée libre · ${e.capacite} places`),

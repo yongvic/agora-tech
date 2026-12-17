@@ -74,6 +74,8 @@ export async function anonymiserCompte(userId: string): Promise<ResultatCompte &
     db.account.deleteMany({ where: { userId } }),
     db.attestation.deleteMany({ where: { userId } }),
     db.responsableCommunaute.deleteMany({ where: { userId } }),
+    db.membreCommunaute.deleteMany({ where: { userId } }),
+    db.suiviCommunaute.deleteMany({ where: { userId } }),
     db.partenaire.updateMany({ where: { userId }, data: { statut: "refuse" } }),
     db.opportunite.updateMany({ where: { partenaire: { userId }, statut: "publiee" }, data: { statut: "retiree" } }),
     db.avis.updateMany({ where: { userId }, data: { commentaire: null, retourPrive: null } }),
