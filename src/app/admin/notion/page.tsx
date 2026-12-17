@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { Chargement } from "@/components/chargement";
 import { Carte, MessageErreur } from "@/components/ui";
 import { db } from "@/lib/db";
-import { notionActif, synchroniser } from "@/lib/notion/sync";
+import { notionActif, synchroniser, VARIABLES_NOTION } from "@/lib/notion/sync";
 import { exigerRole } from "@/lib/session";
 import { BoutonSynchro } from "./bouton";
 
@@ -48,8 +48,8 @@ async function Contenu() {
   if (!notionActif) {
     return (
       <Carte className="mt-6 p-5 text-sm">
-        Notion n&apos;est pas encore configuré : il faut les variables <code className="font-mono">NOTION_TOKEN</code> et{" "}
-        <code className="font-mono">NOTION_PAGE_ID</code>.
+        Notion n&apos;est pas encore configuré : il faut les variables <code className="font-mono">{VARIABLES_NOTION[0]}</code> et{" "}
+        <code className="font-mono">{VARIABLES_NOTION[1]}</code>.
       </Carte>
     );
   }

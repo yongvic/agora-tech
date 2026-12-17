@@ -29,6 +29,12 @@ describe("données de démonstration", () => {
     expect(await db.user.count()).toBe(avant);
   });
 
+  it("garde les bases Notion déjà créées (sinon chaque nuit en créerait de nouvelles)", async () => {
+    await db.baseNotion.create({ data: { table: "communaute", databaseId: "base-demo", dataSourceId: "source-demo" } });
+    await reinitialiserDemo(client);
+    expect(await db.baseNotion.count()).toBe(1);
+  });
+
   it("refuse de vider une base qui contient de vrais comptes", async () => {
     await creerUser({ email: "vraie.personne@exemple.org" });
     expect(await estBaseDeDemo(client)).toBe(false);
