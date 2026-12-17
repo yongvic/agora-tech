@@ -22,7 +22,7 @@ export default defineConfig({
     // le même client Prisma (la base de test PGlite supporte mal les connexions coupées par un processus qui s'arrête).
     fileParallelism: false,
     pool: "forks",
-    poolOptions: { forks: { singleFork: true } },
+    maxWorkers: 1,
     isolate: false,
     testTimeout: 30_000,
     hookTimeout: 120_000,
