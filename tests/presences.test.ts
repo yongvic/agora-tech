@@ -34,6 +34,24 @@ describe("passeport express", () => {
     });
     expect(r!.resultats[0].etat).toBe("invalide");
   });
+
+  it("un compte existant non inscrit saisi en express n'est jamais une présence vérifiée", async () => {
+    const { evenement, responsable } = await scenarioEvenement({ dansHeures: 1 });
+    const afi = await creerUser({ email: "afi@exemple.org", emailVerified: true });
+    const r = await synchroniser(evenement, responsable.id, { elements: [{ ...express(1), email: "afi@exemple.org" }] });
+    expect(r!.resultats[0].etat).toBe("present");
+    const p = await db.presence.findFirstOrThrow({ where: { userId: afi.id } });
+    expect(p.mode).toBe("express_compte");
+    expect(await peutVoter(afi.id, new Date().getUTCFullYear())).toBe(false);
+  });
+
+  it("un compte existant inscrit à l'événement compte comme une coche dans la liste", async () => {
+    const { evenement, responsable } = await scenarioEvenement({ dansHeures: 1 });
+    const afi = await creerUser({ email: "afi@exemple.org" });
+    await db.inscription.create({ data: { evenementId: evenement.id, userId: afi.id, statut: "inscrit" } });
+    await synchroniser(evenement, responsable.id, { elements: [{ ...express(1), email: "afi@exemple.org" }] });
+    expect((await db.presence.findFirstOrThrow({ where: { userId: afi.id } })).mode).toBe("manuel");
+  });
 });
 
 describe("chiffres fiables", () => {

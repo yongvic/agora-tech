@@ -86,7 +86,7 @@ export async function calculerImpact({ annee, communauteId, theme }: FiltresImpa
     c.evenements++;
     for (const p of ev.presences) {
       presences++;
-      if (p.mode === "express" && !p.user.emailVerified) expressNonConfirmees++;
+      if (p.mode === "express_compte" || (p.mode === "express" && !p.user.emailVerified)) expressNonConfirmees++;
       presencesParPersonne.set(p.userId, (presencesParPersonne.get(p.userId) ?? 0) + 1);
       profils.set(p.userId, p.user.passeport ?? {});
       participantsParMois[mois].add(p.userId);

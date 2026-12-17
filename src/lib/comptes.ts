@@ -76,6 +76,8 @@ export async function anonymiserCompte(userId: string): Promise<ResultatCompte &
     db.responsableCommunaute.deleteMany({ where: { userId } }),
     db.membreCommunaute.deleteMany({ where: { userId } }),
     db.suiviCommunaute.deleteMany({ where: { userId } }),
+    // Conversation WhatsApp en cours : la clé est le numéro de téléphone, effacé lui aussi.
+    db.conversationWhatsapp.deleteMany({ where: { userId } }),
     db.partenaire.updateMany({ where: { userId }, data: { statut: "refuse" } }),
     db.opportunite.updateMany({ where: { partenaire: { userId }, statut: "publiee" }, data: { statut: "retiree" } }),
     db.avis.updateMany({ where: { userId }, data: { commentaire: null, retourPrive: null } }),

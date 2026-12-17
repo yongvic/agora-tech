@@ -71,7 +71,7 @@ async function Contenu() {
   await exigerRole("admin_ift");
   const [lettres, abonnes] = await Promise.all([
     db.lettreInfo.findMany({ orderBy: { semaine: "desc" }, take: 12 }),
-    db.user.count({ where: { lettreInfo: true } }),
+    db.user.count({ where: { lettreInfo: true, emailVerified: true } }),
   ]);
   const brouillon = lettres.find((l) => l.statut !== "envoyee");
 

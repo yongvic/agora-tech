@@ -4,7 +4,7 @@ import { dureeRestante } from "@/components/compte-a-rebours";
 
 describe("iCalendar", () => {
   it("échappe les caractères réservés", () => {
-    expect(echapper("a,b;c\\d\ne")).toBe("a\\,b\;c\\\\d\\ne");
+    expect(echapper("a,b;c\\d\ne")).toBe("a\\,b\\;c\\\\d\\ne");
   });
   it("plie les lignes longues à 75 octets, accents compris", () => {
     const l = plier(`DESCRIPTION:${"é".repeat(60)}`);

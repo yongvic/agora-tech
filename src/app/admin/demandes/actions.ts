@@ -85,9 +85,11 @@ export async function proposerCreneau(_e: EtatDecision, formData: FormData): Pro
   if (!debut || !fin || fin <= debut) return { message: "Créneau invalide : la fin doit être après le début." };
   if (debut.getTime() < Date.now()) return { message: "Le créneau proposé est déjà passé." };
   if (fin.getTime() - debut.getTime() > 14 * 3600_000) return { message: "14 heures maximum par créneau." };
-  const d = await db.demandeSalle.findUnique({ where: { id: r.data.id }, select: { numero: true, salleId: true } });
+  const d = await db.demandeSalle.findUnique({ where: { id: r.data.id }, select: { numero: true, salleId: true, debut: true, montageDebut: true } });
   if (!d) return { message: "Demande introuvable." };
-  if ((await conflitsSalle(d.salleId, debut, fin, r.data.id)).length > 0) return { message: "Ce créneau est lui aussi déjà réservé." };
+  // Le montage demandé suit le créneau proposé (même avance) : il doit lui aussi trouver la salle libre.
+  const montage = d.montageDebut ? new Date(debut.getTime() - (d.debut.getTime() - d.montageDebut.getTime())) : debut;
+  if ((await conflitsSalle(d.salleId, montage, fin, r.data.id)).length > 0) return { message: "Ce créneau est lui aussi déjà réservé." };
   const fait = await changerStatutDemande(r.data.id, ["en_attente"], {
     statut: "contre_proposition",
     contreDebut: debut,

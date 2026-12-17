@@ -1,12 +1,10 @@
-import { timingSafeEqual } from "node:crypto";
+import { autorisationValide } from "@/lib/secret-cron";
 import { traiterMessageWhatsapp } from "@/lib/whatsapp/traiter";
 
 // Le worker Docker (workers/whatsapp) envoie ici chaque message reçu sur le numéro Agora Tech.
 export async function POST(request: Request) {
   const secret = process.env.WHATSAPP_SECRET;
-  const recu = request.headers.get("authorization") ?? "";
-  const attendu = `Bearer ${secret ?? ""}`;
-  if (!secret || recu.length !== attendu.length || !timingSafeEqual(Buffer.from(recu), Buffer.from(attendu))) {
+  if (!autorisationValide(request, secret)) {
     return Response.json({ reponses: [] }, { status: 401 });
   }
 

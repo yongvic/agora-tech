@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { revalidatePath, updateTag } from "next/cache";
+import { after } from "next/server";
+import { revalidatePath, revalidateTag, updateTag } from "next/cache";
 import { Suspense } from "react";
 import { Chargement } from "@/components/chargement";
 import { Carte } from "@/components/ui";
+import { mettreAJourResume } from "@/lib/avis-ia";
 import { db } from "@/lib/db";
 import { jourCourt, tagEvenement, TAG_EVENEMENTS } from "@/lib/evenements";
 import { exigerRole } from "@/lib/session";
@@ -15,13 +17,26 @@ async function basculerAvis(formData: FormData) {
   "use server";
   await exigerRole("admin_ift");
   const id = String(formData.get("id") ?? "");
-  const avis = await db.avis.findUnique({ where: { id }, select: { masque: true, evenement: { select: { slug: true } } } });
+  const avis = await db.avis.findUnique({ where: { id }, select: { masque: true, evenementId: true, evenement: { select: { slug: true } } } });
   if (!avis) return;
   // La décision de l'IFT remplace le signalement de l'IA.
   await db.avis.update({ where: { id }, data: { masque: !avis.masque, signaleIA: false } });
+  // Un avis masqué ne doit plus transparaître dans « Ce que les participants ont retenu » : le résumé
+  // est retiré tout de suite, puis refait sans lui (si l'IA est disponible).
+  if (!avis.masque) await db.evenement.update({ where: { id: avis.evenementId }, data: { resumeAvis: null, resumeAvisLe: null, resumeAvisNb: null } });
   updateTag(TAG_EVENEMENTS);
   updateTag(tagEvenement(avis.evenement.slug));
   revalidatePath("/admin/moderation");
+  after(async () => {
+    try {
+      if (await mettreAJourResume(avis.evenementId)) {
+        revalidateTag(TAG_EVENEMENTS, { expire: 0 });
+        revalidateTag(tagEvenement(avis.evenement.slug), { expire: 0 });
+      }
+    } catch (e) {
+      console.error("Résumé des avis :", e);
+    }
+  });
 }
 
 // A-13 Modération des avis : l'IA masque d'office les commentaires douteux, l'IFT tranche (signalés en tête).

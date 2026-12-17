@@ -69,6 +69,7 @@ export async function intervenantPublic(slug: string) {
   const notes = i.evenements.flatMap((e) => e.evenement.avis.map((a) => a.noteIntervenants!));
   return {
     ...i,
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars -- on retire les avis de la réponse
     evenements: i.evenements.map(({ evenement: { avis: _avis, ...e } }) => e),
     // Note « intervenants » des avis vérifiés : affichée à partir de 3 avis seulement.
     note: notes.length >= 3 ? { moyenne: Math.round((notes.reduce((a, b) => a + b, 0) / notes.length) * 10) / 10, avis: notes.length } : null,

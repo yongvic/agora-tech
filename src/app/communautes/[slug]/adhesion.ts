@@ -28,7 +28,8 @@ export async function quitterCommunaute(formData: FormData) {
   const communauteId = String(formData.get("communauteId") ?? "");
   const m = await db.membreCommunaute.findUnique({ where: { userId_communauteId: { userId: session.user.id, communauteId } }, select: { communaute: { select: { slug: true } } } });
   if (!m) return;
-  await db.membreCommunaute.deleteMany({ where: { userId: session.user.id, communauteId } });
+  // Une adhésion refusée reste enregistrée : la supprimer permettrait de redemander sans fin.
+  await db.membreCommunaute.deleteMany({ where: { userId: session.user.id, communauteId, statut: { in: ["membre", "en_attente"] } } });
   revalidatePath(`/communautes/${m.communaute.slug}`);
   revalidatePath("/communautes");
   revalidatePath("/communaute");

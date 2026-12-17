@@ -1,6 +1,7 @@
 import { revalidatePath } from "next/cache";
 import pg from "pg";
 import { estDemo } from "@/lib/demo";
+import { autorisationValide } from "@/lib/secret-cron";
 import { reinitialiserDemo } from "../../../../../scripts/donnees-demo.mjs";
 
 // Remise à zéro nocturne du site de démonstration, appelée par le cron de Vercel avec
@@ -12,7 +13,7 @@ export const maxDuration = 60;
 export async function GET(requete: Request) {
   const secret = process.env.CRON_SECRET;
   if (!estDemo || !secret) return new Response(null, { status: 404 });
-  if (requete.headers.get("authorization") !== `Bearer ${secret}`) return new Response(null, { status: 401 });
+  if (!autorisationValide(requete, secret)) return new Response(null, { status: 401 });
   const client = new pg.Client({ connectionString: process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL });
   await client.connect();
   try {

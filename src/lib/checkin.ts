@@ -7,6 +7,7 @@ import { assurerPasseport, PREFIXE_QR } from "@/lib/passeports";
 import { notifierPasseportExpress } from "@/lib/canaux/notifications";
 import { REGEX_TELEPHONE } from "@/lib/validation";
 import { expressCrees, plafondExpress } from "@/lib/presences";
+import type { ModePresence } from "@/generated/prisma/client";
 
 // Empreinte d'un jeton de QR : le téléphone du responsable ne reçoit que des empreintes,
 // il peut reconnaître un QR scanné sans pouvoir fabriquer de QR valides.
@@ -130,7 +131,7 @@ export async function synchroniser(
     }
     let userId: string | null = null;
     let nom: string | undefined;
-    let mode: "qr" | "manuel" | "express" = el.type;
+    let mode: ModePresence = el.type;
 
     if (el.type === "qr") {
       const jeton = el.jeton.startsWith(PREFIXE_QR) ? el.jeton.slice(PREFIXE_QR.length) : null;
@@ -159,6 +160,10 @@ export async function synchroniser(
         }
         userId = existant.id;
         nom = existant.name;
+        // Inscrite à l'événement : équivaut à la coche dans la liste des inscrits. Sinon l'organisateur n'a fait
+        // que taper un email et un téléphone : la présence est gardée mais ne compte pas comme vérifiée.
+        const inscrite = await db.inscription.findFirst({ where: { evenementId: ev.id, userId: existant.id, statut: { in: ["inscrit", "en_attente"] } }, select: { id: true } });
+        mode = inscrite ? "manuel" : "express_compte";
       } else if (expressRestants <= 0 || plafondExpress(ev.capacite) - (await expressCrees(ev.id)) <= 0) {
         // Recompté juste avant la création : un autre téléphone peut avoir créé des passeports entre-temps.
         // Plafond atteint : la personne doit créer son passeport elle-même (ou se faire scanner avec un QR).
@@ -189,12 +194,12 @@ export async function synchroniser(
           // Sans mot de passe, la personne doit savoir comment retrouver son passeport.
           await notifierPasseportExpress(userId);
           expressRestants--;
+          mode = "express";
         } catch (e) {
           console.error("Passeport express :", e);
           userId = null;
         }
       }
-      mode = "express";
     }
 
     if (!userId) {

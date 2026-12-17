@@ -48,7 +48,7 @@ async function Contenu() {
       orderBy: { evenement: { debut: "asc" } },
       select: { evenement: { select: { titre: true, debut: true, salle: { select: { nom: true } } } } },
     }),
-    db.user.findUnique({ where: { id: user.id }, select: { lettreInfo: true, telephone: true } }),
+    db.user.findUnique({ where: { id: user.id }, select: { lettreInfo: true, telephone: true, emailVerified: true } }),
   ]);
   const coordonnees = abonnement;
   const profilComplet = Boolean(passeport.genre && passeport.trancheAge && passeport.statut);
@@ -106,6 +106,9 @@ async function Contenu() {
             {abonnement?.lettreInfo ? "Abonné·e : me désabonner" : "Recevoir la lettre d'info"}
           </button>
         </form>
+        {abonnement?.lettreInfo && !abonnement.emailVerified ? (
+          <p className="mt-2 text-sm text-encre-2">Elle partira dès que ton adresse email sera confirmée (lien reçu à l&apos;inscription).</p>
+        ) : null}
       </Carte>
 
       <Carte className="p-5 text-encre">

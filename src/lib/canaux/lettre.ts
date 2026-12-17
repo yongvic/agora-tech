@@ -23,7 +23,7 @@ export async function contenuAuto(lundi: number) {
       orderBy: { debut: "asc" },
       select: { titre: true, slug: true, debut: true, fin: true, communaute: { select: { nom: true } } },
     }),
-    db.communaute.findMany({ where: { statut: "validee", traiteeLe: { gte: new Date(lundi - 7 * JOUR) } }, select: { nom: true, slug: true } }),
+    db.communaute.findMany({ where: { statut: "validee", valideeLe: { gte: new Date(lundi - 7 * JOUR) } }, select: { nom: true, slug: true } }),
     // Opportunités publiées depuis la dernière lettre et encore ouvertes.
     db.opportunite.findMany({
       where: { statut: "publiee", createdAt: { gte: new Date(lundi - 7 * JOUR) }, OR: [{ dateLimite: null }, { dateLimite: { gte: new Date(lundi) } }] },
@@ -76,7 +76,7 @@ export async function avecIntroIA(contenu: string) {
 export async function envoyerLettre(id: string, adminId: string) {
   const lettre = await db.lettreInfo.findUnique({ where: { id } });
   if (!lettre || lettre.statut === "envoyee") return 0;
-  const abonnes = await db.user.findMany({ where: { lettreInfo: true }, select: { id: true, email: true } });
+  const abonnes = await db.user.findMany({ where: { lettreInfo: true, emailVerified: true }, select: { id: true, email: true } });
   const n = await deposer(
     abonnes.map((u) => ({
       cle: `lettre:${lettre.id}:${u.id}`,
