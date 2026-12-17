@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { BoutonPilule, MessageErreur } from "@/components/ui";
 import { enregistrerProfil, type EtatProfil } from "./actions";
+import { sansReinitialiser } from "@/components/envoi-formulaire";
 
 type Choix = Record<string, string>;
 
@@ -37,7 +38,7 @@ export function FormulaireProfil({
 }) {
   const [etat, action, enCours] = useActionState(enregistrerProfil, {} as EtatProfil);
   return (
-    <form action={action} className="grid gap-4">
+    <form onSubmit={sansReinitialiser(action)} className="grid gap-4">
       {etat.message && <MessageErreur>{etat.message}</MessageErreur>}
       {etat.ok && (
         <p role="status" className="rounded-xl bg-ift-doux px-3.5 py-2.5 text-sm font-semibold">

@@ -5,13 +5,14 @@ import { useActionState } from "react";
 import { BoutonPilule, Champ, MessageErreur, MessageSucces } from "@/components/ui";
 import { connecter, demanderReinitialisation, inscrire, reinitialiser, type EtatFormulaire } from "./actions";
 import { avecSuite } from "@/lib/retour-auth";
+import { sansReinitialiser } from "@/components/envoi-formulaire";
 
 const etatInitial: EtatFormulaire = {};
 
 export function FormulaireInscription({ suite }: { suite?: string }) {
   const [etat, action, enCours] = useActionState(inscrire, etatInitial);
   return (
-    <form action={action} className="grid gap-4" noValidate>
+    <form onSubmit={sansReinitialiser(action)} className="grid gap-4" noValidate>
       {suite && <input type="hidden" name="suite" value={suite} />}
       {etat.message && <MessageErreur>{etat.message}</MessageErreur>}
       <Champ label="Nom complet" name="nom" autoComplete="name" required defaultValue={etat.valeurs?.nom} erreur={etat.erreurs?.nom} />
@@ -59,7 +60,7 @@ export function FormulaireInscription({ suite }: { suite?: string }) {
 export function FormulaireConnexion({ suite }: { suite?: string }) {
   const [etat, action, enCours] = useActionState(connecter, etatInitial);
   return (
-    <form action={action} className="grid gap-4" noValidate>
+    <form onSubmit={sansReinitialiser(action)} className="grid gap-4" noValidate>
       {etat.message && <MessageErreur>{etat.message}</MessageErreur>}
       {suite && <input type="hidden" name="suite" value={suite} />}
       <Champ label="Email" name="email" type="email" autoComplete="email" required defaultValue={etat.valeurs?.email} erreur={etat.erreurs?.email} />
@@ -94,7 +95,7 @@ export function FormulaireMotDePasseOublie() {
     );
   }
   return (
-    <form action={action} className="grid gap-4" noValidate>
+    <form onSubmit={sansReinitialiser(action)} className="grid gap-4" noValidate>
       {etat.message && <MessageErreur>{etat.message}</MessageErreur>}
       <Champ label="Email du passeport" name="email" type="email" autoComplete="email" required defaultValue={etat.valeurs?.email} erreur={etat.erreurs?.email} />
       <BoutonPilule type="submit" disabled={enCours} className="mt-2 w-full">
@@ -112,7 +113,7 @@ export function FormulaireMotDePasseOublie() {
 export function FormulaireNouveauMotDePasse({ jeton }: { jeton: string }) {
   const [etat, action, enCours] = useActionState(reinitialiser, etatInitial);
   return (
-    <form action={action} className="grid gap-4" noValidate>
+    <form onSubmit={sansReinitialiser(action)} className="grid gap-4" noValidate>
       {(etat.message || etat.erreurs?.jeton) && (
         <MessageErreur>
           {etat.message ?? etat.erreurs?.jeton}{" "}
@@ -133,7 +134,7 @@ export function FormulaireNouveauMotDePasse({ jeton }: { jeton: string }) {
 
 export function BoutonGoogle({ suite, action }: { suite?: string; action: (formData: FormData) => Promise<void> }) {
   return (
-    <form action={action}>
+    <form onSubmit={sansReinitialiser(action)}>
       {suite && <input type="hidden" name="suite" value={suite} />}
       <button
         type="submit"

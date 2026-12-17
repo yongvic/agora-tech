@@ -4,11 +4,12 @@ import { useActionState } from "react";
 import { viderPagesHorsLigne } from "@/components/service-worker";
 import { BoutonPilule, Champ, MessageErreur } from "@/components/ui";
 import { modifierMesCoordonnees, supprimerMonCompte, type EtatCoordonnees } from "./actions";
+import { sansReinitialiser } from "@/components/envoi-formulaire";
 
 export function FormulaireCoordonnees({ nom, telephone, email }: { nom: string; telephone: string; email: string }) {
   const [etat, action, enCours] = useActionState(modifierMesCoordonnees, {} as EtatCoordonnees);
   return (
-    <form action={action} className="grid gap-3">
+    <form onSubmit={sansReinitialiser(action)} className="grid gap-3">
       {etat.message && (etat.ok ? <p role="status" className="text-sm font-semibold text-succes">{etat.message}</p> : <MessageErreur>{etat.message}</MessageErreur>)}
       <Champ label="Nom complet" name="nom" defaultValue={nom} autoComplete="name" required erreur={etat.erreurs?.nom} aide="Les attestations déjà reçues gardent le nom du jour de l'événement." />
       <Champ label="Téléphone" name="telephone" type="tel" inputMode="tel" defaultValue={telephone} autoComplete="tel" required erreur={etat.erreurs?.telephone} />
@@ -29,7 +30,7 @@ export function SuppressionCompte() {
   return (
     <details className="text-sm">
       <summary className="cursor-pointer font-bold text-danger">Supprimer mon compte</summary>
-      <form action={action} className="mt-3 grid gap-3">
+      <form onSubmit={sansReinitialiser(action)} className="mt-3 grid gap-3">
         {etat.message && <MessageErreur>{etat.message}</MessageErreur>}
         <p className="text-encre-2">
           Ton nom, ton email, ton téléphone, tes attestations et ton QR sont effacés, et tes inscriptions à venir annulées. Tes présences

@@ -85,8 +85,10 @@ export function EcranCheckin({ evenementId, titre }: { evenementId: string; titr
         const d = await r.json();
         setListe({ participants: d.participants, presents: d.presents, confirmes: d.confirmes, expressRestants: d.expressRestants });
         setChargement(false);
-      } else if (r.status === 401 || r.status === 403) {
-        setRetour({ ton: "erreur", titre: "Check-in fermé ou accès refusé", detail: "Il ouvre 24 h avant l'événement." });
+      } else if (r.status === 401) {
+        setRetour({ ton: "erreur", titre: "Session expirée", detail: "Reconnecte-toi : les présences restent sur ce téléphone et partiront ensuite." });
+      } else if (r.status === 403) {
+        setRetour({ ton: "erreur", titre: "Check-in fermé ou accès refusé", detail: "Il ouvre 24 h avant l'événement et ferme 12 h après sa fin." });
         // Check-in fermé et plus rien à envoyer : la liste des inscrits n'a plus à rester sur le téléphone.
         if (r.status === 403 && lire<Element[]>(cleFile, []).length === 0) {
           localStorage.removeItem(cleListe);
@@ -245,7 +247,11 @@ export function EcranCheckin({ evenementId, titre }: { evenementId: string; titr
     };
   }, [camera, traiterQr]);
 
-  const envoyerExpress = (formData: FormData) => {
+  const envoyerExpress = (ev: React.FormEvent<HTMLFormElement>) => {
+    // Pas d'action de formulaire : en cas d'erreur, React viderait les champs en pleine file d'accueil.
+    ev.preventDefault();
+    const formulaire = ev.currentTarget;
+    const formData = new FormData(formulaire);
     const nom = String(formData.get("nom") ?? "").trim();
     const email = String(formData.get("email") ?? "").trim().toLowerCase();
     const telephone = String(formData.get("telephone") ?? "").trim();
@@ -254,8 +260,10 @@ export function EcranCheckin({ evenementId, titre }: { evenementId: string; titr
       return;
     }
     ajouter({ cle: crypto.randomUUID(), type: "express", nom, email, telephone, le: Date.now() });
-    setListe((l) => (l ? { ...l, presents: l.presents + 1 } : l));
-    setRetour({ ton: "ok", titre: nom, detail: "Passeport express créé, présence enregistrée" });
+    // Compteurs provisoires : la réponse du serveur les remplace (et signale un refus éventuel).
+    setListe((l) => (l ? { ...l, presents: l.presents + 1, expressRestants: typeof l.expressRestants === "number" ? Math.max(0, l.expressRestants - 1) : l.expressRestants } : l));
+    setRetour({ ton: "ok", titre: nom, detail: navigator.onLine ? "Présence enregistrée, envoi en cours" : "Enregistrée sur ce téléphone, partira au retour du réseau" });
+    formulaire.reset();
   };
 
   const filtres = (liste?.participants ?? []).filter((p) => recherche.length >= 2 && p.n.toLowerCase().includes(recherche.toLowerCase())).slice(0, 8);
@@ -302,7 +310,7 @@ export function EcranCheckin({ evenementId, titre }: { evenementId: string; titr
       {erreurCamera && <p className="text-sm text-[#fcd9a8]">{erreurCamera}</p>}
 
       {retour && (
-        <div role="status" aria-live="assertive" className={`rounded-[20px] border-l-[6px] bg-white p-4 text-[#161519] ${couleurRetour[retour.ton]}`}>
+        <div role={retour.ton === "erreur" ? "alert" : "status"} className={`rounded-[20px] border-l-[6px] bg-white p-4 text-[#161519] ${couleurRetour[retour.ton]}`}>
           <b className="block">{retour.titre}</b>
           {retour.detail && <span className="font-mono text-xs uppercase text-[#626262]">{retour.detail}</span>}
         </div>
@@ -355,7 +363,7 @@ export function EcranCheckin({ evenementId, titre }: { evenementId: string; titr
         <p className="mt-2 text-xs text-white/70">
           Nombre limité par événement. Si possible, la personne crée elle-même son passeport sur son téléphone : c&apos;est plus fiable.
         </p>
-        <form action={envoyerExpress} className="mt-3 grid gap-2">
+        <form onSubmit={envoyerExpress} className="mt-3 grid gap-2" noValidate>
           <input name="nom" placeholder="Nom complet" aria-label="Nom complet" className="min-h-11 rounded-xl bg-white px-3 text-[#161519]" />
           <input name="email" type="email" placeholder="Email" aria-label="Email" className="min-h-11 rounded-xl bg-white px-3 text-[#161519]" />
           <input name="telephone" type="tel" inputMode="tel" placeholder="+228 90 00 00 00" aria-label="Téléphone" className="min-h-11 rounded-xl bg-white px-3 text-[#161519]" />

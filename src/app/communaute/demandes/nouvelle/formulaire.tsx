@@ -6,6 +6,7 @@ import { CollerMessage } from "@/components/coller-message";
 import type { ChampsAffiche } from "@/lib/ia/champs-affiche";
 import { BoutonPilule, Champ, ChoixThemes, MessageErreur, ZoneTexte } from "@/components/ui";
 import { creerDemande, creneauxPris, envoyerAffiche, lireMessage, type EtatDemande } from "../actions";
+import { sansReinitialiser } from "@/components/envoi-formulaire";
 
 type Option = { id: string; libelle: string };
 type SalleOption = { id: string; nom: string; capacite: number; equipements: string[] };
@@ -88,7 +89,7 @@ export function FormulaireDemande({
   }
 
   return (
-    <form ref={formulaire} action={action} className="grid gap-4" noValidate>
+    <form ref={formulaire} onSubmit={sansReinitialiser(action)} className="grid gap-4" noValidate>
       {etat.message && <MessageErreur>{etat.message}</MessageErreur>}
 
       {affiches.stockage && (

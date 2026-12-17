@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { BoutonPilule, Champ, ChoixThemes, MessageErreur, MessageSucces, ZoneTexte } from "@/components/ui";
 import { candidater, type EtatCandidature } from "./actions";
+import { sansReinitialiser } from "@/components/envoi-formulaire";
 
 const etatInitial: EtatCandidature = {};
 const RESEAUX_FORM = ["linkedin", "facebook", "x", "instagram", "github", "whatsapp"];
@@ -31,7 +32,7 @@ export function FormulaireCandidature({ themes }: { themes: readonly string[] })
   }
 
   return (
-    <form action={action} className="grid gap-5" noValidate>
+    <form onSubmit={sansReinitialiser(action)} className="grid gap-5" noValidate>
       {etat.message && <MessageErreur>{etat.message}</MessageErreur>}
       {/* Champ piège pour les robots : invisible et ignoré par les lecteurs d'écran. */}
       <div aria-hidden className="absolute -left-[9999px] h-0 overflow-hidden">

@@ -3,18 +3,25 @@
 import { useActionState } from "react";
 import { BoutonPilule, Champ, MessageErreur } from "@/components/ui";
 import { enregistrerSalle, type EtatSalle } from "./actions";
+import { sansReinitialiser, useViderApresSucces } from "@/components/envoi-formulaire";
 
 type Salle = { id: string; nom: string; capacite: number; equipements: string[]; description: string | null };
 
 export function FormulaireSalle({ salle }: { salle?: Salle }) {
   const [etat, action, enCours] = useActionState(enregistrerSalle, {} as EtatSalle);
+  const ajout = useViderApresSucces(salle ? {} : etat);
   return (
-    <form action={action} className="grid gap-3">
+    <form ref={ajout} onSubmit={sansReinitialiser(action)} className="grid gap-3">
       {salle && <input type="hidden" name="id" value={salle.id} />}
       {etat.message && <MessageErreur>{etat.message}</MessageErreur>}
       {etat.ok && !salle && (
         <p role="status" className="rounded-xl bg-ift-doux px-3.5 py-2.5 text-sm font-semibold">
           Salle ajoutée.
+        </p>
+      )}
+      {etat.ok && salle && (
+        <p role="status" className="rounded-xl bg-ift-doux px-3.5 py-2.5 text-sm font-semibold">
+          Modifications enregistrées.
         </p>
       )}
       <div className="grid gap-3 sm:grid-cols-[1fr_130px]">

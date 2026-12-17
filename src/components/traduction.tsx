@@ -2,6 +2,7 @@
 
 import { useActionState, useRef, useState } from "react";
 import { enregistrerTraduction, proposerTraduction, type CibleTraduction, type EtatTraduction } from "@/app/communaute/traduction-actions";
+import { sansReinitialiser } from "@/components/envoi-formulaire";
 
 // Bloc « Version anglaise » : l'IA propose, la personne relit, corrige et enregistre (ou laisse vide).
 export function Traduction({ cible, id, titreEn, texteEn, avecTitre = false, ia }: { cible: CibleTraduction; id: string; titreEn?: string | null; texteEn?: string | null; avecTitre?: boolean; ia: boolean }) {
@@ -33,7 +34,7 @@ export function Traduction({ cible, id, titreEn, texteEn, avecTitre = false, ia 
       <summary className="cursor-pointer font-semibold">
         Version anglaise {texteEn ? <span className="etiquette">publiée</span> : <span className="etiquette">facultative</span>}
       </summary>
-      <form ref={formulaire} action={action} className="mt-3 grid gap-3" lang="en">
+      <form ref={formulaire} onSubmit={sansReinitialiser(action)} className="mt-3 grid gap-3" lang="en">
         <input type="hidden" name="cible" value={cible} />
         <input type="hidden" name="id" value={id} />
         {avecTitre && (

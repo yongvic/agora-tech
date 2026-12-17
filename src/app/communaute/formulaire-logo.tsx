@@ -4,6 +4,7 @@ import { startTransition, useActionState, useState } from "react";
 import { compresser } from "@/components/choix-affiche";
 import { Monogramme } from "@/components/ui";
 import { changerLogo, type EtatLogo } from "./actions";
+import { sansReinitialiser } from "@/components/envoi-formulaire";
 
 // Logo carré, réduit à 512 px dans le navigateur avant l'envoi.
 export function FormulaireLogo({ communauteId, initiales, logo, actif }: { communauteId: string; initiales: string; logo: string | null; actif: boolean }) {
@@ -30,7 +31,7 @@ export function FormulaireLogo({ communauteId, initiales, logo, actif }: { commu
 
   if (!actif) return <p className="text-sm text-encre-2">L&apos;envoi de logo sera disponible quand le stockage de fichiers sera activé.</p>;
   return (
-    <form action={action} className="flex flex-wrap items-center gap-3">
+    <form onSubmit={sansReinitialiser(action)} className="flex flex-wrap items-center gap-3">
       <input type="hidden" name="communauteId" value={communauteId} />
       <Monogramme texte={initiales} logo={apercu ?? logo} />
       <label className="bouton-secondaire min-h-11 cursor-pointer rounded-full px-4 text-sm font-bold">

@@ -4,6 +4,7 @@ import { startTransition, useActionState, useEffect, useRef, useState } from "re
 import type { LectureConvention } from "@/lib/ia/convention";
 import { BoutonPilule, Champ, MessageErreur, MessageSucces } from "@/components/ui";
 import { creerConvention, envoyerDocumentConvention, joindreDocument, prolongerConvention, type EtatConvention } from "./actions";
+import { sansReinitialiser } from "@/components/envoi-formulaire";
 
 const INDICATEURS: [string, string][] = [
   ["", "Pas de mesure automatique"],
@@ -202,7 +203,7 @@ export function FormulaireConvention({ communautes }: { communautes: { id: strin
 export function FormulaireProlonger({ numero, minimum }: { numero: number; minimum: string }) {
   const [etat, action, enCours] = useActionState(prolongerConvention, {} as EtatConvention);
   return (
-    <form action={action} className="grid gap-3">
+    <form onSubmit={sansReinitialiser(action)} className="grid gap-3">
       <input type="hidden" name="numero" value={numero} />
       <Champ label="Nouvelle échéance" name="dateEcheance" type="date" min={minimum} erreur={etat.erreurs?.dateEcheance} />
       {etat.message && !etat.erreurs && <MessageSucces>{etat.message}</MessageSucces>}
@@ -216,7 +217,7 @@ export function FormulaireProlonger({ numero, minimum }: { numero: number; minim
 export function FormulaireDocument({ numero, aDocument }: { numero: number; aDocument: boolean }) {
   const [etat, action, enCours] = useActionState(joindreDocument, {} as EtatConvention);
   return (
-    <form action={action} className="grid gap-2">
+    <form onSubmit={sansReinitialiser(action)} className="grid gap-2">
       <input type="hidden" name="numero" value={numero} />
       {etat.message && <MessageErreur>{etat.message}</MessageErreur>}
       <label htmlFor="document-convention" className="libelle">{aDocument ? "Remplacer le PDF signé" : "Joindre le PDF signé"}</label>

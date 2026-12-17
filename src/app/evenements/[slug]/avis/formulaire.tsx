@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { BoutonPilule, MessageErreur, ZoneTexte } from "@/components/ui";
 import { donnerAvis, type EtatAvis } from "./actions";
+import { sansReinitialiser } from "@/components/envoi-formulaire";
 
 type Valeurs = {
   note?: number | null;
@@ -43,7 +44,7 @@ function Notes({ nom, legende, valeur, requis }: { nom: string; legende: string;
 export function FormulaireAvis({ evenementId, valeurs, criteres }: { evenementId: string; valeurs: Valeurs; criteres: Record<string, string> }) {
   const [etat, action, enCours] = useActionState(donnerAvis, {} as EtatAvis);
   return (
-    <form action={action} className="grid gap-5">
+    <form onSubmit={sansReinitialiser(action)} className="grid gap-5">
       <input type="hidden" name="evenementId" value={evenementId} />
       {etat.message && <MessageErreur>{etat.message}</MessageErreur>}
       <Notes nom="note" legende="Note globale" valeur={valeurs.note} requis />

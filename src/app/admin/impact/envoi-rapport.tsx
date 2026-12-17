@@ -2,13 +2,14 @@
 
 import { useActionState } from "react";
 import { envoyerRapportParEmail, type EtatEnvoiRapport } from "./actions";
+import { sansReinitialiser } from "@/components/envoi-formulaire";
 
 export function EnvoiRapport({ annee }: { annee: number }) {
   const [etat, action, enCours] = useActionState(envoyerRapportParEmail, {} as EtatEnvoiRapport);
   return (
     <details className="mt-3 rounded-carte bg-surface p-4 shadow-carte">
       <summary className="cursor-pointer font-semibold">Envoyer le rapport {annee} par email</summary>
-      <form action={action} className="mt-3 grid gap-3">
+      <form onSubmit={sansReinitialiser(action)} className="mt-3 grid gap-3">
         <input type="hidden" name="annee" value={annee} />
         <label className="grid gap-1.5">
           <span className="libelle">Destinataires (5 au maximum, séparés par des virgules)</span>
