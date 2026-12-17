@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   description: "Les prochains événements des communautés tech à l'Institut français du Togo.",
 };
 
-// P-02 Agenda : vue liste des événements à venir, ou calendrier du mois (?vue=mois).
+// P-02 Agenda : vue liste (frise par jour) des événements à venir, ou calendrier du mois (?vue=mois).
 export default function Agenda(props: PageProps<"/agenda">) {
   return (
     <>
@@ -26,29 +26,59 @@ export default function Agenda(props: PageProps<"/agenda">) {
   );
 }
 
+function IconeVue({ d }: { d: string }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden className="size-4 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]">
+      <path d={d} />
+    </svg>
+  );
+}
+
 async function Vue({ searchParams }: { searchParams: PageProps<"/agenda">["searchParams"] }) {
   const sp = await searchParams;
   const mois = sp.vue === "mois";
-  const onglet = (actif: boolean) => `inline-flex min-h-11 items-center rounded-full px-4 text-sm font-bold ${actif ? "bg-bloc text-sur-bloc" : "border-[1.5px] border-trait"}`;
+  const onglet = (actif: boolean) =>
+    "inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full px-5 text-sm font-bold motion-safe:transition-colors sm:flex-none " +
+    (actif ? "bg-white text-bloc shadow-carte" : "text-white hover:bg-white/10");
   return (
     <>
-      {/* Titre et choix de vue sur une seule ligne : la liste commence plus haut sur téléphone. */}
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="titre text-4xl sm:text-5xl">
-          L&apos;<em>agenda</em>
-        </h1>
-        <nav aria-label="Affichage de l'agenda" className="flex gap-1.5">
-          <Link href="/agenda" className={onglet(!mois)} aria-current={!mois ? "page" : undefined}>
-            Liste
-          </Link>
-          <Link href="/agenda?vue=mois" className={onglet(mois)} aria-current={mois ? "page" : undefined}>
-            Mois
-          </Link>
-        </nav>
-        <a href="/agenda.ics" className="w-full text-sm font-bold text-lien sm:w-auto" title="À ajouter comme agenda par URL dans Google Agenda, Outlook ou ton téléphone">
-          S&apos;abonner à l&apos;agenda (iCal)
-        </a>
-      </div>
+      {/* En-tête : titre, accroche, choix de vue et abonnement iCal, sur le bleu nuit IFT. */}
+      <header className="relative mb-8 overflow-hidden rounded-[28px] bg-bloc px-5 py-7 text-white sm:px-9 sm:py-9">
+        <span aria-hidden className="pointer-events-none absolute -right-16 -top-24 size-64 rounded-full border-[28px] border-ift opacity-60" />
+        <span aria-hidden className="pointer-events-none absolute right-24 bottom-[-3.5rem] size-28 rounded-full bg-soleil opacity-90 max-sm:hidden" />
+        <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <div className="max-w-xl">
+            <p className="flex items-center gap-3 text-[13px] font-bold tracking-[0.1em] text-soleil uppercase">
+              <span aria-hidden className="h-0.5 w-8 bg-current" />
+              Institut français du Togo
+            </p>
+            <h1 className="titre mt-3 text-5xl sm:text-6xl">
+              L&apos;<em>agenda</em>
+            </h1>
+            <p className="mt-3 text-white/85">Ateliers, meetups, conférences et hackathons des communautés tech de Lomé. Inscription gratuite, QR d&apos;entrée dans ton passeport.</p>
+          </div>
+          <div className="flex flex-col gap-3 sm:items-end">
+            <nav aria-label="Affichage de l'agenda" className="flex w-full gap-1 rounded-full bg-white/10 p-1 sm:w-auto">
+              <Link href="/agenda" className={onglet(!mois)} aria-current={!mois ? "page" : undefined}>
+                <IconeVue d="M8 6h13M8 12h13M8 18h13M3.5 6h.5M3.5 12h.5M3.5 18h.5" />
+                Liste
+              </Link>
+              <Link href="/agenda?vue=mois" className={onglet(mois)} aria-current={mois ? "page" : undefined}>
+                <IconeVue d="M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM7 3v4m10-4v4M3 10h18" />
+                Mois
+              </Link>
+            </nav>
+            <a
+              href="/agenda.ics"
+              className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-white underline-offset-4 hover:underline"
+              title="À ajouter comme agenda par URL dans Google Agenda, Outlook ou ton téléphone"
+            >
+              <IconeVue d="M12 4v11m-5-5 5 5 5-5M5 20h14" />
+              S&apos;abonner à l&apos;agenda (iCal)
+            </a>
+          </div>
+        </div>
+      </header>
       {mois ? (
         <CalendrierMois mois={typeof sp.mois === "string" ? sp.mois : undefined} />
       ) : (

@@ -12,6 +12,7 @@ import { EntetePublic, PiedDePage } from "@/components/entete-public";
 import { Carte, Monogramme } from "@/components/ui";
 import { communautePublique, galerieCommunaute, initiales, prochesDe, RESEAUX, type Reseaux } from "@/lib/communautes";
 import { accentCommunaute } from "@/lib/identite-communaute";
+import { communauteTerrain, logoCommunaute, photoCommunaute } from "@/lib/terrain";
 import { estConventionnee } from "@/lib/animation";
 import { ActionAdhesion } from "./adhesion-form";
 import { db } from "@/lib/db";
@@ -84,7 +85,7 @@ async function Vitrine({ params, searchParams }: PageProps<"/communautes/[slug]"
       <div className="mx-auto w-full max-w-5xl px-5 sm:px-10">
         <div className="relative flex flex-wrap items-end justify-between gap-2">
           <div className="-mt-10 w-fit rounded-[26px] border-4 border-fond bg-surface">
-            <Monogramme texte={initiales(c.nom)} taille="lg" logo={c.logo} />
+            <Monogramme texte={initiales(c.nom)} taille="lg" logo={logoCommunaute(c)} />
           </div>
           <Link href="/communautes" className="inline-flex min-h-11 items-center text-sm font-bold text-lien">← Toutes les communautés</Link>
         </div>
@@ -113,6 +114,7 @@ async function Vitrine({ params, searchParams }: PageProps<"/communautes/[slug]"
               <p className="mt-3 whitespace-pre-line leading-relaxed">{c.description}</p>
               {c.descriptionEn && <EnAnglais texte={c.descriptionEn} />}
             </section>
+            <SurLeTerrain slug={c.slug} nom={c.nom} accent={accent} />
             <section aria-labelledby="titre-avenir">
               <h2 id="titre-avenir" className="titre text-xl">Prochains <em>rendez-vous</em></h2>
               <div className="mt-3">
@@ -217,7 +219,7 @@ async function Vitrine({ params, searchParams }: PageProps<"/communautes/[slug]"
               {proches.map(p => (
                 <li key={p.slug}>
                   <Link href={`/communautes/${p.slug}`} className="flex h-full items-center gap-3 rounded-carte border-s-4 bg-surface p-3 shadow-carte hover:text-lien" style={{ borderColor: accentCommunaute(p.couleurAccent) }}>
-                    <Monogramme texte={initiales(p.nom)} logo={p.logo} />
+                    <Monogramme texte={initiales(p.nom)} logo={logoCommunaute(p)} />
                     <span><b className="block">{p.nom}</b><span className="text-sm text-encre-2">{p.themes.join(" · ")}</span></span>
                   </Link>
                 </li>
@@ -233,4 +235,35 @@ async function Vitrine({ params, searchParams }: PageProps<"/communautes/[slug]"
 async function NombreMembres({ communauteId }: { communauteId: string }) {
   const n = await db.membreCommunaute.count({ where: { communauteId, statut: "membre" } });
   return <Carte className="p-4"><b className="block font-titre text-3xl font-extrabold">{n}</b><span className="text-xs font-semibold text-encre-2">{n === 1 ? "membre" : "membres"} sur Agora Tech</span></Carte>;
+}
+
+// Temps forts réels de la communauté, repérés sur ses canaux officiels (src/lib/terrain.ts).
+function SurLeTerrain({ slug, nom, accent }: { slug: string; nom: string; accent: string }) {
+  const terrain = communauteTerrain({ slug, nom });
+  if (!terrain) return null;
+  const photo = photoCommunaute(terrain.slug);
+  return (
+    <section aria-labelledby="titre-terrain" className="overflow-hidden rounded-carte bg-surface shadow-carte">
+      {photo && (
+        <figure className={`relative aspect-[16/7] ${photo.visuel ? "bg-[#161519]" : "bg-bloc"}`}>
+          <Image src={photo.src} alt={photo.alt} fill sizes="(min-width: 1024px) 40rem, 100vw" className={photo.visuel ? "object-contain" : "object-cover"} />
+          <figcaption className="absolute bottom-2 right-2 rounded-full bg-black/60 px-2.5 py-1 text-[11px] text-white">
+            Photo : <a href={photo.source} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">{photo.credit}</a>
+          </figcaption>
+        </figure>
+      )}
+      <div className="p-5">
+        <h2 id="titre-terrain" className="titre text-xl">Sur le <em>terrain</em></h2>
+        <ol className="mt-3 grid gap-2 border-s-2 ps-3" style={{ borderColor: accent }}>
+          {terrain.tempsForts.map((t) => (
+            <li key={t.titre}>
+              <span className="etiquette">{t.dateLibelle} · {t.lieu}</span>
+              <a href={t.source} target="_blank" rel="noopener noreferrer" className="block font-titre text-base font-bold uppercase hover:text-lien">{t.titre} <span aria-hidden>↗</span></a>
+            </li>
+          ))}
+        </ol>
+        <p className="mt-3 text-xs text-encre-2">Rendez-vous publiés par la communauté sur ses propres canaux, hors réservation Agora Tech.</p>
+      </div>
+    </section>
+  );
 }

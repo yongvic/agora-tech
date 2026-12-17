@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Monogramme } from "@/components/ui";
 import { accentCommunaute } from "@/lib/identite-communaute";
+import { logoCommunaute } from "@/lib/terrain";
 
 type CommunauteCarte = {
   slug: string; nom: string; description: string; themes: string[]; logo?: string | null; couleurAccent?: string | null;
@@ -25,7 +26,7 @@ export function CarteCommunaute({ c, grande = false }: { c: CommunauteCarte; gra
         <span className="absolute bottom-2 left-8 size-16 rounded-full opacity-50" style={{ backgroundColor: accent }} />
       </div>
       <div className="relative flex flex-1 flex-col p-5 pt-8">
-        <div className="absolute -top-7 left-5 rounded-2xl border-4 border-surface" aria-hidden><Monogramme texte={initiales(c.nom)} logo={c.logo} /></div>
+        <div className="absolute -top-7 left-5 rounded-2xl border-4 border-surface" aria-hidden><Monogramme texte={initiales(c.nom)} logo={logoCommunaute(c)} /></div>
         <p className="etiquette">{c.themes.join(" · ")}</p>
         <h3 className={`mt-2 break-words font-titre font-extrabold uppercase leading-none ${grande ? "text-4xl" : "text-2xl"}`}><Link href={href} className="hover:text-lien hover:underline">{c.nom}</Link></h3>
         <p className="mt-3 line-clamp-2 text-sm text-encre-2">{c.description}</p>
