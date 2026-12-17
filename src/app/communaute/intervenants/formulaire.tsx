@@ -9,7 +9,7 @@ export function FormulaireIntervenant({ communautes, admin }: { communautes: { i
   const [etat, action, enCours] = useActionState(creerIntervenant, {} as EtatIntervenant);
   const e = etat.erreurs ?? {};
   return (
-    <form onSubmit={sansReinitialiser(action)} className="grid gap-3" noValidate key={etat.ok ? etat.message : "form"}>
+    <form action={action} onSubmit={sansReinitialiser(action)} className="grid gap-3" noValidate key={etat.ok ? etat.message : "form"}>
       {etat.message && !etat.ok && <MessageErreur>{etat.message}</MessageErreur>}
       {etat.ok && (
         <div role="status" className="rounded-xl bg-ift-doux px-3.5 py-2.5 text-sm font-semibold">

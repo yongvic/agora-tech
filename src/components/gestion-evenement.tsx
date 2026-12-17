@@ -4,7 +4,7 @@ import { useActionState, useRef, useTransition } from "react";
 import { compresser } from "@/components/choix-affiche";
 import { changerAfficheAction, envoyerMessageAction, modifierEvenementAction, type EtatGestion } from "@/app/communaute/gestion-actions";
 import { BoutonPilule, Champ, ChoixThemes, MessageErreur, ZoneTexte } from "@/components/ui";
-import { sansReinitialiser } from "@/components/envoi-formulaire";
+import { sansReinitialiser, useViderApresSucces } from "@/components/envoi-formulaire";
 
 type Evenement = { id: string; affiche: string | null; titre: string; description: string; format: string; themes: string[]; capacite: number; debut: string; fin: string };
 
@@ -75,12 +75,14 @@ function AfficheEvenement({ evenement: e }: { evenement: Evenement }) {
 export function GestionEvenement({ evenement: e, admin, formats, themes }: { evenement: Evenement; admin: boolean; formats: readonly string[]; themes: readonly string[] }) {
   const [etatModif, actionModif, enCoursModif] = useActionState(modifierEvenementAction, {} as EtatGestion);
   const [etatMessage, actionMessage, enCoursMessage] = useActionState(envoyerMessageAction, {} as EtatGestion);
+  // Message parti : le formulaire se vide, un second clic ne renvoie pas le même email.
+  const formulaireMessage = useViderApresSucces(etatMessage);
   return (
     <div className="mt-3 grid gap-3">
       <AfficheEvenement evenement={e} />
       <details className="rounded-2xl border-[1.5px] border-trait px-4 py-3">
         <summary className="cursor-pointer text-sm font-bold">Modifier l&apos;événement</summary>
-        <form onSubmit={sansReinitialiser(actionModif)} className="mt-3 grid gap-3">
+        <form action={actionModif} onSubmit={sansReinitialiser(actionModif)} className="mt-3 grid gap-3">
           <input type="hidden" name="evenementId" value={e.id} />
           <Retour etat={etatModif} />
           <Champ label="Titre" name="titre" defaultValue={e.titre} required maxLength={120} erreur={etatModif.erreurs?.titre} />
@@ -119,7 +121,7 @@ export function GestionEvenement({ evenement: e, admin, formats, themes }: { eve
 
       <details className="rounded-2xl border-[1.5px] border-trait px-4 py-3">
         <summary className="cursor-pointer text-sm font-bold">Écrire aux inscrits</summary>
-        <form onSubmit={sansReinitialiser(actionMessage)} className="mt-3 grid gap-3">
+        <form ref={formulaireMessage} action={actionMessage} onSubmit={sansReinitialiser(actionMessage)} className="mt-3 grid gap-3">
           <input type="hidden" name="evenementId" value={e.id} />
           <Retour etat={etatMessage} />
           <Champ label="Objet" name="sujet" required maxLength={120} placeholder="Changement de salle" erreur={etatMessage.erreurs?.sujet} />

@@ -16,7 +16,7 @@ export function BandeauVerification({ email }: { email: string }) {
       {etat.ok ? (
         <p className="mt-2 font-semibold">Lien envoyé. Pense à vérifier tes courriers indésirables.</p>
       ) : (
-        <form onSubmit={sansReinitialiser(action)} className="mt-2">
+        <form action={action} onSubmit={sansReinitialiser(action)} className="mt-2">
           {etat.message && <p className="mb-2 font-semibold text-danger">{etat.message}</p>}
           <button type="submit" disabled={enCours} className="min-h-11 rounded-full bg-bloc px-4 font-bold text-sur-bloc disabled:opacity-60">
             {enCours ? "Envoi…" : "Recevoir le lien de confirmation"}

@@ -34,7 +34,7 @@ export function Traduction({ cible, id, titreEn, texteEn, avecTitre = false, ia 
       <summary className="cursor-pointer font-semibold">
         Version anglaise {texteEn ? <span className="etiquette">publiée</span> : <span className="etiquette">facultative</span>}
       </summary>
-      <form ref={formulaire} onSubmit={sansReinitialiser(action)} className="mt-3 grid gap-3" lang="en">
+      <form ref={formulaire} action={action} onSubmit={sansReinitialiser(action)} className="mt-3 grid gap-3" lang="en">
         <input type="hidden" name="cible" value={cible} />
         <input type="hidden" name="id" value={id} />
         {avecTitre && (

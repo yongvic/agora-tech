@@ -9,7 +9,7 @@ const EXEMPLES = ["Combien de femmes sont venues cette année ?", "Quelle commun
 export function QuestionImpact() {
   const [etat, action, enCours] = useActionState(poserQuestionImpact, {} as EtatQuestion);
   return (
-    <form onSubmit={sansReinitialiser(action)} className="mt-6 grid gap-3 rounded-carte bg-surface p-5 shadow-carte">
+    <form action={action} onSubmit={sansReinitialiser(action)} className="mt-6 grid gap-3 rounded-carte bg-surface p-5 shadow-carte">
       <label htmlFor="question-impact" className="font-semibold">Poser une question sur les chiffres</label>
       <div className="flex flex-wrap gap-2">
         <input

@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 import { avecIntroIA, envoyerLettre } from "@/lib/canaux/lettre";
 import { db } from "@/lib/db";
@@ -37,7 +38,8 @@ export async function traiterLettre(_e: EtatLettre, formData: FormData): Promise
   if (intention === "envoyer") {
     const n = await envoyerLettre(r.data.id, user.id);
     revalidatePath("/admin/lettre");
-    return { ok: true, message: `Lettre envoyée à ${n} abonné${n > 1 ? "s" : ""}.` };
+    // Le brouillon disparaît de la page une fois envoyé : la confirmation passe par l'adresse.
+    redirect(`/admin/lettre?envoyee=${n}`);
   }
   revalidatePath("/admin/lettre");
   return { ok: true, message: "Brouillon enregistré." };

@@ -32,7 +32,7 @@ export function FormulaireCandidature({ themes }: { themes: readonly string[] })
   }
 
   return (
-    <form onSubmit={sansReinitialiser(action)} className="grid gap-5" noValidate>
+    <form action={action} onSubmit={sansReinitialiser(action)} className="grid gap-5" noValidate>
       {etat.message && <MessageErreur>{etat.message}</MessageErreur>}
       {/* Champ piège pour les robots : invisible et ignoré par les lecteurs d'écran. */}
       <div aria-hidden className="absolute -left-[9999px] h-0 overflow-hidden">

@@ -18,7 +18,7 @@ const etatInitial: EtatVitrine = {};
 export function FormulaireVitrine({ c, themes }: { c: Vitrine; themes: readonly string[] }) {
   const [etat, action, enCours] = useActionState(mettreAJourVitrine, etatInitial);
   return (
-    <form onSubmit={sansReinitialiser(action)} className="grid gap-4" noValidate>
+    <form action={action} onSubmit={sansReinitialiser(action)} className="grid gap-4" noValidate>
       <input type="hidden" name="communauteId" value={c.id} />
       {etat.message && <MessageErreur>{etat.message}</MessageErreur>}
       {etat.ok && (

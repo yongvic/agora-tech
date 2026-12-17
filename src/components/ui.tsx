@@ -104,7 +104,7 @@ export function Champ({
         {...props}
         aria-invalid={erreur ? true : undefined}
         aria-describedby={erreur ? `${id}-erreur` : aide ? `${id}-aide` : undefined}
-        className="min-h-12 rounded-xl border-[1.5px] border-trait bg-surface px-3.5 text-[15px] outline-none focus:border-ift aria-invalid:border-danger"
+        className="min-h-12 rounded-xl border-[1.5px] border-trait bg-surface px-3.5 text-[15px] focus:border-ift aria-invalid:border-danger"
       />
       {aide && !erreur && (
         <p id={`${id}-aide`} className="text-xs text-encre-2">
@@ -146,7 +146,7 @@ export function ZoneTexte({
         {...props}
         aria-invalid={erreur ? true : undefined}
         aria-describedby={erreur ? `${id}-erreur` : aide ? `${id}-aide` : undefined}
-        className="rounded-xl border-[1.5px] border-trait bg-surface px-3.5 py-3 text-[15px] outline-none focus:border-ift aria-invalid:border-danger"
+        className="rounded-xl border-[1.5px] border-trait bg-surface px-3.5 py-3 text-[15px] focus:border-ift aria-invalid:border-danger"
       />
       {aide && !erreur && (
         <p id={`${id}-aide`} className="text-xs text-encre-2">

@@ -8,7 +8,7 @@ import { sansReinitialiser } from "@/components/envoi-formulaire";
 export function BoutonInscription({ evenementId, complet }: { evenementId: string; complet: boolean }) {
   const [etat, action, enCours] = useActionState(sInscrire, {} as EtatInscription);
   return (
-    <form onSubmit={sansReinitialiser(action)} className="grid gap-2">
+    <form action={action} onSubmit={sansReinitialiser(action)} className="grid gap-2">
       <input type="hidden" name="evenementId" value={evenementId} />
       {etat.message && <MessageErreur>{etat.message}</MessageErreur>}
       <BoutonPilule type="submit" disabled={enCours} className="w-full">
@@ -23,7 +23,7 @@ export function BoutonDesinscription({ evenementId, libelle }: { evenementId: st
   return (
     <details open={Boolean(etat.message) || undefined}>
       <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-bold text-encre-2 underline-offset-4 hover:underline">{libelle}</summary>
-      <form onSubmit={sansReinitialiser(action)} className="mt-2 grid justify-items-start gap-2">
+      <form action={action} onSubmit={sansReinitialiser(action)} className="mt-2 grid justify-items-start gap-2">
         <input type="hidden" name="evenementId" value={evenementId} />
         {etat.message && <MessageErreur>{etat.message}</MessageErreur>}
         <p className="text-sm text-encre-2">Tu pourras te réinscrire ensuite seulement s&apos;il reste de la place.</p>

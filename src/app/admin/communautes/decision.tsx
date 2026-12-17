@@ -9,7 +9,7 @@ import { sansReinitialiser } from "@/components/envoi-formulaire";
 export function FormulaireDecision({ children, className = "" }: { children: ReactNode; className?: string }) {
   const [etat, action] = useActionState(decider, {} as EtatDecisionCommunaute);
   return (
-    <form onSubmit={sansReinitialiser(action)} className={className}>
+    <form action={action} onSubmit={sansReinitialiser(action)} className={className}>
       {etat.message && (
         <div className="mb-2">
           <MessageErreur>{etat.message}</MessageErreur>

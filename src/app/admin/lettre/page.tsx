@@ -22,7 +22,7 @@ async function preparer() {
   revalidatePath("/admin/lettre");
 }
 
-export default function PageLettre() {
+export default function PageLettre({ searchParams }: { searchParams: Promise<{ envoyee?: string }> }) {
   return (
     <>
       <p className="etiquette">Animation</p>
@@ -34,14 +34,15 @@ export default function PageLettre() {
         corrige, puis envoie : seules les personnes abonnées dans leur passeport la reçoivent.
       </p>
       <Suspense fallback={<div className="mt-6"><Chargement /></div>}>
-        <Contenu />
+        <Contenu searchParams={searchParams} />
       </Suspense>
     </>
   );
 }
 
-async function Contenu() {
+async function Contenu({ searchParams }: { searchParams: Promise<{ envoyee?: string }> }) {
   await exigerRole("admin_ift");
+  const envoyee = (await searchParams).envoyee;
   const [lettres, abonnes] = await Promise.all([
     db.lettreInfo.findMany({ orderBy: { semaine: "desc" }, take: 12 }),
     db.user.count({ where: { lettreInfo: true, emailVerified: true } }),
@@ -50,6 +51,11 @@ async function Contenu() {
 
   return (
     <>
+      {envoyee !== undefined && /^\d+$/.test(envoyee) && (
+        <p role="status" className="mt-6 rounded-xl bg-ift-doux px-3.5 py-2.5 text-sm font-semibold">
+          Lettre envoyée à {envoyee} abonné{Number(envoyee) > 1 ? "s" : ""}.
+        </p>
+      )}
       <div className="mt-6 flex flex-wrap items-center gap-3">
         <span className="etiquette">
           {abonnes} abonné{abonnes > 1 ? "s" : ""}

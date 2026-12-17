@@ -31,7 +31,7 @@ export function FormulaireLogo({ communauteId, initiales, logo, actif }: { commu
 
   if (!actif) return <p className="text-sm text-encre-2">L&apos;envoi de logo sera disponible quand le stockage de fichiers sera activé.</p>;
   return (
-    <form onSubmit={sansReinitialiser(action)} className="flex flex-wrap items-center gap-3">
+    <form action={action} onSubmit={sansReinitialiser(action)} className="flex flex-wrap items-center gap-3">
       <input type="hidden" name="communauteId" value={communauteId} />
       {/* Après un échec, l'aperçu local n'est plus montré : on revient au logo enregistré. */}
       <Monogramme texte={initiales} logo={(etat.message && !etat.ok ? null : apercu) ?? logo} />

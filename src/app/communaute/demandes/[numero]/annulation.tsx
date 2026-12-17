@@ -11,7 +11,7 @@ export function AnnulationResponsable({ numero }: { numero: number }) {
   return (
     <details className="mt-3 rounded-2xl border-[1.5px] border-trait px-4 py-3" open={Boolean(etat.message) || undefined}>
       <summary className="cursor-pointer text-sm font-bold text-danger">Annuler l&apos;événement</summary>
-      <form onSubmit={sansReinitialiser(action)} className="mt-2 grid gap-2">
+      <form action={action} onSubmit={sansReinitialiser(action)} className="mt-2 grid gap-2">
         <input type="hidden" name="numero" value={numero} />
         {etat.message && <MessageErreur>{etat.message}</MessageErreur>}
         <p className="text-xs text-encre-2">

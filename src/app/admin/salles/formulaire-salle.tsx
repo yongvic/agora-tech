@@ -11,7 +11,7 @@ export function FormulaireSalle({ salle }: { salle?: Salle }) {
   const [etat, action, enCours] = useActionState(enregistrerSalle, {} as EtatSalle);
   const ajout = useViderApresSucces(salle ? {} : etat);
   return (
-    <form ref={ajout} onSubmit={sansReinitialiser(action)} className="grid gap-3">
+    <form ref={ajout} action={action} onSubmit={sansReinitialiser(action)} className="grid gap-3">
       {salle && <input type="hidden" name="id" value={salle.id} />}
       {etat.message && <MessageErreur>{etat.message}</MessageErreur>}
       {etat.ok && !salle && (

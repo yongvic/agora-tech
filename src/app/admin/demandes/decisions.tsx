@@ -15,7 +15,7 @@ export function Decisions({ id, debutDefaut, finDefaut, conflit }: { id: string;
   // Chaque formulaire affiche son propre retour : un ancien message ne reste pas affiché après une autre action.
   return (
     <div className="grid gap-3">
-      <form onSubmit={sansReinitialiser(aValider)} className="grid gap-2">
+      <form action={aValider} onSubmit={sansReinitialiser(aValider)} className="grid gap-2">
         {eValider.message && <MessageErreur>{eValider.message}</MessageErreur>}
         <input type="hidden" name="id" value={id} />
         <button
@@ -30,7 +30,7 @@ export function Decisions({ id, debutDefaut, finDefaut, conflit }: { id: string;
 
       <details className="rounded-2xl border-[1.5px] border-trait px-4 py-3" open={conflit || undefined}>
         <summary className="cursor-pointer text-sm font-bold">Proposer un autre créneau</summary>
-        <form onSubmit={sansReinitialiser(aCreneau)} className="mt-3 grid gap-2">
+        <form action={aCreneau} onSubmit={sansReinitialiser(aCreneau)} className="mt-3 grid gap-2">
           <input type="hidden" name="id" value={id} />
           {eCreneau.message && <MessageErreur>{eCreneau.message}</MessageErreur>}
           <div className="grid gap-2 sm:grid-cols-2">
@@ -55,7 +55,7 @@ export function Decisions({ id, debutDefaut, finDefaut, conflit }: { id: string;
 
       <details className="rounded-2xl border-[1.5px] border-trait px-4 py-3">
         <summary className="cursor-pointer text-sm font-bold text-danger">Refuser avec motif</summary>
-        <form onSubmit={sansReinitialiser(aRefus)} className="mt-3 grid gap-2">
+        <form action={aRefus} onSubmit={sansReinitialiser(aRefus)} className="mt-3 grid gap-2">
           <input type="hidden" name="id" value={id} />
           {eRefus.message && <MessageErreur>{eRefus.message}</MessageErreur>}
           <label className="grid gap-1">
@@ -77,7 +77,7 @@ export function AnnulationAdmin({ id, commence }: { id: string; commence: boolea
   return (
     <details className="rounded-2xl border-[1.5px] border-trait px-4 py-3" open={Boolean(etat.message) || undefined}>
       <summary className="cursor-pointer text-sm font-bold text-danger">Annuler l&apos;événement</summary>
-      <form onSubmit={sansReinitialiser(action)} className="mt-2 grid gap-2">
+      <form action={action} onSubmit={sansReinitialiser(action)} className="mt-2 grid gap-2">
         <input type="hidden" name="id" value={id} />
         {etat.message && <MessageErreur>{etat.message}</MessageErreur>}
         <p className="text-xs text-encre-2">

@@ -21,7 +21,7 @@ function Retour({ etat, ok }: { etat: EtatApres; ok: string }) {
 export function FormulaireBilan({ evenementId, valeurs }: { evenementId: string; valeurs: { pointsForts?: string | null; difficultes?: string | null; besoins?: string | null } }) {
   const [etat, action, enCours] = useActionState(enregistrerBilan, {} as EtatApres);
   return (
-    <form onSubmit={sansReinitialiser(action)} className="grid gap-3">
+    <form action={action} onSubmit={sansReinitialiser(action)} className="grid gap-3">
       <input type="hidden" name="evenementId" value={evenementId} />
       <Retour etat={etat} ok="Bilan enregistré." />
       <ZoneTexte label="Ce qui a bien marché" name="pointsForts" rows={3} defaultValue={valeurs.pointsForts ?? ""} />
@@ -45,7 +45,7 @@ export function FormulaireCompteRendu({ evenementId, contenu, publie, ia }: { ev
     zone.focus();
   }
   return (
-    <form ref={formulaire} onSubmit={sansReinitialiser(action)} className="grid gap-3">
+    <form ref={formulaire} action={action} onSubmit={sansReinitialiser(action)} className="grid gap-3">
       <input type="hidden" name="evenementId" value={evenementId} />
       <Retour etat={etat} ok="Compte rendu enregistré." />
       {ia && <AideRedaction evenementId={evenementId} onTexte={poserTexte} />}
@@ -72,7 +72,7 @@ export function FormulaireMedia({ evenementId, types }: { evenementId: string; t
   const [etat, action, enCours] = useActionState(ajouterMedia, {} as EtatApres);
   const formulaire = useViderApresSucces(etat);
   return (
-    <form ref={formulaire} onSubmit={sansReinitialiser(action)} className="grid gap-3">
+    <form ref={formulaire} action={action} onSubmit={sansReinitialiser(action)} className="grid gap-3">
       <input type="hidden" name="evenementId" value={evenementId} />
       <Retour etat={etat} ok="Lien ajouté." />
       <div className="grid gap-3 sm:grid-cols-[160px_1fr]">
@@ -121,7 +121,7 @@ export function FormulaireEmargement({ evenementId }: { evenementId: string }) {
       </label>
       {r && !r.ok && <MessageErreur>{r.message}</MessageErreur>}
       {r?.ok && (
-        <form onSubmit={sansReinitialiser(action)} className="grid gap-3">
+        <form action={action} onSubmit={sansReinitialiser(action)} className="grid gap-3">
           <input type="hidden" name="evenementId" value={evenementId} />
           <Retour etat={etat} ok="Présences ajoutées." />
           <p className="text-sm text-encre-2">

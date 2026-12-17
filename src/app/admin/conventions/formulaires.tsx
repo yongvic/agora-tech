@@ -203,7 +203,7 @@ export function FormulaireConvention({ communautes }: { communautes: { id: strin
 export function FormulaireProlonger({ numero, minimum }: { numero: number; minimum: string }) {
   const [etat, action, enCours] = useActionState(prolongerConvention, {} as EtatConvention);
   return (
-    <form onSubmit={sansReinitialiser(action)} className="grid gap-3">
+    <form action={action} onSubmit={sansReinitialiser(action)} className="grid gap-3">
       <input type="hidden" name="numero" value={numero} />
       <Champ label="Nouvelle échéance" name="dateEcheance" type="date" min={minimum} erreur={etat.erreurs?.dateEcheance} />
       {etat.message && (etat.ok ? <MessageSucces>{etat.message}</MessageSucces> : <MessageErreur>{etat.message}</MessageErreur>)}
@@ -217,7 +217,7 @@ export function FormulaireProlonger({ numero, minimum }: { numero: number; minim
 export function FormulaireDocument({ numero, aDocument }: { numero: number; aDocument: boolean }) {
   const [etat, action, enCours] = useActionState(joindreDocument, {} as EtatConvention);
   return (
-    <form onSubmit={sansReinitialiser(action)} className="grid gap-2">
+    <form action={action} onSubmit={sansReinitialiser(action)} className="grid gap-2">
       <input type="hidden" name="numero" value={numero} />
       {etat.message && <MessageErreur>{etat.message}</MessageErreur>}
       <label htmlFor="document-convention" className="libelle">{aDocument ? "Remplacer le PDF signé" : "Joindre le PDF signé"}</label>

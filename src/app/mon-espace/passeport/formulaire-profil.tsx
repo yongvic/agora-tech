@@ -38,7 +38,7 @@ export function FormulaireProfil({
 }) {
   const [etat, action, enCours] = useActionState(enregistrerProfil, {} as EtatProfil);
   return (
-    <form onSubmit={sansReinitialiser(action)} className="grid gap-4">
+    <form action={action} onSubmit={sansReinitialiser(action)} className="grid gap-4">
       {etat.message && <MessageErreur>{etat.message}</MessageErreur>}
       {etat.ok && (
         <p role="status" className="rounded-xl bg-ift-doux px-3.5 py-2.5 text-sm font-semibold">

@@ -89,7 +89,7 @@ export function FormulaireDemande({
   }
 
   return (
-    <form ref={formulaire} onSubmit={sansReinitialiser(action)} className="grid gap-4" noValidate>
+    <form ref={formulaire} action={action} onSubmit={sansReinitialiser(action)} className="grid gap-4" noValidate>
       {etat.message && <MessageErreur>{etat.message}</MessageErreur>}
 
       {affiches.stockage && (

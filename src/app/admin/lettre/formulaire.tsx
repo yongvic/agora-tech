@@ -16,7 +16,7 @@ export function FormulaireLettre({ id, sujet, contenu, abonnes, ia }: { id: stri
   const destinataires = `${abonnes} abonné${abonnes > 1 ? "s" : ""}`;
   return (
     // La clé suit le texte enregistré : après une réécriture par l'IA, les champs montrent la nouvelle version.
-    <form key={`${sujet}\u0000${contenu}`} onSubmit={soumettre} className="mt-3 grid gap-3" aria-busy={enCours}>
+    <form key={`${sujet}\u0000${contenu}`} action={action} onSubmit={soumettre} className="mt-3 grid gap-3" aria-busy={enCours}>
       <input type="hidden" name="id" value={id} />
       {etat.message && (etat.ok ? <p role="status" className="rounded-xl bg-ift-doux px-3.5 py-2.5 text-sm font-semibold">{etat.message}</p> : <MessageErreur>{etat.message}</MessageErreur>)}
       <label className="grid gap-1.5">
