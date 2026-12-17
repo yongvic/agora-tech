@@ -12,12 +12,13 @@ import { TABLES, type Proprietes, type TableNotion, type ValeurTexte } from "@/l
 // 2. Portail → Notion : chaque ligne dont les propriétés ont changé est réécrite.
 // La base Neon reste la source de vérité : une page créée à la main dans Notion est ignorée.
 
-// Site de démonstration : un espace Notion à lui, avec ses propres variables. Les variables de l'IFT
-// (NOTION_TOKEN, NOTION_PAGE_ID) y sont ignorées : une copie par erreur ne peut pas toucher au vrai Notion.
-const JETON = estDemo ? process.env.NOTION_DEMO_TOKEN : process.env.NOTION_TOKEN;
-const PAGE = estDemo ? process.env.NOTION_DEMO_PAGE_ID : process.env.NOTION_PAGE_ID;
-export const VARIABLES_NOTION = estDemo ? ["NOTION_DEMO_TOKEN", "NOTION_DEMO_PAGE_ID"] : ["NOTION_TOKEN", "NOTION_PAGE_ID"];
+// Même page Notion que l'IFT pour le portail et la démo (décision du 17/12). La démo a sa propre base de
+// données, donc ses propres bases Notion, titrées « Démo · … » pour ne jamais les confondre avec les vraies.
+const JETON = process.env.NOTION_TOKEN;
+const PAGE = process.env.NOTION_PAGE_ID;
+export const VARIABLES_NOTION = ["NOTION_TOKEN", "NOTION_PAGE_ID"];
 export const notionActif = Boolean(JETON && PAGE);
+const titreBase = (titre: string) => (estDemo ? `Démo · ${titre}` : titre);
 
 // L'identifiant de la page partagée, à partir de son adresse ou de l'identifiant seul.
 export function idPageParente(v = PAGE ?? "") {
@@ -145,7 +146,7 @@ async function assurerBase(notion: Client, pageParente: string, table: TableNoti
   if (existante) return existante.dataSourceId;
   const base = await notion.databases.create({
     parent: { type: "page_id", page_id: pageParente },
-    title: [{ type: "text", text: { content: table.titre } }],
+    title: [{ type: "text", text: { content: titreBase(table.titre) } }],
     icon: { type: "emoji", emoji: table.icone as "👥" },
     initial_data_source: { properties: table.proprietes as never },
   });
@@ -219,7 +220,8 @@ async function synchroniserTable(
   } while (curseur);
 
   // Démonstration seulement : les lignes orphelines vont à la corbeille de Notion (récupérables 30 jours).
-  // Sur le vrai portail, une page ajoutée à la main dans Notion reste intacte.
+  // Ne touche que les bases « Démo · … » (celles de cette base de données) ; sur le vrai portail, une page
+  // ajoutée à la main dans Notion reste intacte.
   for (const id of orphelines) {
     try {
       await notion.pages.update({ page_id: id, in_trash: true });
