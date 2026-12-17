@@ -1,4 +1,4 @@
-﻿CREATE TYPE "ModeAdhesion" AS ENUM ('libre', 'validation');
+CREATE TYPE "ModeAdhesion" AS ENUM ('libre', 'validation');
 CREATE TYPE "StatutAdhesion" AS ENUM ('en_attente', 'membre', 'refusee');
 
 ALTER TABLE "communaute"
