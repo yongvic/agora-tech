@@ -79,6 +79,6 @@ export async function changerLogo(_e: EtatLogo, formData: FormData): Promise<Eta
   updateTag(TAG_COMMUNAUTES);
   updateTag(tagCommunaute(c.slug));
   updateTag(TAG_EVENEMENTS);
-  revalidatePath("/communaute");
+  revalidatePath("/communaute", "layout");
   return { ok: true, message: formData.get("retirer") === "oui" ? "Logo retiré." : "Logo enregistré." };
 }

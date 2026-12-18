@@ -1,12 +1,18 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
+import { CarteCommunaute } from "@/components/communautes";
 import { BoutonPilule, Champ, ChoixThemes, MessageErreur, ZoneTexte } from "@/components/ui";
 import { mettreAJourVitrine, type EtatVitrine } from "./actions";
 import { sansReinitialiser } from "@/components/envoi-formulaire";
 
 type Vitrine = {
   id: string;
+  slug: string;
+  nom: string;
+  logo: string | null;
+  couleurAccent: string | null;
+  modeAdhesion: string;
   description: string;
   themes: string[];
   siteWeb: string | null;
@@ -15,10 +21,23 @@ type Vitrine = {
 
 const etatInitial: EtatVitrine = {};
 
+// Formulaire de la page publique, avec à côté l'aperçu en direct de la carte telle que le public la verra
+// dans l'annuaire (refonte du 18/12) : il suit chaque frappe, sans rien enregistrer.
 export function FormulaireVitrine({ c, themes }: { c: Vitrine; themes: readonly string[] }) {
   const [etat, action, enCours] = useActionState(mettreAJourVitrine, etatInitial);
+  const [apercu, setApercu] = useState({ description: c.description, themes: c.themes });
   return (
-    <form action={action} onSubmit={sansReinitialiser(action)} className="grid gap-4" noValidate>
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,340px)]">
+    <form
+      action={action}
+      onSubmit={sansReinitialiser(action)}
+      onChange={(e) => {
+        const f = new FormData(e.currentTarget);
+        setApercu({ description: String(f.get("description") ?? ""), themes: f.getAll("themes").map(String) });
+      }}
+      className="grid content-start gap-4"
+      noValidate
+    >
       <input type="hidden" name="communauteId" value={c.id} />
       {etat.message && <MessageErreur>{etat.message}</MessageErreur>}
       {etat.ok && (
@@ -41,5 +60,27 @@ export function FormulaireVitrine({ c, themes }: { c: Vitrine; themes: readonly 
         {enCours ? "Enregistrement…" : "Enregistrer"}
       </BoutonPilule>
     </form>
+    <aside aria-label="Aperçu de la carte publique" className="lg:sticky lg:top-6 lg:self-start">
+      <p className="mb-2 flex items-center gap-2 text-sm font-bold text-succes">
+        <span aria-hidden className="h-2 w-2 rounded-full bg-current" />
+        Aperçu en direct
+      </p>
+      {/* Aperçu seulement : ni lien ni bouton n'y réagit. */}
+      <div inert>
+        <CarteCommunaute
+          c={{
+            slug: c.slug,
+            nom: c.nom,
+            description: apercu.description.trim() || "Ta présentation apparaîtra ici.",
+            themes: apercu.themes,
+            logo: c.logo,
+            couleurAccent: c.couleurAccent,
+            mode: c.modeAdhesion === "validation" ? "validation" : "libre",
+          }}
+        />
+      </div>
+      <p className="mt-2 text-xs text-encre-2">C&apos;est la carte de l&apos;annuaire des communautés. Le logo se change au-dessus, il s&apos;affiche après l&apos;envoi.</p>
+    </aside>
+    </div>
   );
 }

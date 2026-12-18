@@ -13,7 +13,7 @@ function rafraichir(slug?: string) {
     revalidatePath(`/communautes/${slug}`);
   }
   revalidatePath("/communautes");
-  revalidatePath("/communaute");
+  revalidatePath("/communaute", "layout");
   revalidatePath("/mon-espace");
 }
 
@@ -36,13 +36,25 @@ export async function reglerAdhesion(formData: FormData) {
   rafraichir(rows[0].slug);
 }
 
-export async function deciderMembre(formData: FormData) {
+// Décision sur une ou plusieurs adhésions (refonte du 18/12).
+// Un bouton de ligne envoie « cible » = « userId|décision » ; les boutons groupés envoient une décision
+// pour toutes les cases cochées (« userId »). Chaque décision passe par appliquerDecision (droits vérifiés).
+export async function deciderMembres(formData: FormData) {
   const { user, role } = await exigerRole("responsable", "admin_ift");
   const id = String(formData.get("communauteId") ?? "");
-  const membre = String(formData.get("userId") ?? "");
-  const decision = String(formData.get("decision") ?? "");
-  const resultat = await appliquerDecision(id, user.id, role, membre, decision);
-  if (!resultat.count) return;
+  const cible = String(formData.get("cible") ?? "");
+  let paires: [string, string][];
+  if (cible) {
+    const [membre, decision] = cible.split("|");
+    paires = [[membre ?? "", decision ?? ""]];
+  } else {
+    const decision = String(formData.get("decision") ?? "");
+    if (decision !== "membre" && decision !== "refusee") return;
+    paires = [...new Set(formData.getAll("userId").map(String))].slice(0, 200).map((u) => [u, decision]);
+  }
+  let total = 0;
+  for (const [membre, decision] of paires) total += (await appliquerDecision(id, user.id, role, membre, decision)).count;
+  if (!total) return;
   const c = await db.communaute.findUnique({ where: { id }, select: { slug: true } });
   rafraichir(c?.slug);
 }

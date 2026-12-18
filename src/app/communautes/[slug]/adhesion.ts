@@ -17,7 +17,7 @@ export async function adherer(formData: FormData) {
   const resultat = await deposerAdhesion(session.user.id, slug, formData);
   revalidatePath(page);
   revalidatePath("/communautes");
-  revalidatePath("/communaute");
+  revalidatePath("/communaute", "layout");
   revalidatePath("/mon-espace");
   redirect(`${page}${resultat === "enregistree" ? "" : `?adhesion=${resultat}`}#adhesion`);
 }
@@ -32,6 +32,6 @@ export async function quitterCommunaute(formData: FormData) {
   await db.membreCommunaute.deleteMany({ where: { userId: session.user.id, communauteId, statut: { in: ["membre", "en_attente"] } } });
   revalidatePath(`/communautes/${m.communaute.slug}`);
   revalidatePath("/communautes");
-  revalidatePath("/communaute");
+  revalidatePath("/communaute", "layout");
   revalidatePath("/mon-espace");
 }
