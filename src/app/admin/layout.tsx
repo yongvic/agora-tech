@@ -7,24 +7,12 @@ import { LienActif } from "@/components/lien-actif";
 import { FermetureMenu } from "@/components/navigation";
 import { db } from "@/lib/db";
 import { exigerRole } from "@/lib/session";
+import { NAV } from "./rubriques";
+import { PaletteCommandes } from "@/components/palette";
+import { commandesEspace } from "@/components/commandes";
+import { rubriquesEspace } from "@/components/espace";
 
-const NAV: { libelle: string; href?: string; section?: string }[] = [
-  { libelle: "À faire", href: "/admin" },
-  { libelle: "Demandes de salle", href: "/admin/demandes" },
-  { libelle: "Salles", href: "/admin/salles" },
-  { libelle: "Écosystème", section: "Écosystème" },
-  { libelle: "Communautés", href: "/admin/communautes" },
-  { libelle: "Partenaires", href: "/admin/partenaires" },
-  { libelle: "Conventions", href: "/admin/conventions" },
-  { libelle: "Impact", href: "/admin/impact" },
-  { libelle: "Notion", href: "/admin/notion" },
-  { libelle: "Animation", section: "Animation" },
-  { libelle: "Trophées", href: "/admin/trophees" },
-  { libelle: "Opportunités", href: "/admin/opportunites" },
-  { libelle: "Lettre d'info", href: "/admin/lettre" },
-  { libelle: "Canaux", href: "/admin/canaux" },
-  { libelle: "Modération", href: "/admin/moderation" },
-];
+
 
 // Nombre d'éléments qui attendent une décision, affiché à côté de la rubrique (en mots pour les lecteurs d'écran).
 function Compteur({ n }: { n?: number }) {
@@ -128,6 +116,13 @@ async function CompteAdmin() {
   );
 }
 
+// Palette de commandes (Ctrl + K) : rubriques admin, espace personnel et pages publiques.
+async function PaletteAdmin() {
+  const { user } = await exigerRole("admin_ift");
+  const commandes = await commandesEspace(user.id, await rubriquesEspace(user.id, "admin_ift"));
+  return <PaletteCommandes commandes={commandes} surBloc />;
+}
+
 // Coquille de l'espace admin (A-01) : barre latérale encre, validée en série 10.
 // Ordinateur : logo, compte, puis les rubriques dans une zone qui défile (rien n'est jamais coupé).
 // Téléphone : logo et compte en haut, rubriques dans un menu repliable.
@@ -141,6 +136,9 @@ export default function MiseEnPageAdmin({ children }: LayoutProps<"/admin">) {
         </Link>
         <Suspense fallback={<span className="block h-12 animate-pulse rounded-2xl bg-sur-bloc/10" />}>
           <CompteAdmin />
+        </Suspense>
+        <Suspense fallback={<span className="block h-11 rounded-full bg-sur-bloc/5" />}>
+          <PaletteAdmin />
         </Suspense>
         <details className="group lg:hidden">
           <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between rounded-xl bg-sur-bloc/10 px-3 text-sm font-semibold [&::-webkit-details-marker]:hidden">
