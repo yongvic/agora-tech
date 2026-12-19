@@ -20,6 +20,8 @@ function raisonConnexion(suite: string) {
     return "Connecte-toi pour ouvrir le check-in. Les présences déjà gardées sur ce téléphone restent là.";
   if (/^\/evenements\/[^/]+\/avis/.test(suite)) return "Connecte-toi pour donner ton avis. Tu reviens ensuite sur le formulaire.";
   if (suite.startsWith("/evenements/")) return "Connecte-toi pour réserver ta place. Tu reviens ensuite sur la page de l'événement.";
+  if (suite.startsWith("/partenaire/devenir"))
+    return "Pour proposer un partenariat, connecte-toi, ou crée un compte gratuit plus bas : la demande de ton entreprise sera liée à ce compte.";
   if (suite.startsWith("/communautes/")) return "Connecte-toi pour rejoindre cette communauté. Tu reviens ensuite sur sa page.";
   return "Cette page demande d'être connecté·e. Tu y reviens juste après.";
 }

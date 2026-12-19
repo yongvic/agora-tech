@@ -33,9 +33,20 @@ async function Contenu() {
   if (!p || p.statut !== "valide") {
     return (
       <CoquilleEspace user={user} role={role} titre={<>Espace <em>partenaire</em></>}>
-        <EtatVide etiquette="Pas encore de profil">
-          Ce compte n&apos;a pas de profil partenaire validé. <Link href="/partenaire/devenir" className="font-bold text-laterite">Faire une demande</Link>
-        </EtatVide>
+        {/* Une demande déjà envoyée se voit : sinon l'entreprise la refait (regard neuf du 19/12). */}
+        {p?.statut === "candidature" ? (
+          <EtatVide etiquette="Demande en cours d'examen">
+            L&apos;IFT examine la demande de partenariat de {p.nom} : inutile d&apos;en envoyer une autre. Cet espace s&apos;ouvrira dès qu&apos;elle sera validée.
+          </EtatVide>
+        ) : p?.statut === "refuse" ? (
+          <EtatVide etiquette="Demande non retenue">
+            La demande de partenariat de {p.nom} n&apos;a pas été retenue. <Link href="/partenaire/devenir" className="font-bold text-lien">Faire une nouvelle demande</Link>
+          </EtatVide>
+        ) : (
+          <EtatVide etiquette="Pas encore de profil">
+            Ce compte n&apos;a pas de profil partenaire. <Link href="/partenaire/devenir" className="font-bold text-lien">Faire une demande</Link>
+          </EtatVide>
+        )}
       </CoquilleEspace>
     );
   }

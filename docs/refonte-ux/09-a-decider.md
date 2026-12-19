@@ -17,6 +17,16 @@
 
 - **Emails des membres affichés en clair** sur `/communaute/membres` (`page.tsx:154`), visibles de tout responsable, y compris sur un téléphone prêté à la porte. Options : masquer par défaut avec « Afficher les emails » (interface seule, je peux le faire), ou les garder visibles (usage actuel : écrire aux membres). Je n'ai pas tranché : cela change une habitude des responsables.
 
+## Relevé par le regard neuf (contre-expertise, `08-test-non-egarement.md`)
+
+- **Opportunité sans lien de candidature** : le champ est facultatif côté partenaire, la fiche publique finit alors sans issue. Rendre le lien (ou un email de contact) obligatoire est une règle métier : à ta décision. En attendant, je peux afficher « Contacte l'IFT pour candidater » (interface seule).
+- **Présenter le partenariat avant de demander un compte** : `/partenaire/devenir` exige une connexion. Une page publique qui explique le partenariat serait une nouvelle page de contenu : à ta décision. Le motif de connexion l'annonce désormais.
+- **Refus silencieux** : un participant qui ouvre `/admin` est renvoyé vers son espace sans un mot (`exigerRole`, garde serveur). Proposition : passer un motif (`?refus=role`) et l'afficher. Changement de logique, non appliqué.
+- **Onglets du responsable sur téléphone** : deux rangées qui défilent de côté, mots coupés aux bords. Options : deux lignes qui passent à la ligne (environ 50 px de plus sur chaque écran) ou un sélecteur de rubrique. Non tranché.
+- **Signature « avec l'Institut français du Togo »** : le petit drapeau stylisé est lu comme une case à cocher vide. C'est la charte : à voir avec l'IFT (agrandir, remplir, ou retirer).
+- **Agenda, « 6 » en liste et « 7 » en mois** pour décembre : la liste ne compte que ce qui n'est pas fini. Écrire « 6 à venir » lèverait le doute.
+- **Configuration des emails absente** : seule la page Canaux le dit. Un bandeau sur l'accueil admin éviterait de l'ignorer (cas propre à une installation incomplète).
+
 ## Hors de mon périmètre
 
 - `public/rencontres.webp` était déjà modifié dans la copie de travail avant cette session (168 Ko → 56 Ko). Je ne l'ai pas touché ni livré : à toi de le livrer ou de l'annuler.

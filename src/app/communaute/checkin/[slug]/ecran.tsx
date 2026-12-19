@@ -350,6 +350,23 @@ export function EcranCheckin({ evenementId, titre, horaire, debut, fin: finEvene
     return () => document.removeEventListener("visibilitychange", auRetour);
   }, [camera]);
 
+  // Caméra déjà autorisée sur ce téléphone : elle démarre seule à l'ouverture (un appui de moins à chaque
+  // check-in, regard neuf du 19/12). Sans autorisation, le bouton « Activer la caméra » reste le seul moyen.
+  useEffect(() => {
+    let actif = true;
+    navigator.permissions
+      ?.query({ name: "camera" as PermissionName })
+      .then((p) => {
+        if (actif && p.state === "granted") setCamera(true);
+      })
+      .catch(() => {
+        // Navigateur sans cette question (Safari ancien) : on garde le bouton.
+      });
+    return () => {
+      actif = false;
+    };
+  }, []);
+
   const cocher = useCallback(
     (p: Participant) => {
       if (horsFenetre()) return;

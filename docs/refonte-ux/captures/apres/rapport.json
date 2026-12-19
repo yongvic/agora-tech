@@ -640,7 +640,7 @@
   "statut": 200,
   "largeur": 360,
   "debordement": false,
-  "hauteur": 1093,
+  "hauteur": 1141,
   "ecrans": 1.5,
   "cibles": 11,
   "petites": [],
@@ -648,7 +648,7 @@
   "tailles": {
    "12": 356,
    "14": 211,
-   "16": 205,
+   "16": 274,
    "36": 11,
    "60": 35
   },
@@ -663,23 +663,52 @@
   "role": "public",
   "ecran": "candidature",
   "appareil": "tel",
-  "url": "/candidature",
-  "finale": "/candidature",
-  "statut": 404,
+  "url": "/#inscrire-communaute",
+  "finale": "/#inscrire-communaute",
+  "statut": 200,
   "largeur": 360,
   "debordement": false,
-  "hauteur": 740,
-  "ecrans": 1,
-  "cibles": 5,
-  "petites": [],
-  "nbPetites": 0,
+  "hauteur": 10688,
+  "ecrans": 14.4,
+  "cibles": 114,
+  "petites": [
+   "a « Agora Tech, accueil » 94×36",
+   "a « 7 communautés à découvrir » 301×36",
+   "a « CYBER TOGO » 160×43",
+   "a « DATA LOMÉ » 95×29",
+   "a « FEMMES & CODE TOGO » 189×29",
+   "a « GDG LOMÉ » 85×29",
+   "a « LES PROS DE LA TECH » 187×29",
+   "a « PYTHON TOGO » 120×29",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "summary « Réseaux sociaux (facultatif) » 248×20",
+   "input « consentement » 4×20",
+   "a « Lieux » 33×44"
+  ],
+  "nbPetites": 21,
   "tailles": {
-   "12": 140,
-   "16": 155,
-   "48": 7
+   "12": 812,
+   "14": 2796,
+   "16": 764,
+   "17": 137,
+   "18": 179,
+   "24": 84,
+   "30": 34,
+   "32": 150,
+   "36": 34,
+   "39": 30
   },
   "h1": [
-   "RIEN ICI"
+   "La tech de Lomé\nse retrouve ici."
   ],
   "titre": "Agora Tech · Institut français du Togo",
   "axe": []
@@ -2039,7 +2068,7 @@
   "statut": 200,
   "largeur": 360,
   "debordement": false,
-  "hauteur": 2050,
+  "hauteur": 2079,
   "ecrans": 2.8,
   "cibles": 32,
   "petites": [
@@ -2049,9 +2078,9 @@
   "nbPetites": 2,
   "tailles": {
    "12": 352,
-   "14": 559,
+   "14": 533,
    "15": 56,
-   "16": 397,
+   "16": 421,
    "20": 26,
    "24": 16,
    "36": 24
@@ -3759,7 +3788,7 @@
   "debordement": false,
   "hauteur": 800,
   "ecrans": 1,
-  "cibles": 13,
+  "cibles": 12,
   "petites": [
    "a « Agenda » 79×40",
    "a « Communautés » 121×40",
@@ -3769,8 +3798,8 @@
   "nbPetites": 4,
   "tailles": {
    "12": 336,
-   "14": 283,
-   "16": 33,
+   "14": 358,
+   "16": 38,
    "36": 16
   },
   "h1": [

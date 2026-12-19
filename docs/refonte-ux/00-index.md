@@ -44,7 +44,7 @@ Je garde l'ordre du mandat, avec une précision : « Rien ne fuit » couvre auss
 | 3 à 12. Angles d'analyse | fait | `04-decisions.md` (D1 à D12), `05-systeme-visuel.md`, `06-etats.md`, `07-confidentialite.md` |
 | 13. Implémentation par lots | fait, lots 1 à 5 | `10-journal-des-lots.md` |
 | 14. Verrouillage | fait | `tests/systeme-visuel.test.ts`, `scripts/ux/verifier.mjs` (`npm run ux:verifier`), `/dev/composants`, `05-systeme-visuel.md` |
-| 15. Contre-expertise | en cours | `08-test-non-egarement.md` |
+| 15. Contre-expertise | fait | `08-test-non-egarement.md`, `08b-regard-neuf-brut.md`, compte rendu final `11-compte-rendu.md` |
 | À décider par l'utilisateur | en continu | `09-a-decider.md` |
 
 ## Reprendre le travail

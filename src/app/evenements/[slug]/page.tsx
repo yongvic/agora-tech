@@ -389,8 +389,13 @@ async function EtatInscription({ evenementId, slug, complet, commence }: { evene
     return (
       <div className="grid gap-1">
         <p className="rounded-xl bg-ift-doux px-3.5 py-3 text-sm font-semibold">Tu es inscrit·e. À bientôt à l&apos;IFT !</p>
-        <Link href="/mon-espace/passeport" className="inline-flex min-h-11 items-center text-sm font-bold text-lien">Afficher mon QR d&apos;entrée →</Link>
-        {!commence && <BoutonDesinscription evenementId={evenementId} libelle="Je ne pourrai pas venir : libérer ma place" />}
+        {/* Le QR est le geste du jour J : bouton principal. Libérer sa place reste possible, mais à l'écart. */}
+        <Link href="/mon-espace/passeport" className="mt-1 inline-flex min-h-12 items-center justify-center rounded-full bg-laterite px-5 text-base font-bold text-white">Afficher mon QR d&apos;entrée</Link>
+        {!commence && (
+          <div className="mt-3 border-t border-trait pt-2">
+            <BoutonDesinscription evenementId={evenementId} libelle="Je ne pourrai pas venir : libérer ma place" />
+          </div>
+        )}
       </div>
     );
   }

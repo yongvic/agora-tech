@@ -57,7 +57,7 @@ const ECRANS = {
     { ecran: "intervenants", url: "/intervenants" },
     { ecran: "lieux", url: "/lieux" },
     { ecran: "devenir-partenaire", url: "/partenaire/devenir" },
-    { ecran: "candidature", url: "/candidature" },
+    { ecran: "candidature", url: "/#inscrire-communaute" },
     { ecran: "connexion", url: "/connexion", tous: true },
     { ecran: "connexion-motif", url: "/connexion?suite=/communaute/checkin/x" },
     { ecran: "inscription", url: "/inscription" },

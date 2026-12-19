@@ -66,8 +66,13 @@ async function Contenu({ searchParams }: Pick<PageProps<"/admin/comptes">, "sear
             Chercher
           </button>
         </form>
+        {comptes.length === 0 && (
+          <p role="status" className="px-4 pb-4 text-base text-encre-2">
+            {recherche ? `Aucun compte ne correspond à « ${recherche} ». Vérifiez l'orthographe, ou cherchez une partie de l'email.` : "Aucun compte pour l'instant."}
+          </p>
+        )}
         {/* Téléphone : une fiche par compte au lieu d'un tableau à faire défiler de côté. */}
-        <table className="w-full text-sm sm:min-w-[640px]">
+        <table className={"w-full text-sm sm:min-w-[640px] " + (comptes.length === 0 ? "hidden" : "")}>
           <thead className="max-sm:sr-only">
             <tr className="text-left">
               <th className="etiquette px-4 py-2">Nom</th>
