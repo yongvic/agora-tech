@@ -1,0 +1,4750 @@
+[
+ {
+  "nom": "public__accueil__plein__tel",
+  "role": "public",
+  "ecran": "accueil",
+  "appareil": "tel",
+  "url": "/",
+  "finale": "/",
+  "statut": 200,
+  "largeur": 360,
+  "debordement": false,
+  "hauteur": 10680,
+  "ecrans": 14.4,
+  "cibles": 114,
+  "petites": [
+   "a « Agora Tech, accueil » 94×36",
+   "a « 7 communautés à découvrir » 301×36",
+   "a « CYBER TOGO » 160×43",
+   "a « DATA LOMÉ » 95×29",
+   "a « FEMMES & CODE TOGO » 189×29",
+   "a « GDG LOMÉ » 85×29",
+   "a « LES PROS DE LA TECH » 187×29",
+   "a « PYTHON TOGO » 120×29",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "summary « Réseaux sociaux (facultatif) » 248×20",
+   "input « consentement » 4×20",
+   "a « Lieux » 33×44"
+  ],
+  "nbPetites": 21,
+  "tailles": {
+   "12": 902,
+   "14": 2706,
+   "16": 764,
+   "17": 137,
+   "18": 179,
+   "24": 84,
+   "30": 34,
+   "32": 150,
+   "36": 34,
+   "39": 30
+  },
+  "h1": [
+   "La tech de Lomé\nse retrouve ici."
+  ],
+  "titre": "Agora Tech · Institut français du Togo",
+  "axe": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "n": 7,
+    "cible": [
+     ".col-span-2.row-span-2 > .rounded-\\[18px\\].text-left.group",
+     ".row-span-2:nth-child(2) > .rounded-\\[18px\\].text-left.group",
+     "li:nth-child(3) > .rounded-\\[18px\\].text-left.group"
+    ]
+   }
+  ]
+ },
+ {
+  "nom": "public__agenda__plein__tel",
+  "role": "public",
+  "ecran": "agenda",
+  "appareil": "tel",
+  "url": "/agenda",
+  "finale": "/agenda",
+  "statut": 200,
+  "largeur": 360,
+  "debordement": false,
+  "hauteur": 4353,
+  "ecrans": 5.9,
+  "cibles": 37,
+  "petites": [
+   "a « Lieux » 33×44"
+  ],
+  "nbPetites": 1,
+  "tailles": {
+   "12": 402,
+   "13": 25,
+   "14": 806,
+   "16": 128,
+   "20": 259,
+   "24": 2,
+   "30": 23,
+   "32": 18,
+   "48": 8
+  },
+  "h1": [
+   "L'AGENDA"
+  ],
+  "titre": "Agenda · Agora Tech",
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 2,
+    "cible": [
+     ".text-white\\/85.tracking-\\[0\\.1em\\].uppercase",
+     ".text-white\\/85.mt-0\\.5.uppercase"
+    ]
+   }
+  ]
+ },
+ {
+  "nom": "public__agenda-mois__plein__tel",
+  "role": "public",
+  "ecran": "agenda-mois",
+  "appareil": "tel",
+  "url": "/agenda?vue=mois",
+  "finale": "/agenda?vue=mois",
+  "statut": 200,
+  "largeur": 360,
+  "debordement": false,
+  "hauteur": 1806,
+  "ecrans": 2.4,
+  "cibles": 29,
+  "petites": [
+   "a « Lieux » 33×44"
+  ],
+  "nbPetites": 1,
+  "tailles": {
+   "12": 644,
+   "13": 25,
+   "14": 270,
+   "16": 128,
+   "18": 169,
+   "30": 12,
+   "32": 13,
+   "48": 8
+  },
+  "h1": [
+   "L'AGENDA"
+  ],
+  "titre": "Agenda · Agora Tech",
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 2,
+    "cible": [
+     "time[aria-label=\"samedi 19 décembre 2026\"] > .text-white\\/85.tracking-\\[0\\.1em\\].uppercase",
+     ".mt-0\\.5.text-white\\/85.font-semibold"
+    ]
+   }
+  ]
+ },
+ {
+  "nom": "public__agenda-passes__plein__tel",
+  "role": "public",
+  "ecran": "agenda-passes",
+  "appareil": "tel",
+  "url": "/agenda?vue=passes",
+  "finale": "/agenda?vue=passes",
+  "statut": 200,
+  "largeur": 360,
+  "debordement": false,
+  "hauteur": 2762,
+  "ecrans": 3.7,
+  "cibles": 33,
+  "petites": [
+   "a « Meetup Python Lomé » 112×14",
+   "a « Mots de passe : le grand ménage » 172×14",
+   "a « Introduction à Kotlin » 108×14",
+   "a « Lieux » 33×44"
+  ],
+  "nbPetites": 4,
+  "tailles": {
+   "12": 365,
+   "13": 25,
+   "14": 921,
+   "16": 117,
+   "17": 127,
+   "24": 42,
+   "48": 8
+  },
+  "h1": [
+   "L'AGENDA"
+  ],
+  "titre": "Agenda · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "public__evenement__plein__tel",
+  "role": "public",
+  "ecran": "evenement",
+  "appareil": "tel",
+  "url": "/evenements/atelier-flutter-pour-debuter-2026-12-22",
+  "finale": "/evenements/atelier-flutter-pour-debuter-2026-12-22",
+  "statut": 200,
+  "largeur": 360,
+  "debordement": false,
+  "hauteur": 1931,
+  "ecrans": 2.6,
+  "cibles": 30,
+  "petites": [
+   "summary « Comment venir » 280×20",
+   "a « Lieux » 33×44"
+  ],
+  "nbPetites": 2,
+  "tailles": {
+   "12": 429,
+   "14": 356,
+   "15": 50,
+   "16": 357,
+   "20": 47,
+   "36": 28
+  },
+  "h1": [
+   "ATELIER FLUTTER POUR DÉBUTER"
+  ],
+  "titre": "Atelier Flutter pour débuter · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "public__evenement-complet__plein__tel",
+  "role": "public",
+  "ecran": "evenement-complet",
+  "appareil": "tel",
+  "url": "/evenements/mon-premier-site-web-2026-12-25",
+  "finale": "/evenements/mon-premier-site-web-2026-12-25",
+  "statut": 200,
+  "largeur": 360,
+  "debordement": false,
+  "hauteur": 1757,
+  "ecrans": 2.4,
+  "cibles": 29,
+  "petites": [
+   "summary « Comment venir » 280×20",
+   "a « Lieux » 33×44"
+  ],
+  "nbPetites": 2,
+  "tailles": {
+   "12": 428,
+   "14": 346,
+   "15": 58,
+   "16": 248,
+   "20": 32,
+   "36": 20
+  },
+  "h1": [
+   "MON PREMIER SITE WEB"
+  ],
+  "titre": "Mon premier site web · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "public__evenement-jourj__plein__tel",
+  "role": "public",
+  "ecran": "evenement-jourj",
+  "appareil": "tel",
+  "url": "/evenements/soiree-projets-etudiants-2026-12-19",
+  "finale": "/evenements/soiree-projets-etudiants-2026-12-19",
+  "statut": 200,
+  "largeur": 360,
+  "debordement": false,
+  "hauteur": 1876,
+  "ecrans": 2.5,
+  "cibles": 30,
+  "petites": [
+   "summary « Comment venir » 280×20",
+   "a « Lieux » 33×44"
+  ],
+  "nbPetites": 2,
+  "tailles": {
+   "12": 434,
+   "14": 356,
+   "15": 56,
+   "16": 274,
+   "20": 47,
+   "36": 24
+  },
+  "h1": [
+   "SOIRÉE PROJETS ÉTUDIANTS"
+  ],
+  "titre": "Soirée projets étudiants · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "public__evenement-passe__plein__tel",
+  "role": "public",
+  "ecran": "evenement-passe",
+  "appareil": "tel",
+  "url": "/evenements/meetup-python-lome-2026-10-10",
+  "finale": "/evenements/meetup-python-lome-2026-10-10",
+  "statut": 200,
+  "largeur": 360,
+  "debordement": false,
+  "hauteur": 2615,
+  "ecrans": 3.5,
+  "cibles": 26,
+  "petites": [
+   "summary « Comment venir » 280×20",
+   "a « Lieux » 33×44"
+  ],
+  "nbPetites": 2,
+  "tailles": {
+   "12": 546,
+   "14": 804,
+   "15": 57,
+   "16": 489,
+   "20": 55,
+   "36": 18,
+   "48": 1
+  },
+  "h1": [
+   "MEETUP PYTHON LOMÉ"
+  ],
+  "titre": "Meetup Python Lomé · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "public__communautes__plein__tel",
+  "role": "public",
+  "ecran": "communautes",
+  "appareil": "tel",
+  "url": "/communautes",
+  "finale": "/communautes",
+  "statut": 200,
+  "largeur": 360,
+  "debordement": false,
+  "hauteur": 4410,
+  "ecrans": 6,
+  "cibles": 49,
+  "petites": [
+   "a « Tout l’agenda → » 85×40",
+   "a « GDG LOMÉ » 127×43",
+   "a « FEMMES & CODE TOGO » 189×29",
+   "a « CYBER TOGO » 107×29",
+   "a « DATA LOMÉ » 95×29",
+   "a « LES PROS DE LA TECH » 187×29",
+   "a « PYTHON TOGO » 120×29",
+   "a « TDEV » 46×29",
+   "a « Lieux » 33×44"
+  ],
+  "nbPetites": 9,
+  "tailles": {
+   "12": 461,
+   "14": 1204,
+   "16": 182,
+   "24": 71,
+   "30": 33,
+   "36": 39
+  },
+  "h1": [
+   "LA TECH DE LOMÉ\nSE RETROUVE ICI."
+  ],
+  "titre": "Communautés · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "public__communaute__plein__tel",
+  "role": "public",
+  "ecran": "communaute",
+  "appareil": "tel",
+  "url": "/communautes/gdg-lome",
+  "finale": "/communautes/gdg-lome",
+  "statut": 200,
+  "largeur": 360,
+  "debordement": false,
+  "hauteur": 3010,
+  "ecrans": 4.1,
+  "cibles": 31,
+  "petites": [
+   "summary « Read in English » 294×20",
+   "a « GDG Lomé » 54×14",
+   "a « Lieux » 33×44"
+  ],
+  "nbPetites": 3,
+  "tailles": {
+   "12": 426,
+   "14": 543,
+   "16": 388,
+   "17": 76,
+   "20": 83,
+   "24": 5,
+   "30": 4,
+   "36": 8
+  },
+  "h1": [
+   "GDG LOMÉ"
+  ],
+  "titre": "GDG Lomé · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "public__communaute-validation__plein__tel",
+  "role": "public",
+  "ecran": "communaute-validation",
+  "appareil": "tel",
+  "url": "/communautes/femmes-code-togo",
+  "finale": "/communautes/femmes-code-togo",
+  "statut": 200,
+  "largeur": 360,
+  "debordement": false,
+  "hauteur": 2371,
+  "ecrans": 3.2,
+  "cibles": 26,
+  "petites": [
+   "a « Lieux » 33×44"
+  ],
+  "nbPetites": 1,
+  "tailles": {
+   "12": 282,
+   "14": 566,
+   "16": 235,
+   "17": 80,
+   "20": 55,
+   "24": 6,
+   "30": 4,
+   "36": 18
+  },
+  "h1": [
+   "FEMMES & CODE TOGO"
+  ],
+  "titre": "Femmes & Code Togo · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "public__opportunites__plein__tel",
+  "role": "public",
+  "ecran": "opportunites",
+  "appareil": "tel",
+  "url": "/opportunites",
+  "finale": "/opportunites",
+  "statut": 200,
+  "largeur": 360,
+  "debordement": false,
+  "hauteur": 2088,
+  "ecrans": 2.8,
+  "cibles": 24,
+  "petites": [
+   "a « Lieux » 33×44"
+  ],
+  "nbPetites": 1,
+  "tailles": {
+   "12": 626,
+   "14": 962,
+   "24": 173,
+   "36": 15
+  },
+  "h1": [
+   "LES OPPORTUNITÉS"
+  ],
+  "titre": "Opportunités · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "public__opportunite__plein__tel",
+  "role": "public",
+  "ecran": "opportunite",
+  "appareil": "tel",
+  "url": "/opportunites/appel-a-projets-ia-pour-l-agriculture",
+  "finale": "/opportunites/appel-a-projets-ia-pour-l-agriculture",
+  "statut": 200,
+  "largeur": 360,
+  "debordement": false,
+  "hauteur": 832,
+  "ecrans": 1.1,
+  "cibles": 17,
+  "petites": [
+   "a « ← OPPORTUNITÉS » 101×14",
+   "a « Lieux » 33×44"
+  ],
+  "nbPetites": 2,
+  "tailles": {
+   "12": 229,
+   "14": 187,
+   "15": 135,
+   "36": 37
+  },
+  "h1": [
+   "APPEL À PROJETS IA POUR L'AGRICULTURE"
+  ],
+  "titre": "Appel à projets IA pour l'agriculture · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "public__recherche__plein__tel",
+  "role": "public",
+  "ecran": "recherche",
+  "appareil": "tel",
+  "url": "/recherche",
+  "finale": "/recherche",
+  "statut": 200,
+  "largeur": 360,
+  "debordement": false,
+  "hauteur": 824,
+  "ecrans": 1.1,
+  "cibles": 27,
+  "petites": [
+   "a « Lieux » 33×44"
+  ],
+  "nbPetites": 1,
+  "tailles": {
+   "12": 165,
+   "14": 279,
+   "16": 8,
+   "36": 10
+  },
+  "h1": [
+   "RECHERCHER"
+  ],
+  "titre": "Recherche · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "public__recherche-resultats__resultats__tel",
+  "role": "public",
+  "ecran": "recherche-resultats",
+  "appareil": "tel",
+  "url": "/recherche?q=flutter",
+  "finale": "/recherche?q=flutter",
+  "statut": 200,
+  "largeur": 360,
+  "debordement": false,
+  "hauteur": 826,
+  "ecrans": 1.1,
+  "cibles": 19,
+  "petites": [
+   "a « Lieux » 33×44"
+  ],
+  "nbPetites": 1,
+  "tailles": {
+   "12": 191,
+   "14": 200,
+   "16": 8,
+   "17": 28,
+   "24": 12,
+   "36": 10
+  },
+  "h1": [
+   "RECHERCHER"
+  ],
+  "titre": "Recherche · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "public__recherche-vide__vide__tel",
+  "role": "public",
+  "ecran": "recherche-vide",
+  "appareil": "tel",
+  "url": "/recherche?q=zzqx",
+  "finale": "/recherche?q=zzqx",
+  "statut": 200,
+  "largeur": 360,
+  "debordement": false,
+  "hauteur": 892,
+  "ecrans": 1.2,
+  "cibles": 27,
+  "petites": [
+   "a « Lieux » 33×44"
+  ],
+  "nbPetites": 1,
+  "tailles": {
+   "12": 165,
+   "14": 267,
+   "16": 31,
+   "36": 10
+  },
+  "h1": [
+   "RECHERCHER"
+  ],
+  "titre": "Recherche · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "public__trophees__plein__tel",
+  "role": "public",
+  "ecran": "trophees",
+  "appareil": "tel",
+  "url": "/trophees",
+  "finale": "/trophees",
+  "statut": 200,
+  "largeur": 360,
+  "debordement": false,
+  "hauteur": 790,
+  "ecrans": 1.1,
+  "cibles": 16,
+  "petites": [
+   "a « Lieux » 33×44"
+  ],
+  "nbPetites": 1,
+  "tailles": {
+   "12": 190,
+   "14": 148,
+   "16": 222,
+   "36": 15
+  },
+  "h1": [
+   "LES TROPHÉES TECH"
+  ],
+  "titre": "Trophées · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "public__intervenants__plein__tel",
+  "role": "public",
+  "ecran": "intervenants",
+  "appareil": "tel",
+  "url": "/intervenants",
+  "finale": "/intervenants",
+  "statut": 200,
+  "largeur": 360,
+  "debordement": false,
+  "hauteur": 1060,
+  "ecrans": 1.4,
+  "cibles": 19,
+  "petites": [
+   "a « Lieux » 33×44"
+  ],
+  "nbPetites": 1,
+  "tailles": {
+   "12": 301,
+   "14": 206,
+   "16": 203,
+   "18": 6,
+   "36": 15
+  },
+  "h1": [
+   "LES INTERVENANTS"
+  ],
+  "titre": "Intervenants · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "public__lieux__plein__tel",
+  "role": "public",
+  "ecran": "lieux",
+  "appareil": "tel",
+  "url": "/lieux",
+  "finale": "/lieux",
+  "statut": 200,
+  "largeur": 360,
+  "debordement": false,
+  "hauteur": 1206,
+  "ecrans": 1.6,
+  "cibles": 18,
+  "petites": [
+   "a « Lieux » 33×44"
+  ],
+  "nbPetites": 1,
+  "tailles": {
+   "12": 363,
+   "14": 175,
+   "16": 148,
+   "18": 45,
+   "20": 33,
+   "36": 8
+  },
+  "h1": [
+   "LES LIEUX"
+  ],
+  "titre": "Lieux · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "public__devenir-partenaire__plein__tel",
+  "role": "public",
+  "ecran": "devenir-partenaire",
+  "appareil": "tel",
+  "url": "/partenaire/devenir",
+  "finale": "/connexion?suite=%2Fpartenaire%2Fdevenir",
+  "statut": 200,
+  "largeur": 360,
+  "debordement": false,
+  "hauteur": 1001,
+  "ecrans": 1.4,
+  "cibles": 11,
+  "petites": [],
+  "nbPetites": 0,
+  "tailles": {
+   "12": 356,
+   "14": 211,
+   "16": 142,
+   "36": 11,
+   "60": 35
+  },
+  "h1": [
+   "SE CONNECTER"
+  ],
+  "titre": "Se connecter · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "public__candidature__plein__tel",
+  "role": "public",
+  "ecran": "candidature",
+  "appareil": "tel",
+  "url": "/candidature",
+  "finale": "/candidature",
+  "statut": 404,
+  "largeur": 360,
+  "debordement": false,
+  "hauteur": 740,
+  "ecrans": 1,
+  "cibles": 5,
+  "petites": [],
+  "nbPetites": 0,
+  "tailles": {
+   "12": 140,
+   "16": 155,
+   "48": 7
+  },
+  "h1": [
+   "RIEN ICI"
+  ],
+  "titre": "Agora Tech · Institut français du Togo",
+  "axe": []
+ },
+ {
+  "nom": "public__connexion__plein__tel",
+  "role": "public",
+  "ecran": "connexion",
+  "appareil": "tel",
+  "url": "/connexion",
+  "finale": "/connexion",
+  "statut": 200,
+  "largeur": 360,
+  "debordement": false,
+  "hauteur": 1001,
+  "ecrans": 1.4,
+  "cibles": 11,
+  "petites": [],
+  "nbPetites": 0,
+  "tailles": {
+   "12": 356,
+   "14": 211,
+   "16": 142,
+   "36": 11,
+   "60": 35
+  },
+  "h1": [
+   "SE CONNECTER"
+  ],
+  "titre": "Se connecter · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "public__inscription__plein__tel",
+  "role": "public",
+  "ecran": "inscription",
+  "appareil": "tel",
+  "url": "/inscription",
+  "finale": "/inscription",
+  "statut": 200,
+  "largeur": 360,
+  "debordement": false,
+  "hauteur": 981,
+  "ecrans": 1.3,
+  "cibles": 11,
+  "petites": [
+   "input « consentement » 13×20",
+   "a « politique de confidentialité » 163×17"
+  ],
+  "nbPetites": 2,
+  "tailles": {
+   "12": 316,
+   "14": 323,
+   "16": 125,
+   "36": 18,
+   "60": 35
+  },
+  "h1": [
+   "CRÉER MON PASSEPORT"
+  ],
+  "titre": "Créer mon passeport · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "public__mot-de-passe-oublie__plein__tel",
+  "role": "public",
+  "ecran": "mot-de-passe-oublie",
+  "appareil": "tel",
+  "url": "/mot-de-passe-oublie",
+  "finale": "/mot-de-passe-oublie",
+  "statut": 200,
+  "largeur": 360,
+  "debordement": false,
+  "hauteur": 788,
+  "ecrans": 1.1,
+  "cibles": 5,
+  "petites": [],
+  "nbPetites": 0,
+  "tailles": {
+   "12": 224,
+   "14": 200,
+   "16": 122,
+   "36": 18,
+   "60": 35
+  },
+  "h1": [
+   "MOT DE PASSE OUBLIÉ"
+  ],
+  "titre": "Mot de passe oublié · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "public__confidentialite__plein__tel",
+  "role": "public",
+  "ecran": "confidentialite",
+  "appareil": "tel",
+  "url": "/confidentialite",
+  "finale": "/confidentialite",
+  "statut": 200,
+  "largeur": 360,
+  "debordement": false,
+  "hauteur": 3391,
+  "ecrans": 4.6,
+  "cibles": 17,
+  "petites": [
+   "a « Lieux » 33×44"
+  ],
+  "nbPetites": 1,
+  "tailles": {
+   "12": 205,
+   "14": 148,
+   "15": 3842,
+   "20": 104,
+   "36": 27
+  },
+  "h1": [
+   "POLITIQUE DE CONFIDENTIALITÉ"
+  ],
+  "titre": "Confidentialité · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "public__introuvable__erreur__tel",
+  "role": "public",
+  "ecran": "introuvable",
+  "appareil": "tel",
+  "url": "/cette-page-n-existe-pas",
+  "finale": "/cette-page-n-existe-pas",
+  "statut": 404,
+  "largeur": 360,
+  "debordement": false,
+  "hauteur": 740,
+  "ecrans": 1,
+  "cibles": 5,
+  "petites": [],
+  "nbPetites": 0,
+  "tailles": {
+   "12": 140,
+   "16": 155,
+   "48": 7
+  },
+  "h1": [
+   "RIEN ICI"
+  ],
+  "titre": "Agora Tech · Institut français du Togo",
+  "axe": []
+ },
+ {
+  "nom": "public__attestation-invalide__erreur__tel",
+  "role": "public",
+  "ecran": "attestation-invalide",
+  "appareil": "tel",
+  "url": "/attestations/inconnu",
+  "finale": "/attestations/inconnu",
+  "statut": 200,
+  "largeur": 360,
+  "debordement": false,
+  "hauteur": 740,
+  "ecrans": 1,
+  "cibles": 16,
+  "petites": [
+   "a « Lieux » 33×44"
+  ],
+  "nbPetites": 1,
+  "tailles": {
+   "12": 177,
+   "14": 233,
+   "30": 22
+  },
+  "h1": [
+   "ATTESTATION INTROUVABLE"
+  ],
+  "titre": "Vérifier une attestation · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "public__espace-sans-compte__refus__tel",
+  "role": "public",
+  "ecran": "espace-sans-compte",
+  "appareil": "tel",
+  "url": "/mon-espace",
+  "finale": "/connexion?suite=%2Fmon-espace",
+  "statut": 200,
+  "largeur": 360,
+  "debordement": false,
+  "hauteur": 1001,
+  "ecrans": 1.4,
+  "cibles": 11,
+  "petites": [],
+  "nbPetites": 0,
+  "tailles": {
+   "12": 356,
+   "14": 211,
+   "16": 142,
+   "36": 11,
+   "60": 35
+  },
+  "h1": [
+   "SE CONNECTER"
+  ],
+  "titre": "Se connecter · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "public__accueil__plein__grandtel",
+  "role": "public",
+  "ecran": "accueil",
+  "appareil": "grandtel",
+  "url": "/",
+  "finale": "/",
+  "statut": 200,
+  "largeur": 430,
+  "debordement": false,
+  "hauteur": 10539,
+  "ecrans": 11.3,
+  "cibles": 114,
+  "petites": [
+   "a « Agora Tech, accueil » 94×36",
+   "a « 7 communautés à découvrir » 301×36",
+   "a « CYBER TOGO » 160×43",
+   "a « DATA LOMÉ » 95×29",
+   "a « FEMMES & CODE TOGO » 189×29",
+   "a « GDG LOMÉ » 85×29",
+   "a « LES PROS DE LA TECH » 187×29",
+   "a « PYTHON TOGO » 120×29",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "summary « Réseaux sociaux (facultatif) » 311×20",
+   "input « consentement » 5×20",
+   "a « Lieux » 33×44"
+  ],
+  "nbPetites": 21,
+  "tailles": {
+   "12": 902,
+   "14": 2706,
+   "16": 764,
+   "17": 137,
+   "18": 179,
+   "24": 84,
+   "30": 34,
+   "32": 150,
+   "36": 34,
+   "46": 30
+  },
+  "h1": [
+   "La tech de Lomé\nse retrouve ici."
+  ],
+  "titre": "Agora Tech · Institut français du Togo",
+  "axe": []
+ },
+ {
+  "nom": "public__agenda__plein__grandtel",
+  "role": "public",
+  "ecran": "agenda",
+  "appareil": "grandtel",
+  "url": "/agenda",
+  "finale": "/agenda",
+  "statut": 200,
+  "largeur": 430,
+  "debordement": false,
+  "hauteur": 3778,
+  "ecrans": 4.1,
+  "cibles": 37,
+  "petites": [
+   "a « Lieux » 33×44"
+  ],
+  "nbPetites": 1,
+  "tailles": {
+   "12": 402,
+   "13": 25,
+   "14": 806,
+   "16": 128,
+   "20": 259,
+   "24": 2,
+   "30": 23,
+   "32": 18,
+   "48": 8
+  },
+  "h1": [
+   "L'AGENDA"
+  ],
+  "titre": "Agenda · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "public__evenement__plein__grandtel",
+  "role": "public",
+  "ecran": "evenement",
+  "appareil": "grandtel",
+  "url": "/evenements/atelier-flutter-pour-debuter-2026-12-22",
+  "finale": "/evenements/atelier-flutter-pour-debuter-2026-12-22",
+  "statut": 200,
+  "largeur": 430,
+  "debordement": false,
+  "hauteur": 1838,
+  "ecrans": 2,
+  "cibles": 30,
+  "petites": [
+   "summary « Comment venir » 350×20",
+   "a « Lieux » 33×44"
+  ],
+  "nbPetites": 2,
+  "tailles": {
+   "12": 429,
+   "14": 356,
+   "15": 50,
+   "16": 357,
+   "20": 47,
+   "36": 28
+  },
+  "h1": [
+   "ATELIER FLUTTER POUR DÉBUTER"
+  ],
+  "titre": "Atelier Flutter pour débuter · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "public__communautes__plein__grandtel",
+  "role": "public",
+  "ecran": "communautes",
+  "appareil": "grandtel",
+  "url": "/communautes",
+  "finale": "/communautes",
+  "statut": 200,
+  "largeur": 430,
+  "debordement": false,
+  "hauteur": 4357,
+  "ecrans": 4.7,
+  "cibles": 49,
+  "petites": [
+   "a « Tout l’agenda → » 99×20",
+   "a « GDG LOMÉ » 127×43",
+   "a « FEMMES & CODE TOGO » 189×29",
+   "a « CYBER TOGO » 107×29",
+   "a « DATA LOMÉ » 95×29",
+   "a « LES PROS DE LA TECH » 187×29",
+   "a « PYTHON TOGO » 120×29",
+   "a « TDEV » 46×29",
+   "a « Lieux » 33×44"
+  ],
+  "nbPetites": 9,
+  "tailles": {
+   "12": 461,
+   "14": 1204,
+   "16": 182,
+   "24": 71,
+   "30": 33,
+   "36": 39
+  },
+  "h1": [
+   "LA TECH DE LOMÉ\nSE RETROUVE ICI."
+  ],
+  "titre": "Communautés · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "public__connexion__plein__grandtel",
+  "role": "public",
+  "ecran": "connexion",
+  "appareil": "grandtel",
+  "url": "/connexion",
+  "finale": "/connexion",
+  "statut": 200,
+  "largeur": 430,
+  "debordement": false,
+  "hauteur": 1001,
+  "ecrans": 1.1,
+  "cibles": 11,
+  "petites": [],
+  "nbPetites": 0,
+  "tailles": {
+   "12": 356,
+   "14": 211,
+   "16": 142,
+   "36": 11,
+   "60": 35
+  },
+  "h1": [
+   "SE CONNECTER"
+  ],
+  "titre": "Se connecter · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "public__accueil__plein__tabp",
+  "role": "public",
+  "ecran": "accueil",
+  "appareil": "tabp",
+  "url": "/",
+  "finale": "/",
+  "statut": 200,
+  "largeur": 768,
+  "debordement": false,
+  "hauteur": 8602,
+  "ecrans": 8.4,
+  "cibles": 112,
+  "petites": [
+   "a « Agenda » 82×43",
+   "a « Communautés » 127×43",
+   "a « 7 communautés à découvrir » 301×36",
+   "a « CYBER TOGO » 160×43",
+   "a « DATA LOMÉ » 95×29",
+   "a « FEMMES & CODE TOGO » 189×29",
+   "a « GDG LOMÉ » 85×29",
+   "a « LES PROS DE LA TECH » 187×29",
+   "a « PYTHON TOGO » 120×29",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "summary « Réseaux sociaux (facultatif) » 591×20",
+   "input « consentement » 10×20",
+   "a « Lieux » 33×44"
+  ],
+  "nbPetites": 22,
+  "tailles": {
+   "12": 774,
+   "13": 128,
+   "14": 2706,
+   "15": 17,
+   "16": 764,
+   "18": 316,
+   "24": 84,
+   "30": 34,
+   "32": 150,
+   "36": 10,
+   "48": 24,
+   "62": 30
+  },
+  "h1": [
+   "La tech de Lomé\nse retrouve ici."
+  ],
+  "titre": "Agora Tech · Institut français du Togo",
+  "axe": []
+ },
+ {
+  "nom": "public__agenda__plein__tabp",
+  "role": "public",
+  "ecran": "agenda",
+  "appareil": "tabp",
+  "url": "/agenda",
+  "finale": "/agenda",
+  "statut": 200,
+  "largeur": 768,
+  "debordement": false,
+  "hauteur": 3460,
+  "ecrans": 3.4,
+  "cibles": 36,
+  "petites": [
+   "a « Agenda » 79×40",
+   "a « Communautés » 121×40",
+   "a « Lieux » 33×44"
+  ],
+  "nbPetites": 3,
+  "tailles": {
+   "12": 402,
+   "13": 25,
+   "14": 823,
+   "16": 128,
+   "24": 261,
+   "36": 23,
+   "38": 18,
+   "60": 8
+  },
+  "h1": [
+   "L'AGENDA"
+  ],
+  "titre": "Agenda · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "public__evenement__plein__tabp",
+  "role": "public",
+  "ecran": "evenement",
+  "appareil": "tabp",
+  "url": "/evenements/atelier-flutter-pour-debuter-2026-12-22",
+  "finale": "/evenements/atelier-flutter-pour-debuter-2026-12-22",
+  "statut": 200,
+  "largeur": 768,
+  "debordement": false,
+  "hauteur": 1549,
+  "ecrans": 1.5,
+  "cibles": 29,
+  "petites": [
+   "a « Agenda » 79×40",
+   "a « Communautés » 121×40",
+   "summary « Comment venir » 648×20",
+   "a « Lieux » 33×44"
+  ],
+  "nbPetites": 4,
+  "tailles": {
+   "12": 429,
+   "14": 373,
+   "15": 50,
+   "16": 357,
+   "20": 47,
+   "60": 28
+  },
+  "h1": [
+   "ATELIER FLUTTER POUR DÉBUTER"
+  ],
+  "titre": "Atelier Flutter pour débuter · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "public__communautes__plein__tabp",
+  "role": "public",
+  "ecran": "communautes",
+  "appareil": "tabp",
+  "url": "/communautes",
+  "finale": "/communautes",
+  "statut": 200,
+  "largeur": 768,
+  "debordement": false,
+  "hauteur": 3068,
+  "ecrans": 3,
+  "cibles": 48,
+  "petites": [
+   "a « Agenda » 79×40",
+   "a « Communautés » 121×40",
+   "a « Tout l’agenda → » 99×20",
+   "a « GDG LOMÉ » 127×43",
+   "a « FEMMES & CODE TOGO » 189×29",
+   "a « CYBER TOGO » 107×29",
+   "a « DATA LOMÉ » 95×29",
+   "a « LES PROS DE LA TECH » 187×29",
+   "a « PYTHON TOGO » 120×29",
+   "a « TDEV » 46×29",
+   "a « Lieux » 33×44"
+  ],
+  "nbPetites": 11,
+  "tailles": {
+   "12": 461,
+   "14": 1221,
+   "16": 182,
+   "24": 71,
+   "30": 33,
+   "36": 8,
+   "72": 31
+  },
+  "h1": [
+   "LA TECH DE LOMÉ\nSE RETROUVE ICI."
+  ],
+  "titre": "Communautés · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "public__connexion__plein__tabp",
+  "role": "public",
+  "ecran": "connexion",
+  "appareil": "tabp",
+  "url": "/connexion",
+  "finale": "/connexion",
+  "statut": 200,
+  "largeur": 768,
+  "debordement": false,
+  "hauteur": 1056,
+  "ecrans": 1,
+  "cibles": 11,
+  "petites": [],
+  "nbPetites": 0,
+  "tailles": {
+   "12": 356,
+   "14": 211,
+   "16": 142,
+   "36": 11,
+   "60": 35
+  },
+  "h1": [
+   "SE CONNECTER"
+  ],
+  "titre": "Se connecter · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "public__accueil__plein__tabl",
+  "role": "public",
+  "ecran": "accueil",
+  "appareil": "tabl",
+  "url": "/",
+  "finale": "/",
+  "statut": 200,
+  "largeur": 1024,
+  "debordement": false,
+  "hauteur": 6543,
+  "ecrans": 8.5,
+  "cibles": 115,
+  "petites": [
+   "a « Accueil » 49×41",
+   "a « Agenda » 82×43",
+   "a « Communautés » 127×43",
+   "a « Opportunités » 119×43",
+   "a « Trophées » 94×43",
+   "a « 7 communautés à découvrir » 301×36",
+   "a « CYBER TOGO » 160×43",
+   "a « DATA LOMÉ » 95×29",
+   "a « FEMMES & CODE TOGO » 189×29",
+   "a « GDG LOMÉ » 85×29",
+   "a « LES PROS DE LA TECH » 187×29",
+   "a « PYTHON TOGO » 120×29",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "summary « Réseaux sociaux (facultatif) » 493×20",
+   "input « consentement » 8×20",
+   "a « Lieux » 33×44"
+  ],
+  "nbPetites": 25,
+  "tailles": {
+   "12": 774,
+   "13": 128,
+   "14": 2706,
+   "15": 44,
+   "16": 764,
+   "18": 316,
+   "24": 84,
+   "30": 34,
+   "32": 150,
+   "36": 10,
+   "48": 24,
+   "51": 30
+  },
+  "h1": [
+   "La tech de Lomé\nse retrouve ici."
+  ],
+  "titre": "Agora Tech · Institut français du Togo",
+  "axe": []
+ },
+ {
+  "nom": "public__agenda__plein__tabl",
+  "role": "public",
+  "ecran": "agenda",
+  "appareil": "tabl",
+  "url": "/agenda",
+  "finale": "/agenda",
+  "statut": 200,
+  "largeur": 1024,
+  "debordement": false,
+  "hauteur": 3280,
+  "ecrans": 4.3,
+  "cibles": 38,
+  "petites": [
+   "a « Agenda » 79×40",
+   "a « Communautés » 121×40",
+   "a « Opportunités » 113×40",
+   "a « Trophées » 90×40",
+   "a « Lieux » 33×44"
+  ],
+  "nbPetites": 5,
+  "tailles": {
+   "12": 402,
+   "13": 25,
+   "14": 843,
+   "16": 128,
+   "24": 261,
+   "36": 23,
+   "38": 18,
+   "60": 8
+  },
+  "h1": [
+   "L'AGENDA"
+  ],
+  "titre": "Agenda · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "public__evenement__plein__tabl",
+  "role": "public",
+  "ecran": "evenement",
+  "appareil": "tabl",
+  "url": "/evenements/atelier-flutter-pour-debuter-2026-12-22",
+  "finale": "/evenements/atelier-flutter-pour-debuter-2026-12-22",
+  "statut": 200,
+  "largeur": 1024,
+  "debordement": false,
+  "hauteur": 1410,
+  "ecrans": 1.8,
+  "cibles": 31,
+  "petites": [
+   "a « Agenda » 79×40",
+   "a « Communautés » 121×40",
+   "a « Opportunités » 113×40",
+   "a « Trophées » 90×40",
+   "summary « Comment venir » 514×20",
+   "a « Lieux » 33×44"
+  ],
+  "nbPetites": 6,
+  "tailles": {
+   "12": 429,
+   "14": 393,
+   "15": 50,
+   "16": 357,
+   "20": 47,
+   "60": 28
+  },
+  "h1": [
+   "ATELIER FLUTTER POUR DÉBUTER"
+  ],
+  "titre": "Atelier Flutter pour débuter · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "public__communautes__plein__tabl",
+  "role": "public",
+  "ecran": "communautes",
+  "appareil": "tabl",
+  "url": "/communautes",
+  "finale": "/communautes",
+  "statut": 200,
+  "largeur": 1024,
+  "debordement": false,
+  "hauteur": 2924,
+  "ecrans": 3.8,
+  "cibles": 50,
+  "petites": [
+   "a « Agenda » 79×40",
+   "a « Communautés » 121×40",
+   "a « Opportunités » 113×40",
+   "a « Trophées » 90×40",
+   "a « Tout l’agenda → » 99×20",
+   "a « GDG LOMÉ » 127×43",
+   "a « FEMMES & CODE TOGO » 189×29",
+   "a « CYBER TOGO » 107×29",
+   "a « DATA LOMÉ » 95×29",
+   "a « LES PROS DE LA TECH » 187×29",
+   "a « PYTHON TOGO » 120×29",
+   "a « TDEV » 46×29",
+   "a « Lieux » 33×44"
+  ],
+  "nbPetites": 13,
+  "tailles": {
+   "12": 461,
+   "14": 1241,
+   "16": 182,
+   "24": 71,
+   "30": 33,
+   "36": 8,
+   "72": 31
+  },
+  "h1": [
+   "LA TECH DE LOMÉ\nSE RETROUVE ICI."
+  ],
+  "titre": "Communautés · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "public__connexion__plein__tabl",
+  "role": "public",
+  "ecran": "connexion",
+  "appareil": "tabl",
+  "url": "/connexion",
+  "finale": "/connexion",
+  "statut": 200,
+  "largeur": 1024,
+  "debordement": false,
+  "hauteur": 929,
+  "ecrans": 1.2,
+  "cibles": 11,
+  "petites": [],
+  "nbPetites": 0,
+  "tailles": {
+   "12": 356,
+   "14": 211,
+   "16": 142,
+   "36": 11,
+   "60": 35
+  },
+  "h1": [
+   "SE CONNECTER"
+  ],
+  "titre": "Se connecter · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "public__accueil__plein__ordi",
+  "role": "public",
+  "ecran": "accueil",
+  "appareil": "ordi",
+  "url": "/",
+  "finale": "/",
+  "statut": 200,
+  "largeur": 1366,
+  "debordement": false,
+  "hauteur": 6690,
+  "ecrans": 8.7,
+  "cibles": 115,
+  "petites": [
+   "a « Accueil » 49×41",
+   "a « Agenda » 82×43",
+   "a « Communautés » 127×43",
+   "a « Opportunités » 119×43",
+   "a « Trophées » 94×43",
+   "a « 7 communautés à découvrir » 301×36",
+   "a « CYBER TOGO » 160×43",
+   "a « DATA LOMÉ » 95×29",
+   "a « FEMMES & CODE TOGO » 189×29",
+   "a « GDG LOMÉ » 85×29",
+   "a « LES PROS DE LA TECH » 187×29",
+   "a « PYTHON TOGO » 120×29",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "summary « Réseaux sociaux (facultatif) » 689×20",
+   "label « J'accepte que l'IFT utilise ces coordonn » 723×39",
+   "input « consentement » 11×20",
+   "a « Lieux » 33×44"
+  ],
+  "nbPetites": 26,
+  "tailles": {
+   "12": 774,
+   "13": 128,
+   "14": 2706,
+   "15": 44,
+   "16": 764,
+   "18": 316,
+   "24": 84,
+   "30": 34,
+   "36": 10,
+   "42": 150,
+   "48": 24,
+   "68": 30
+  },
+  "h1": [
+   "La tech de Lomé\nse retrouve ici."
+  ],
+  "titre": "Agora Tech · Institut français du Togo",
+  "axe": []
+ },
+ {
+  "nom": "public__agenda__plein__ordi",
+  "role": "public",
+  "ecran": "agenda",
+  "appareil": "ordi",
+  "url": "/agenda",
+  "finale": "/agenda",
+  "statut": 200,
+  "largeur": 1366,
+  "debordement": false,
+  "hauteur": 3248,
+  "ecrans": 4.2,
+  "cibles": 38,
+  "petites": [
+   "a « Agenda » 79×40",
+   "a « Communautés » 121×40",
+   "a « Opportunités » 113×40",
+   "a « Trophées » 90×40",
+   "a « Lieux » 33×44"
+  ],
+  "nbPetites": 5,
+  "tailles": {
+   "12": 402,
+   "13": 25,
+   "14": 843,
+   "16": 128,
+   "24": 261,
+   "36": 23,
+   "38": 18,
+   "60": 8
+  },
+  "h1": [
+   "L'AGENDA"
+  ],
+  "titre": "Agenda · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "public__evenement__plein__ordi",
+  "role": "public",
+  "ecran": "evenement",
+  "appareil": "ordi",
+  "url": "/evenements/atelier-flutter-pour-debuter-2026-12-22",
+  "finale": "/evenements/atelier-flutter-pour-debuter-2026-12-22",
+  "statut": 200,
+  "largeur": 1366,
+  "debordement": false,
+  "hauteur": 1378,
+  "ecrans": 1.8,
+  "cibles": 31,
+  "petites": [
+   "a « Agenda » 79×40",
+   "a « Communautés » 121×40",
+   "a « Opportunités » 113×40",
+   "a « Trophées » 90×40",
+   "summary « Comment venir » 514×20",
+   "a « Lieux » 33×44"
+  ],
+  "nbPetites": 6,
+  "tailles": {
+   "12": 429,
+   "14": 393,
+   "15": 50,
+   "16": 357,
+   "20": 47,
+   "60": 28
+  },
+  "h1": [
+   "ATELIER FLUTTER POUR DÉBUTER"
+  ],
+  "titre": "Atelier Flutter pour débuter · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "public__communautes__plein__ordi",
+  "role": "public",
+  "ecran": "communautes",
+  "appareil": "ordi",
+  "url": "/communautes",
+  "finale": "/communautes",
+  "statut": 200,
+  "largeur": 1366,
+  "debordement": false,
+  "hauteur": 2892,
+  "ecrans": 3.8,
+  "cibles": 50,
+  "petites": [
+   "a « Agenda » 79×40",
+   "a « Communautés » 121×40",
+   "a « Opportunités » 113×40",
+   "a « Trophées » 90×40",
+   "a « Tout l’agenda → » 99×20",
+   "a « GDG LOMÉ » 127×43",
+   "a « FEMMES & CODE TOGO » 189×29",
+   "a « CYBER TOGO » 107×29",
+   "a « DATA LOMÉ » 95×29",
+   "a « LES PROS DE LA TECH » 187×29",
+   "a « PYTHON TOGO » 120×29",
+   "a « TDEV » 46×29",
+   "a « Lieux » 33×44"
+  ],
+  "nbPetites": 13,
+  "tailles": {
+   "12": 461,
+   "14": 1241,
+   "16": 182,
+   "24": 71,
+   "30": 33,
+   "36": 8,
+   "72": 31
+  },
+  "h1": [
+   "LA TECH DE LOMÉ\nSE RETROUVE ICI."
+  ],
+  "titre": "Communautés · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "public__connexion__plein__ordi",
+  "role": "public",
+  "ecran": "connexion",
+  "appareil": "ordi",
+  "url": "/connexion",
+  "finale": "/connexion",
+  "statut": 200,
+  "largeur": 1366,
+  "debordement": false,
+  "hauteur": 929,
+  "ecrans": 1.2,
+  "cibles": 11,
+  "petites": [],
+  "nbPetites": 0,
+  "tailles": {
+   "12": 356,
+   "14": 211,
+   "16": 142,
+   "36": 11,
+   "60": 35
+  },
+  "h1": [
+   "SE CONNECTER"
+  ],
+  "titre": "Se connecter · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "public__accueil__plein__large",
+  "role": "public",
+  "ecran": "accueil",
+  "appareil": "large",
+  "url": "/",
+  "finale": "/",
+  "statut": 200,
+  "largeur": 1440,
+  "debordement": false,
+  "hauteur": 6760,
+  "ecrans": 7.5,
+  "cibles": 115,
+  "petites": [
+   "a « Accueil » 49×41",
+   "a « Agenda » 82×43",
+   "a « Communautés » 127×43",
+   "a « Opportunités » 119×43",
+   "a « Trophées » 94×43",
+   "a « 7 communautés à découvrir » 301×36",
+   "a « CYBER TOGO » 160×43",
+   "a « DATA LOMÉ » 95×29",
+   "a « FEMMES & CODE TOGO » 189×29",
+   "a « GDG LOMÉ » 85×29",
+   "a « LES PROS DE LA TECH » 187×29",
+   "a « PYTHON TOGO » 120×29",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "summary « Réseaux sociaux (facultatif) » 689×20",
+   "label « J'accepte que l'IFT utilise ces coordonn » 723×39",
+   "input « consentement » 11×20",
+   "a « Lieux » 33×44"
+  ],
+  "nbPetites": 26,
+  "tailles": {
+   "12": 774,
+   "13": 128,
+   "14": 2706,
+   "15": 44,
+   "16": 764,
+   "18": 316,
+   "24": 84,
+   "30": 34,
+   "36": 10,
+   "44": 150,
+   "48": 24,
+   "71": 30
+  },
+  "h1": [
+   "La tech de Lomé\nse retrouve ici."
+  ],
+  "titre": "Agora Tech · Institut français du Togo",
+  "axe": []
+ },
+ {
+  "nom": "public__agenda__plein__large",
+  "role": "public",
+  "ecran": "agenda",
+  "appareil": "large",
+  "url": "/agenda",
+  "finale": "/agenda",
+  "statut": 200,
+  "largeur": 1440,
+  "debordement": false,
+  "hauteur": 3248,
+  "ecrans": 3.6,
+  "cibles": 38,
+  "petites": [
+   "a « Agenda » 79×40",
+   "a « Communautés » 121×40",
+   "a « Opportunités » 113×40",
+   "a « Trophées » 90×40",
+   "a « Lieux » 33×44"
+  ],
+  "nbPetites": 5,
+  "tailles": {
+   "12": 402,
+   "13": 25,
+   "14": 843,
+   "16": 128,
+   "24": 261,
+   "36": 23,
+   "38": 18,
+   "60": 8
+  },
+  "h1": [
+   "L'AGENDA"
+  ],
+  "titre": "Agenda · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "public__evenement__plein__large",
+  "role": "public",
+  "ecran": "evenement",
+  "appareil": "large",
+  "url": "/evenements/atelier-flutter-pour-debuter-2026-12-22",
+  "finale": "/evenements/atelier-flutter-pour-debuter-2026-12-22",
+  "statut": 200,
+  "largeur": 1440,
+  "debordement": false,
+  "hauteur": 1378,
+  "ecrans": 1.5,
+  "cibles": 31,
+  "petites": [
+   "a « Agenda » 79×40",
+   "a « Communautés » 121×40",
+   "a « Opportunités » 113×40",
+   "a « Trophées » 90×40",
+   "summary « Comment venir » 514×20",
+   "a « Lieux » 33×44"
+  ],
+  "nbPetites": 6,
+  "tailles": {
+   "12": 429,
+   "14": 393,
+   "15": 50,
+   "16": 357,
+   "20": 47,
+   "60": 28
+  },
+  "h1": [
+   "ATELIER FLUTTER POUR DÉBUTER"
+  ],
+  "titre": "Atelier Flutter pour débuter · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "public__communautes__plein__large",
+  "role": "public",
+  "ecran": "communautes",
+  "appareil": "large",
+  "url": "/communautes",
+  "finale": "/communautes",
+  "statut": 200,
+  "largeur": 1440,
+  "debordement": false,
+  "hauteur": 2892,
+  "ecrans": 3.2,
+  "cibles": 50,
+  "petites": [
+   "a « Agenda » 79×40",
+   "a « Communautés » 121×40",
+   "a « Opportunités » 113×40",
+   "a « Trophées » 90×40",
+   "a « Tout l’agenda → » 99×20",
+   "a « GDG LOMÉ » 127×43",
+   "a « FEMMES & CODE TOGO » 189×29",
+   "a « CYBER TOGO » 107×29",
+   "a « DATA LOMÉ » 95×29",
+   "a « LES PROS DE LA TECH » 187×29",
+   "a « PYTHON TOGO » 120×29",
+   "a « TDEV » 46×29",
+   "a « Lieux » 33×44"
+  ],
+  "nbPetites": 13,
+  "tailles": {
+   "12": 461,
+   "14": 1241,
+   "16": 182,
+   "24": 71,
+   "30": 33,
+   "36": 8,
+   "72": 31
+  },
+  "h1": [
+   "LA TECH DE LOMÉ\nSE RETROUVE ICI."
+  ],
+  "titre": "Communautés · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "public__connexion__plein__large",
+  "role": "public",
+  "ecran": "connexion",
+  "appareil": "large",
+  "url": "/connexion",
+  "finale": "/connexion",
+  "statut": 200,
+  "largeur": 1440,
+  "debordement": false,
+  "hauteur": 932,
+  "ecrans": 1,
+  "cibles": 11,
+  "petites": [],
+  "nbPetites": 0,
+  "tailles": {
+   "12": 356,
+   "14": 211,
+   "16": 142,
+   "36": 11,
+   "60": 35
+  },
+  "h1": [
+   "SE CONNECTER"
+  ],
+  "titre": "Se connecter · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "participant__mon-espace__plein__tel",
+  "role": "participant",
+  "ecran": "mon-espace",
+  "appareil": "tel",
+  "url": "/mon-espace",
+  "finale": "/mon-espace",
+  "statut": 200,
+  "largeur": 360,
+  "debordement": false,
+  "hauteur": 2184,
+  "ecrans": 3,
+  "cibles": 33,
+  "petites": [
+   "a « SOIRÉE PROJETS ÉTUDIANTS » 280×30"
+  ],
+  "nbPetites": 1,
+  "tailles": {
+   "12": 637,
+   "14": 705,
+   "16": 218,
+   "18": 174,
+   "20": 35,
+   "24": 24,
+   "30": 13
+  },
+  "h1": [
+   "MES ÉVÉNEMENTS"
+  ],
+  "titre": "Mon espace · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "participant__passeport__plein__tel",
+  "role": "participant",
+  "ecran": "passeport",
+  "appareil": "tel",
+  "url": "/mon-espace/passeport",
+  "finale": "/mon-espace/passeport",
+  "statut": 200,
+  "largeur": 360,
+  "debordement": false,
+  "hauteur": 2134,
+  "ecrans": 2.9,
+  "cibles": 43,
+  "petites": [
+   "input « genre » 1×1",
+   "input « genre » 1×1",
+   "input « genre » 1×1",
+   "input « genre » 1×1",
+   "input « trancheAge » 1×1",
+   "input « trancheAge » 1×1",
+   "input « trancheAge » 1×1",
+   "input « trancheAge » 1×1",
+   "input « statut » 1×1",
+   "input « statut » 1×1",
+   "input « statut » 1×1",
+   "input « statut » 1×1",
+   "input « statut » 1×1",
+   "summary « Supprimer mon compte » 280×20"
+  ],
+  "nbPetites": 14,
+  "tailles": {
+   "12": 563,
+   "14": 802,
+   "16": 22,
+   "18": 24,
+   "20": 36,
+   "30": 12
+  },
+  "h1": [
+   "KOSSI AMEGAH"
+  ],
+  "titre": "Mon passeport · Agora Tech",
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 2,
+    "cible": [
+     ".text-encre.rounded-carte.shadow-carte:nth-child(3) > h2 > em",
+     ".text-encre.rounded-carte.shadow-carte:nth-child(5) > h2 > em"
+    ]
+   }
+  ]
+ },
+ {
+  "nom": "participant__evenement__plein__tel",
+  "role": "participant",
+  "ecran": "evenement",
+  "appareil": "tel",
+  "url": "/evenements/atelier-flutter-pour-debuter-2026-12-22",
+  "finale": "/evenements/atelier-flutter-pour-debuter-2026-12-22",
+  "statut": 200,
+  "largeur": 360,
+  "debordement": false,
+  "hauteur": 2023,
+  "ecrans": 2.7,
+  "cibles": 32,
+  "petites": [
+   "summary « Comment venir » 280×20",
+   "a « Lieux » 33×44"
+  ],
+  "nbPetites": 2,
+  "tailles": {
+   "12": 430,
+   "14": 538,
+   "15": 50,
+   "16": 329,
+   "20": 47,
+   "36": 28
+  },
+  "h1": [
+   "ATELIER FLUTTER POUR DÉBUTER"
+  ],
+  "titre": "Atelier Flutter pour débuter · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "participant__evenement-jourj__plein__tel",
+  "role": "participant",
+  "ecran": "evenement-jourj",
+  "appareil": "tel",
+  "url": "/evenements/soiree-projets-etudiants-2026-12-19",
+  "finale": "/evenements/soiree-projets-etudiants-2026-12-19",
+  "statut": 200,
+  "largeur": 360,
+  "debordement": false,
+  "hauteur": 1968,
+  "ecrans": 2.7,
+  "cibles": 32,
+  "petites": [
+   "summary « Comment venir » 280×20",
+   "a « Lieux » 33×44"
+  ],
+  "nbPetites": 2,
+  "tailles": {
+   "12": 435,
+   "14": 538,
+   "15": 56,
+   "16": 246,
+   "20": 47,
+   "36": 24
+  },
+  "h1": [
+   "SOIRÉE PROJETS ÉTUDIANTS"
+  ],
+  "titre": "Soirée projets étudiants · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "participant__avis__plein__tel",
+  "role": "participant",
+  "ecran": "avis",
+  "appareil": "tel",
+  "url": "/evenements/meetup-python-lome-2026-10-10/avis",
+  "finale": "/evenements/meetup-python-lome-2026-10-10/avis",
+  "statut": 200,
+  "largeur": 360,
+  "debordement": false,
+  "hauteur": 740,
+  "ecrans": 1,
+  "cibles": 17,
+  "petites": [
+   "a « ← Meetup Python Lomé » 147×17",
+   "a « Lieux » 33×44"
+  ],
+  "nbPetites": 2,
+  "tailles": {
+   "12": 188,
+   "14": 282,
+   "30": 15
+  },
+  "h1": [
+   "MODIFIER MON AVIS"
+  ],
+  "titre": "Donner mon avis · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "participant__communaute-validation__plein__tel",
+  "role": "participant",
+  "ecran": "communaute-validation",
+  "appareil": "tel",
+  "url": "/communautes/femmes-code-togo",
+  "finale": "/communautes/femmes-code-togo",
+  "statut": 200,
+  "largeur": 360,
+  "debordement": false,
+  "hauteur": 2694,
+  "ecrans": 3.6,
+  "cibles": 27,
+  "petites": [
+   "a « Lieux » 33×44"
+  ],
+  "nbPetites": 1,
+  "tailles": {
+   "12": 333,
+   "14": 842,
+   "16": 239,
+   "17": 80,
+   "20": 55,
+   "24": 6,
+   "30": 4,
+   "36": 18
+  },
+  "h1": [
+   "FEMMES & CODE TOGO"
+  ],
+  "titre": "Femmes & Code Togo · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "participant__admin-refuse__refus__tel",
+  "role": "participant",
+  "ecran": "admin-refuse",
+  "appareil": "tel",
+  "url": "/admin",
+  "finale": "/mon-espace",
+  "statut": 200,
+  "largeur": 360,
+  "debordement": false,
+  "hauteur": 2184,
+  "ecrans": 3,
+  "cibles": 33,
+  "petites": [
+   "a « SOIRÉE PROJETS ÉTUDIANTS » 280×30"
+  ],
+  "nbPetites": 1,
+  "tailles": {
+   "12": 637,
+   "14": 705,
+   "16": 218,
+   "18": 174,
+   "20": 35,
+   "24": 24,
+   "30": 13
+  },
+  "h1": [
+   "MES ÉVÉNEMENTS"
+  ],
+  "titre": "Mon espace · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "participant__mon-espace__plein__grandtel",
+  "role": "participant",
+  "ecran": "mon-espace",
+  "appareil": "grandtel",
+  "url": "/mon-espace",
+  "finale": "/mon-espace",
+  "statut": 200,
+  "largeur": 430,
+  "debordement": false,
+  "hauteur": 2024,
+  "ecrans": 2.2,
+  "cibles": 33,
+  "petites": [
+   "a « SOIRÉE PROJETS ÉTUDIANTS » 350×30"
+  ],
+  "nbPetites": 1,
+  "tailles": {
+   "12": 637,
+   "14": 705,
+   "16": 218,
+   "18": 174,
+   "20": 35,
+   "24": 24,
+   "30": 13
+  },
+  "h1": [
+   "MES ÉVÉNEMENTS"
+  ],
+  "titre": "Mon espace · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "participant__passeport__plein__grandtel",
+  "role": "participant",
+  "ecran": "passeport",
+  "appareil": "grandtel",
+  "url": "/mon-espace/passeport",
+  "finale": "/mon-espace/passeport",
+  "statut": 200,
+  "largeur": 430,
+  "debordement": false,
+  "hauteur": 2120,
+  "ecrans": 2.3,
+  "cibles": 43,
+  "petites": [
+   "input « genre » 1×1",
+   "input « genre » 1×1",
+   "input « genre » 1×1",
+   "input « genre » 1×1",
+   "input « trancheAge » 1×1",
+   "input « trancheAge » 1×1",
+   "input « trancheAge » 1×1",
+   "input « trancheAge » 1×1",
+   "input « statut » 1×1",
+   "input « statut » 1×1",
+   "input « statut » 1×1",
+   "input « statut » 1×1",
+   "input « statut » 1×1",
+   "summary « Supprimer mon compte » 350×20"
+  ],
+  "nbPetites": 14,
+  "tailles": {
+   "12": 563,
+   "14": 802,
+   "16": 22,
+   "18": 24,
+   "20": 36,
+   "30": 12
+  },
+  "h1": [
+   "KOSSI AMEGAH"
+  ],
+  "titre": "Mon passeport · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "participant__mon-espace__plein__tabp",
+  "role": "participant",
+  "ecran": "mon-espace",
+  "appareil": "tabp",
+  "url": "/mon-espace",
+  "finale": "/mon-espace",
+  "statut": 200,
+  "largeur": 768,
+  "debordement": false,
+  "hauteur": 1974,
+  "ecrans": 1.9,
+  "cibles": 30,
+  "petites": [
+   "a « Agenda » 79×40",
+   "a « Communautés » 121×40",
+   "a « SOIRÉE PROJETS ÉTUDIANTS » 664×30"
+  ],
+  "nbPetites": 3,
+  "tailles": {
+   "12": 637,
+   "14": 722,
+   "16": 218,
+   "18": 174,
+   "20": 35,
+   "24": 24,
+   "36": 13
+  },
+  "h1": [
+   "MES ÉVÉNEMENTS"
+  ],
+  "titre": "Mon espace · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "participant__passeport__plein__tabp",
+  "role": "participant",
+  "ecran": "passeport",
+  "appareil": "tabp",
+  "url": "/mon-espace/passeport",
+  "finale": "/mon-espace/passeport",
+  "statut": 200,
+  "largeur": 768,
+  "debordement": false,
+  "hauteur": 2065,
+  "ecrans": 2,
+  "cibles": 38,
+  "petites": [
+   "input « genre » 1×1",
+   "input « genre » 1×1",
+   "input « genre » 1×1",
+   "input « genre » 1×1",
+   "input « trancheAge » 1×1",
+   "input « trancheAge » 1×1",
+   "input « trancheAge » 1×1",
+   "input « trancheAge » 1×1",
+   "input « statut » 1×1",
+   "input « statut » 1×1",
+   "input « statut » 1×1",
+   "input « statut » 1×1",
+   "input « statut » 1×1",
+   "summary « Supprimer mon compte » 408×20"
+  ],
+  "nbPetites": 14,
+  "tailles": {
+   "12": 563,
+   "14": 802,
+   "16": 22,
+   "18": 24,
+   "20": 36,
+   "30": 12
+  },
+  "h1": [
+   "KOSSI AMEGAH"
+  ],
+  "titre": "Mon passeport · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "participant__mon-espace__plein__tabl",
+  "role": "participant",
+  "ecran": "mon-espace",
+  "appareil": "tabl",
+  "url": "/mon-espace",
+  "finale": "/mon-espace",
+  "statut": 200,
+  "largeur": 1024,
+  "debordement": true,
+  "hauteur": 1464,
+  "ecrans": 1.8,
+  "cibles": 32,
+  "petites": [
+   "a « Agenda » 79×40",
+   "a « Communautés » 121×40",
+   "a « Opportunités » 113×40",
+   "a « Trophées » 90×40",
+   "a « SOIRÉE PROJETS ÉTUDIANTS » 368×30"
+  ],
+  "nbPetites": 5,
+  "tailles": {
+   "12": 643,
+   "14": 742,
+   "16": 218,
+   "18": 174,
+   "20": 35,
+   "24": 24,
+   "36": 13
+  },
+  "h1": [
+   "MES ÉVÉNEMENTS"
+  ],
+  "titre": "Mon espace · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "participant__passeport__plein__tabl",
+  "role": "participant",
+  "ecran": "passeport",
+  "appareil": "tabl",
+  "url": "/mon-espace/passeport",
+  "finale": "/mon-espace/passeport",
+  "statut": 200,
+  "largeur": 1024,
+  "debordement": false,
+  "hauteur": 2065,
+  "ecrans": 2.7,
+  "cibles": 38,
+  "petites": [
+   "input « genre » 1×1",
+   "input « genre » 1×1",
+   "input « genre » 1×1",
+   "input « genre » 1×1",
+   "input « trancheAge » 1×1",
+   "input « trancheAge » 1×1",
+   "input « trancheAge » 1×1",
+   "input « trancheAge » 1×1",
+   "input « statut » 1×1",
+   "input « statut » 1×1",
+   "input « statut » 1×1",
+   "input « statut » 1×1",
+   "input « statut » 1×1",
+   "summary « Supprimer mon compte » 408×20"
+  ],
+  "nbPetites": 14,
+  "tailles": {
+   "12": 563,
+   "14": 802,
+   "16": 22,
+   "18": 24,
+   "20": 36,
+   "30": 12
+  },
+  "h1": [
+   "KOSSI AMEGAH"
+  ],
+  "titre": "Mon passeport · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "participant__mon-espace__plein__ordi",
+  "role": "participant",
+  "ecran": "mon-espace",
+  "appareil": "ordi",
+  "url": "/mon-espace",
+  "finale": "/mon-espace",
+  "statut": 200,
+  "largeur": 1366,
+  "debordement": false,
+  "hauteur": 1088,
+  "ecrans": 1.4,
+  "cibles": 32,
+  "petites": [
+   "a « Agenda » 79×40",
+   "a « Communautés » 121×40",
+   "a « Opportunités » 113×40",
+   "a « Trophées » 90×40",
+   "a « SOIRÉE PROJETS ÉTUDIANTS » 573×30"
+  ],
+  "nbPetites": 5,
+  "tailles": {
+   "12": 643,
+   "14": 742,
+   "16": 218,
+   "18": 174,
+   "20": 35,
+   "24": 24,
+   "36": 13
+  },
+  "h1": [
+   "MES ÉVÉNEMENTS"
+  ],
+  "titre": "Mon espace · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "participant__passeport__plein__ordi",
+  "role": "participant",
+  "ecran": "passeport",
+  "appareil": "ordi",
+  "url": "/mon-espace/passeport",
+  "finale": "/mon-espace/passeport",
+  "statut": 200,
+  "largeur": 1366,
+  "debordement": false,
+  "hauteur": 2065,
+  "ecrans": 2.7,
+  "cibles": 38,
+  "petites": [
+   "input « genre » 1×1",
+   "input « genre » 1×1",
+   "input « genre » 1×1",
+   "input « genre » 1×1",
+   "input « trancheAge » 1×1",
+   "input « trancheAge » 1×1",
+   "input « trancheAge » 1×1",
+   "input « trancheAge » 1×1",
+   "input « statut » 1×1",
+   "input « statut » 1×1",
+   "input « statut » 1×1",
+   "input « statut » 1×1",
+   "input « statut » 1×1",
+   "summary « Supprimer mon compte » 408×20"
+  ],
+  "nbPetites": 14,
+  "tailles": {
+   "12": 563,
+   "14": 802,
+   "16": 22,
+   "18": 24,
+   "20": 36,
+   "30": 12
+  },
+  "h1": [
+   "KOSSI AMEGAH"
+  ],
+  "titre": "Mon passeport · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "participant__mon-espace__plein__large",
+  "role": "participant",
+  "ecran": "mon-espace",
+  "appareil": "large",
+  "url": "/mon-espace",
+  "finale": "/mon-espace",
+  "statut": 200,
+  "largeur": 1440,
+  "debordement": false,
+  "hauteur": 1088,
+  "ecrans": 1.2,
+  "cibles": 32,
+  "petites": [
+   "a « Agenda » 79×40",
+   "a « Communautés » 121×40",
+   "a « Opportunités » 113×40",
+   "a « Trophées » 90×40",
+   "a « SOIRÉE PROJETS ÉTUDIANTS » 598×30"
+  ],
+  "nbPetites": 5,
+  "tailles": {
+   "12": 643,
+   "14": 742,
+   "16": 218,
+   "18": 174,
+   "20": 35,
+   "24": 24,
+   "36": 13
+  },
+  "h1": [
+   "MES ÉVÉNEMENTS"
+  ],
+  "titre": "Mon espace · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "participant__passeport__plein__large",
+  "role": "participant",
+  "ecran": "passeport",
+  "appareil": "large",
+  "url": "/mon-espace/passeport",
+  "finale": "/mon-espace/passeport",
+  "statut": 200,
+  "largeur": 1440,
+  "debordement": false,
+  "hauteur": 2065,
+  "ecrans": 2.3,
+  "cibles": 38,
+  "petites": [
+   "input « genre » 1×1",
+   "input « genre » 1×1",
+   "input « genre » 1×1",
+   "input « genre » 1×1",
+   "input « trancheAge » 1×1",
+   "input « trancheAge » 1×1",
+   "input « trancheAge » 1×1",
+   "input « trancheAge » 1×1",
+   "input « statut » 1×1",
+   "input « statut » 1×1",
+   "input « statut » 1×1",
+   "input « statut » 1×1",
+   "input « statut » 1×1",
+   "summary « Supprimer mon compte » 408×20"
+  ],
+  "nbPetites": 14,
+  "tailles": {
+   "12": 563,
+   "14": 802,
+   "16": 22,
+   "18": 24,
+   "20": 36,
+   "30": 12
+  },
+  "h1": [
+   "KOSSI AMEGAH"
+  ],
+  "titre": "Mon passeport · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "responsable__tableau-de-bord__plein__tel",
+  "role": "responsable",
+  "ecran": "tableau-de-bord",
+  "appareil": "tel",
+  "url": "/communaute",
+  "finale": "/communaute",
+  "statut": 200,
+  "largeur": 360,
+  "debordement": false,
+  "hauteur": 1436,
+  "ecrans": 1.9,
+  "cibles": 34,
+  "petites": [],
+  "nbPetites": 0,
+  "tailles": {
+   "12": 611,
+   "14": 857,
+   "15": 80,
+   "16": 44,
+   "20": 25,
+   "30": 10,
+   "36": 4
+  },
+  "h1": [
+   "BONJOUR AWA"
+  ],
+  "titre": "Ma communauté · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "responsable__evenements__plein__tel",
+  "role": "responsable",
+  "ecran": "evenements",
+  "appareil": "tel",
+  "url": "/communaute/evenements",
+  "finale": "/communaute/evenements",
+  "statut": 200,
+  "largeur": 360,
+  "debordement": false,
+  "hauteur": 1162,
+  "ecrans": 1.6,
+  "cibles": 33,
+  "petites": [],
+  "nbPetites": 0,
+  "tailles": {
+   "12": 615,
+   "14": 1036,
+   "15": 105,
+   "16": 13,
+   "30": 10
+  },
+  "h1": [
+   "ÉVÉNEMENTS"
+  ],
+  "titre": "Événements · Ma communauté · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "responsable__demandes__plein__tel",
+  "role": "responsable",
+  "ecran": "demandes",
+  "appareil": "tel",
+  "url": "/communaute/demandes",
+  "finale": "/communaute/demandes",
+  "statut": 200,
+  "largeur": 360,
+  "debordement": false,
+  "hauteur": 1126,
+  "ecrans": 1.5,
+  "cibles": 30,
+  "petites": [],
+  "nbPetites": 0,
+  "tailles": {
+   "12": 639,
+   "14": 731,
+   "15": 105,
+   "16": 40,
+   "20": 16,
+   "30": 17
+  },
+  "h1": [
+   "SALLES ET DEMANDES"
+  ],
+  "titre": "Salles et demandes · Ma communauté · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "responsable__nouvelle-demande__plein__tel",
+  "role": "responsable",
+  "ecran": "nouvelle-demande",
+  "appareil": "tel",
+  "url": "/communaute/demandes/nouvelle",
+  "finale": "/communaute/demandes/nouvelle",
+  "statut": 200,
+  "largeur": 360,
+  "debordement": false,
+  "hauteur": 1979,
+  "ecrans": 2.7,
+  "cibles": 34,
+  "petites": [
+   "a « ← Ma communauté » 118×20",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1"
+  ],
+  "nbPetites": 11,
+  "tailles": {
+   "12": 314,
+   "14": 321,
+   "15": 192,
+   "16": 18,
+   "20": 40,
+   "36": 17
+  },
+  "h1": [
+   "RÉSERVER UNE SALLE"
+  ],
+  "titre": "Nouvelle demande de salle · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "responsable__demande__plein__tel",
+  "role": "responsable",
+  "ecran": "demande",
+  "appareil": "tel",
+  "url": "/communaute/demandes/16",
+  "finale": "/communaute/demandes/16",
+  "statut": 200,
+  "largeur": 360,
+  "debordement": false,
+  "hauteur": 1049,
+  "ecrans": 1.4,
+  "cibles": 6,
+  "petites": [
+   "a « ← Ma communauté » 118×20"
+  ],
+  "nbPetites": 1,
+  "tailles": {
+   "12": 287,
+   "14": 359,
+   "18": 15,
+   "24": 25
+  },
+  "h1": [
+   "ATELIER ACCESSIBILITÉ WEB"
+  ],
+  "titre": "Suivi de la demande · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "responsable__membres__plein__tel",
+  "role": "responsable",
+  "ecran": "membres",
+  "appareil": "tel",
+  "url": "/communaute/membres",
+  "finale": "/communaute/membres",
+  "statut": 200,
+  "largeur": 360,
+  "debordement": false,
+  "hauteur": 781,
+  "ecrans": 1.1,
+  "cibles": 35,
+  "petites": [],
+  "nbPetites": 0,
+  "tailles": {
+   "12": 486,
+   "14": 945,
+   "16": 57,
+   "30": 10
+  },
+  "h1": [
+   "LES MEMBRES"
+  ],
+  "titre": "Membres · Ma communauté · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "responsable__vitrine__plein__tel",
+  "role": "responsable",
+  "ecran": "vitrine",
+  "appareil": "tel",
+  "url": "/communaute/vitrine",
+  "finale": "/communaute/vitrine",
+  "statut": 200,
+  "largeur": 360,
+  "debordement": false,
+  "hauteur": 2233,
+  "ecrans": 3,
+  "cibles": 58,
+  "petites": [
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "a « FEMMES & CODE TOGO » 189×29",
+   "summary « Version anglaise FACULTATIVE » 254×24"
+  ],
+  "nbPetites": 12,
+  "tailles": {
+   "12": 701,
+   "14": 1119,
+   "15": 118,
+   "16": 40,
+   "24": 18,
+   "30": 12
+  },
+  "h1": [
+   "PAGE PUBLIQUE"
+  ],
+  "titre": "Page publique · Ma communauté · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "responsable__intervenants__plein__tel",
+  "role": "responsable",
+  "ecran": "intervenants",
+  "appareil": "tel",
+  "url": "/communaute/intervenants",
+  "finale": "/communaute/intervenants",
+  "statut": 200,
+  "largeur": 360,
+  "debordement": false,
+  "hauteur": 2279,
+  "ecrans": 3.1,
+  "cibles": 43,
+  "petites": [
+   "a « Adjoa Gbeassor » 111×19"
+  ],
+  "nbPetites": 1,
+  "tailles": {
+   "12": 707,
+   "14": 1555,
+   "16": 101,
+   "20": 31,
+   "30": 15
+  },
+  "h1": [
+   "LES INTERVENANTS"
+  ],
+  "titre": "Intervenants · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "responsable__checkin__plein__tel",
+  "role": "responsable",
+  "ecran": "checkin",
+  "appareil": "tel",
+  "url": "/communaute/checkin/soiree-projets-etudiants",
+  "finale": "/communaute/checkin/soiree-projets-etudiants",
+  "statut": 200,
+  "largeur": 360,
+  "debordement": false,
+  "hauteur": 740,
+  "ecrans": 1,
+  "cibles": 5,
+  "petites": [],
+  "nbPetites": 0,
+  "tailles": {
+   "12": 140,
+   "16": 155,
+   "48": 7
+  },
+  "h1": [
+   "RIEN ICI"
+  ],
+  "titre": "Check-in · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "responsable__apres__plein__tel",
+  "role": "responsable",
+  "ecran": "apres",
+  "appareil": "tel",
+  "url": "/communaute/evenements",
+  "finale": "/communaute/evenements",
+  "statut": 200,
+  "largeur": 360,
+  "debordement": false,
+  "hauteur": 1162,
+  "ecrans": 1.6,
+  "cibles": 33,
+  "petites": [],
+  "nbPetites": 0,
+  "tailles": {
+   "12": 615,
+   "14": 1036,
+   "15": 105,
+   "16": 13,
+   "30": 10
+  },
+  "h1": [
+   "ÉVÉNEMENTS"
+  ],
+  "titre": "Événements · Ma communauté · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "responsable__tableau-de-bord__plein__grandtel",
+  "role": "responsable",
+  "ecran": "tableau-de-bord",
+  "appareil": "grandtel",
+  "url": "/communaute",
+  "finale": "/communaute",
+  "statut": 200,
+  "largeur": 430,
+  "debordement": false,
+  "hauteur": 1312,
+  "ecrans": 1.4,
+  "cibles": 34,
+  "petites": [],
+  "nbPetites": 0,
+  "tailles": {
+   "12": 611,
+   "14": 857,
+   "15": 80,
+   "16": 44,
+   "20": 25,
+   "30": 10,
+   "36": 4
+  },
+  "h1": [
+   "BONJOUR AWA"
+  ],
+  "titre": "Ma communauté · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "responsable__nouvelle-demande__plein__grandtel",
+  "role": "responsable",
+  "ecran": "nouvelle-demande",
+  "appareil": "grandtel",
+  "url": "/communaute/demandes/nouvelle",
+  "finale": "/communaute/demandes/nouvelle",
+  "statut": 200,
+  "largeur": 430,
+  "debordement": false,
+  "hauteur": 1941,
+  "ecrans": 2.1,
+  "cibles": 34,
+  "petites": [
+   "a « ← Ma communauté » 118×20",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1"
+  ],
+  "nbPetites": 11,
+  "tailles": {
+   "12": 314,
+   "14": 321,
+   "15": 192,
+   "16": 18,
+   "20": 40,
+   "36": 17
+  },
+  "h1": [
+   "RÉSERVER UNE SALLE"
+  ],
+  "titre": "Nouvelle demande de salle · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "responsable__checkin__plein__grandtel",
+  "role": "responsable",
+  "ecran": "checkin",
+  "appareil": "grandtel",
+  "url": "/communaute/checkin/soiree-projets-etudiants",
+  "finale": "/communaute/checkin/soiree-projets-etudiants",
+  "statut": 200,
+  "largeur": 430,
+  "debordement": false,
+  "hauteur": 932,
+  "ecrans": 1,
+  "cibles": 5,
+  "petites": [],
+  "nbPetites": 0,
+  "tailles": {
+   "12": 140,
+   "16": 155,
+   "48": 7
+  },
+  "h1": [
+   "RIEN ICI"
+  ],
+  "titre": "Check-in · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "responsable__tableau-de-bord__plein__tabp",
+  "role": "responsable",
+  "ecran": "tableau-de-bord",
+  "appareil": "tabp",
+  "url": "/communaute",
+  "finale": "/communaute",
+  "statut": 200,
+  "largeur": 768,
+  "debordement": false,
+  "hauteur": 1229,
+  "ecrans": 1.2,
+  "cibles": 31,
+  "petites": [
+   "a « Agenda » 79×40",
+   "a « Communautés » 121×40"
+  ],
+  "nbPetites": 2,
+  "tailles": {
+   "12": 611,
+   "14": 874,
+   "15": 80,
+   "16": 44,
+   "20": 25,
+   "36": 14
+  },
+  "h1": [
+   "BONJOUR AWA"
+  ],
+  "titre": "Ma communauté · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "responsable__nouvelle-demande__plein__tabp",
+  "role": "responsable",
+  "ecran": "nouvelle-demande",
+  "appareil": "tabp",
+  "url": "/communaute/demandes/nouvelle",
+  "finale": "/communaute/demandes/nouvelle",
+  "statut": 200,
+  "largeur": 768,
+  "debordement": false,
+  "hauteur": 1592,
+  "ecrans": 1.6,
+  "cibles": 34,
+  "petites": [
+   "a « ← Ma communauté » 118×20",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1"
+  ],
+  "nbPetites": 11,
+  "tailles": {
+   "12": 314,
+   "14": 321,
+   "15": 192,
+   "16": 18,
+   "20": 40,
+   "36": 17
+  },
+  "h1": [
+   "RÉSERVER UNE SALLE"
+  ],
+  "titre": "Nouvelle demande de salle · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "responsable__checkin__plein__tabp",
+  "role": "responsable",
+  "ecran": "checkin",
+  "appareil": "tabp",
+  "url": "/communaute/checkin/soiree-projets-etudiants",
+  "finale": "/communaute/checkin/soiree-projets-etudiants",
+  "statut": 200,
+  "largeur": 768,
+  "debordement": false,
+  "hauteur": 1024,
+  "ecrans": 1,
+  "cibles": 5,
+  "petites": [],
+  "nbPetites": 0,
+  "tailles": {
+   "12": 140,
+   "16": 155,
+   "48": 7
+  },
+  "h1": [
+   "RIEN ICI"
+  ],
+  "titre": "Check-in · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "responsable__tableau-de-bord__plein__tabl",
+  "role": "responsable",
+  "ecran": "tableau-de-bord",
+  "appareil": "tabl",
+  "url": "/communaute",
+  "finale": "/communaute",
+  "statut": 200,
+  "largeur": 1024,
+  "debordement": true,
+  "hauteur": 858,
+  "ecrans": 1,
+  "cibles": 32,
+  "petites": [
+   "a « Agenda » 79×40",
+   "a « Communautés » 121×40",
+   "a « Opportunités » 113×40",
+   "a « Trophées » 90×40"
+  ],
+  "nbPetites": 4,
+  "tailles": {
+   "12": 617,
+   "14": 894,
+   "15": 80,
+   "16": 44,
+   "20": 25,
+   "36": 14
+  },
+  "h1": [
+   "BONJOUR AWA"
+  ],
+  "titre": "Ma communauté · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "responsable__nouvelle-demande__plein__tabl",
+  "role": "responsable",
+  "ecran": "nouvelle-demande",
+  "appareil": "tabl",
+  "url": "/communaute/demandes/nouvelle",
+  "finale": "/communaute/demandes/nouvelle",
+  "statut": 200,
+  "largeur": 1024,
+  "debordement": false,
+  "hauteur": 1592,
+  "ecrans": 2.1,
+  "cibles": 34,
+  "petites": [
+   "a « ← Ma communauté » 118×20",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1"
+  ],
+  "nbPetites": 11,
+  "tailles": {
+   "12": 314,
+   "14": 321,
+   "15": 192,
+   "16": 18,
+   "20": 40,
+   "36": 17
+  },
+  "h1": [
+   "RÉSERVER UNE SALLE"
+  ],
+  "titre": "Nouvelle demande de salle · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "responsable__checkin__plein__tabl",
+  "role": "responsable",
+  "ecran": "checkin",
+  "appareil": "tabl",
+  "url": "/communaute/checkin/soiree-projets-etudiants",
+  "finale": "/communaute/checkin/soiree-projets-etudiants",
+  "statut": 200,
+  "largeur": 1024,
+  "debordement": false,
+  "hauteur": 768,
+  "ecrans": 1,
+  "cibles": 5,
+  "petites": [],
+  "nbPetites": 0,
+  "tailles": {
+   "12": 140,
+   "16": 155,
+   "48": 7
+  },
+  "h1": [
+   "RIEN ICI"
+  ],
+  "titre": "Check-in · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "responsable__tableau-de-bord__plein__ordi",
+  "role": "responsable",
+  "ecran": "tableau-de-bord",
+  "appareil": "ordi",
+  "url": "/communaute",
+  "finale": "/communaute",
+  "statut": 200,
+  "largeur": 1366,
+  "debordement": false,
+  "hauteur": 838,
+  "ecrans": 1.1,
+  "cibles": 32,
+  "petites": [
+   "a « Agenda » 79×40",
+   "a « Communautés » 121×40",
+   "a « Opportunités » 113×40",
+   "a « Trophées » 90×40"
+  ],
+  "nbPetites": 4,
+  "tailles": {
+   "12": 617,
+   "14": 894,
+   "15": 80,
+   "16": 44,
+   "20": 25,
+   "36": 14
+  },
+  "h1": [
+   "BONJOUR AWA"
+  ],
+  "titre": "Ma communauté · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "responsable__nouvelle-demande__plein__ordi",
+  "role": "responsable",
+  "ecran": "nouvelle-demande",
+  "appareil": "ordi",
+  "url": "/communaute/demandes/nouvelle",
+  "finale": "/communaute/demandes/nouvelle",
+  "statut": 200,
+  "largeur": 1366,
+  "debordement": false,
+  "hauteur": 1592,
+  "ecrans": 2.1,
+  "cibles": 34,
+  "petites": [
+   "a « ← Ma communauté » 118×20",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1"
+  ],
+  "nbPetites": 11,
+  "tailles": {
+   "12": 314,
+   "14": 321,
+   "15": 192,
+   "16": 18,
+   "20": 40,
+   "36": 17
+  },
+  "h1": [
+   "RÉSERVER UNE SALLE"
+  ],
+  "titre": "Nouvelle demande de salle · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "responsable__checkin__plein__ordi",
+  "role": "responsable",
+  "ecran": "checkin",
+  "appareil": "ordi",
+  "url": "/communaute/checkin/soiree-projets-etudiants",
+  "finale": "/communaute/checkin/soiree-projets-etudiants",
+  "statut": 200,
+  "largeur": 1366,
+  "debordement": false,
+  "hauteur": 768,
+  "ecrans": 1,
+  "cibles": 5,
+  "petites": [],
+  "nbPetites": 0,
+  "tailles": {
+   "12": 140,
+   "16": 155,
+   "48": 7
+  },
+  "h1": [
+   "RIEN ICI"
+  ],
+  "titre": "Check-in · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "responsable__tableau-de-bord__plein__large",
+  "role": "responsable",
+  "ecran": "tableau-de-bord",
+  "appareil": "large",
+  "url": "/communaute",
+  "finale": "/communaute",
+  "statut": 200,
+  "largeur": 1440,
+  "debordement": false,
+  "hauteur": 932,
+  "ecrans": 1,
+  "cibles": 32,
+  "petites": [
+   "a « Agenda » 79×40",
+   "a « Communautés » 121×40",
+   "a « Opportunités » 113×40",
+   "a « Trophées » 90×40"
+  ],
+  "nbPetites": 4,
+  "tailles": {
+   "12": 617,
+   "14": 894,
+   "15": 80,
+   "16": 44,
+   "20": 25,
+   "36": 14
+  },
+  "h1": [
+   "BONJOUR AWA"
+  ],
+  "titre": "Ma communauté · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "responsable__nouvelle-demande__plein__large",
+  "role": "responsable",
+  "ecran": "nouvelle-demande",
+  "appareil": "large",
+  "url": "/communaute/demandes/nouvelle",
+  "finale": "/communaute/demandes/nouvelle",
+  "statut": 200,
+  "largeur": 1440,
+  "debordement": false,
+  "hauteur": 1592,
+  "ecrans": 1.8,
+  "cibles": 34,
+  "petites": [
+   "a « ← Ma communauté » 118×20",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1"
+  ],
+  "nbPetites": 11,
+  "tailles": {
+   "12": 314,
+   "14": 321,
+   "15": 192,
+   "16": 18,
+   "20": 40,
+   "36": 17
+  },
+  "h1": [
+   "RÉSERVER UNE SALLE"
+  ],
+  "titre": "Nouvelle demande de salle · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "responsable__checkin__plein__large",
+  "role": "responsable",
+  "ecran": "checkin",
+  "appareil": "large",
+  "url": "/communaute/checkin/soiree-projets-etudiants",
+  "finale": "/communaute/checkin/soiree-projets-etudiants",
+  "statut": 200,
+  "largeur": 1440,
+  "debordement": false,
+  "hauteur": 900,
+  "ecrans": 1,
+  "cibles": 5,
+  "petites": [],
+  "nbPetites": 0,
+  "tailles": {
+   "12": 140,
+   "16": 155,
+   "48": 7
+  },
+  "h1": [
+   "RIEN ICI"
+  ],
+  "titre": "Check-in · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "partenaire__espace__plein__tel",
+  "role": "partenaire",
+  "ecran": "espace",
+  "appareil": "tel",
+  "url": "/partenaire",
+  "finale": "/partenaire",
+  "statut": 200,
+  "largeur": 360,
+  "debordement": false,
+  "hauteur": 3157,
+  "ecrans": 4.3,
+  "cibles": 80,
+  "petites": [
+   "a « Cyber Togo » 80×24",
+   "a « Data Lomé » 76×24",
+   "a « Femmes & Code Togo » 152×24",
+   "a « GDG Lomé » 73×24",
+   "a « Les Pros de la Tech » 135×24",
+   "a « Python Togo » 88×24",
+   "a « TDEV » 39×24",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « situations » 13×13",
+   "input « situations » 13×13",
+   "input « situations » 13×13",
+   "input « situations » 13×13",
+   "input « situations » 13×13",
+   "summary « Réserver à certaines communautés (facult » 254×40",
+   "input « communautesCiblees » 13×13",
+   "input « communautesCiblees » 13×13",
+   "input « communautesCiblees » 13×13",
+   "input « communautesCiblees » 13×13",
+   "input « communautesCiblees » 13×13",
+   "input « communautesCiblees » 13×13",
+   "input « communautesCiblees » 13×13"
+  ],
+  "nbPetites": 34,
+  "tailles": {
+   "12": 862,
+   "14": 799,
+   "16": 309,
+   "18": 73,
+   "30": 16
+  },
+  "h1": [
+   "ESPACE PARTENAIRE"
+  ],
+  "titre": "Espace partenaire · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "partenaire__espace__plein__grandtel",
+  "role": "partenaire",
+  "ecran": "espace",
+  "appareil": "grandtel",
+  "url": "/partenaire",
+  "finale": "/partenaire",
+  "statut": 200,
+  "largeur": 430,
+  "debordement": false,
+  "hauteur": 2921,
+  "ecrans": 3.1,
+  "cibles": 80,
+  "petites": [
+   "a « Cyber Togo » 80×24",
+   "a « Data Lomé » 76×24",
+   "a « Femmes & Code Togo » 152×24",
+   "a « GDG Lomé » 73×24",
+   "a « Les Pros de la Tech » 135×24",
+   "a « Python Togo » 88×24",
+   "a « TDEV » 39×24",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « situations » 13×13",
+   "input « situations » 13×13",
+   "input « situations » 13×13",
+   "input « situations » 13×13",
+   "input « situations » 13×13",
+   "summary « Réserver à certaines communautés (facult » 324×20",
+   "input « communautesCiblees » 13×13",
+   "input « communautesCiblees » 13×13",
+   "input « communautesCiblees » 13×13",
+   "input « communautesCiblees » 13×13",
+   "input « communautesCiblees » 13×13",
+   "input « communautesCiblees » 13×13",
+   "input « communautesCiblees » 13×13"
+  ],
+  "nbPetites": 34,
+  "tailles": {
+   "12": 862,
+   "14": 799,
+   "16": 309,
+   "18": 73,
+   "30": 16
+  },
+  "h1": [
+   "ESPACE PARTENAIRE"
+  ],
+  "titre": "Espace partenaire · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "partenaire__espace__plein__tabp",
+  "role": "partenaire",
+  "ecran": "espace",
+  "appareil": "tabp",
+  "url": "/partenaire",
+  "finale": "/partenaire",
+  "statut": 200,
+  "largeur": 768,
+  "debordement": false,
+  "hauteur": 2510,
+  "ecrans": 2.5,
+  "cibles": 77,
+  "petites": [
+   "a « Agenda » 79×40",
+   "a « Communautés » 121×40",
+   "a « Cyber Togo » 80×24",
+   "a « Data Lomé » 76×24",
+   "a « Femmes & Code Togo » 152×24",
+   "a « GDG Lomé » 73×24",
+   "a « Les Pros de la Tech » 135×24",
+   "a « Python Togo » 88×24",
+   "a « TDEV » 39×24",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « situations » 13×13",
+   "input « situations » 13×13",
+   "input « situations » 13×13",
+   "input « situations » 13×13",
+   "input « situations » 13×13",
+   "summary « Réserver à certaines communautés (facult » 638×20",
+   "input « communautesCiblees » 13×13",
+   "input « communautesCiblees » 13×13",
+   "input « communautesCiblees » 13×13",
+   "input « communautesCiblees » 13×13",
+   "input « communautesCiblees » 13×13"
+  ],
+  "nbPetites": 36,
+  "tailles": {
+   "12": 862,
+   "14": 816,
+   "16": 309,
+   "18": 73,
+   "36": 16
+  },
+  "h1": [
+   "ESPACE PARTENAIRE"
+  ],
+  "titre": "Espace partenaire · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "partenaire__espace__plein__tabl",
+  "role": "partenaire",
+  "ecran": "espace",
+  "appareil": "tabl",
+  "url": "/partenaire",
+  "finale": "/partenaire",
+  "statut": 200,
+  "largeur": 1024,
+  "debordement": true,
+  "hauteur": 2428,
+  "ecrans": 2.9,
+  "cibles": 79,
+  "petites": [
+   "a « Agenda » 79×40",
+   "a « Communautés » 121×40",
+   "a « Opportunités » 113×40",
+   "a « Trophées » 90×40",
+   "a « Cyber Togo » 80×24",
+   "a « Data Lomé » 76×24",
+   "a « Femmes & Code Togo » 152×24",
+   "a « GDG Lomé » 73×24",
+   "a « Les Pros de la Tech » 135×24",
+   "a « Python Togo » 88×24",
+   "a « TDEV » 39×24",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « situations » 13×13",
+   "input « situations » 13×13",
+   "input « situations » 13×13",
+   "input « situations » 13×13",
+   "input « situations » 13×13",
+   "summary « Réserver à certaines communautés (facult » 638×20",
+   "input « communautesCiblees » 13×13",
+   "input « communautesCiblees » 13×13",
+   "input « communautesCiblees » 13×13"
+  ],
+  "nbPetites": 38,
+  "tailles": {
+   "12": 868,
+   "14": 836,
+   "16": 309,
+   "18": 73,
+   "36": 16
+  },
+  "h1": [
+   "ESPACE PARTENAIRE"
+  ],
+  "titre": "Espace partenaire · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "partenaire__espace__plein__ordi",
+  "role": "partenaire",
+  "ecran": "espace",
+  "appareil": "ordi",
+  "url": "/partenaire",
+  "finale": "/partenaire",
+  "statut": 200,
+  "largeur": 1366,
+  "debordement": false,
+  "hauteur": 2324,
+  "ecrans": 3,
+  "cibles": 79,
+  "petites": [
+   "a « Agenda » 79×40",
+   "a « Communautés » 121×40",
+   "a « Opportunités » 113×40",
+   "a « Trophées » 90×40",
+   "a « Cyber Togo » 80×24",
+   "a « Data Lomé » 76×24",
+   "a « Femmes & Code Togo » 152×24",
+   "a « GDG Lomé » 73×24",
+   "a « Les Pros de la Tech » 135×24",
+   "a « Python Togo » 88×24",
+   "a « TDEV » 39×24",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « situations » 13×13",
+   "input « situations » 13×13",
+   "input « situations » 13×13",
+   "input « situations » 13×13",
+   "input « situations » 13×13",
+   "summary « Réserver à certaines communautés (facult » 980×20",
+   "input « communautesCiblees » 13×13",
+   "input « communautesCiblees » 13×13",
+   "input « communautesCiblees » 13×13"
+  ],
+  "nbPetites": 38,
+  "tailles": {
+   "12": 868,
+   "14": 836,
+   "16": 309,
+   "18": 73,
+   "36": 16
+  },
+  "h1": [
+   "ESPACE PARTENAIRE"
+  ],
+  "titre": "Espace partenaire · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "partenaire__espace__plein__large",
+  "role": "partenaire",
+  "ecran": "espace",
+  "appareil": "large",
+  "url": "/partenaire",
+  "finale": "/partenaire",
+  "statut": 200,
+  "largeur": 1440,
+  "debordement": false,
+  "hauteur": 2324,
+  "ecrans": 2.6,
+  "cibles": 79,
+  "petites": [
+   "a « Agenda » 79×40",
+   "a « Communautés » 121×40",
+   "a « Opportunités » 113×40",
+   "a « Trophées » 90×40",
+   "a « Cyber Togo » 80×24",
+   "a « Data Lomé » 76×24",
+   "a « Femmes & Code Togo » 152×24",
+   "a « GDG Lomé » 73×24",
+   "a « Les Pros de la Tech » 135×24",
+   "a « Python Togo » 88×24",
+   "a « TDEV » 39×24",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « situations » 13×13",
+   "input « situations » 13×13",
+   "input « situations » 13×13",
+   "input « situations » 13×13",
+   "input « situations » 13×13",
+   "summary « Réserver à certaines communautés (facult » 1022×20",
+   "input « communautesCiblees » 13×13",
+   "input « communautesCiblees » 13×13",
+   "input « communautesCiblees » 13×13"
+  ],
+  "nbPetites": 38,
+  "tailles": {
+   "12": 868,
+   "14": 836,
+   "16": 309,
+   "18": 73,
+   "36": 16
+  },
+  "h1": [
+   "ESPACE PARTENAIRE"
+  ],
+  "titre": "Espace partenaire · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "partenaire_attente__espace__attente__ordi",
+  "role": "partenaire_attente",
+  "ecran": "espace",
+  "appareil": "ordi",
+  "url": "/partenaire",
+  "finale": "/partenaire",
+  "statut": 200,
+  "largeur": 1366,
+  "debordement": false,
+  "hauteur": 800,
+  "ecrans": 1,
+  "cibles": 13,
+  "petites": [
+   "a « Agenda » 79×40",
+   "a « Communautés » 121×40",
+   "a « Opportunités » 113×40",
+   "a « Trophées » 90×40"
+  ],
+  "nbPetites": 4,
+  "tailles": {
+   "12": 336,
+   "14": 283,
+   "16": 33,
+   "36": 16
+  },
+  "h1": [
+   "ESPACE PARTENAIRE"
+  ],
+  "titre": "Espace partenaire · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "admin__accueil__plein__tel",
+  "role": "admin",
+  "ecran": "accueil",
+  "appareil": "tel",
+  "url": "/admin",
+  "finale": "/admin",
+  "statut": 200,
+  "largeur": 360,
+  "debordement": true,
+  "hauteur": 3079,
+  "ecrans": 3.5,
+  "cibles": 145,
+  "petites": [
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32"
+  ],
+  "nbPetites": 29,
+  "tailles": {
+   "12": 4571,
+   "14": 3133,
+   "16": 147,
+   "18": 7,
+   "24": 6,
+   "30": 6
+  },
+  "h1": [
+   "À FAIRE"
+  ],
+  "titre": "Admin · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "admin__accueil__plein__grandtel",
+  "role": "admin",
+  "ecran": "accueil",
+  "appareil": "grandtel",
+  "url": "/admin",
+  "finale": "/admin",
+  "statut": 200,
+  "largeur": 430,
+  "debordement": false,
+  "hauteur": 3007,
+  "ecrans": 3.2,
+  "cibles": 145,
+  "petites": [
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32"
+  ],
+  "nbPetites": 29,
+  "tailles": {
+   "12": 4571,
+   "14": 3133,
+   "16": 147,
+   "18": 7,
+   "24": 6,
+   "30": 6
+  },
+  "h1": [
+   "À FAIRE"
+  ],
+  "titre": "Admin · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "admin__accueil__plein__tabp",
+  "role": "admin",
+  "ecran": "accueil",
+  "appareil": "tabp",
+  "url": "/admin",
+  "finale": "/admin",
+  "statut": 200,
+  "largeur": 768,
+  "debordement": false,
+  "hauteur": 2915,
+  "ecrans": 2.8,
+  "cibles": 145,
+  "petites": [
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32"
+  ],
+  "nbPetites": 29,
+  "tailles": {
+   "12": 4571,
+   "14": 3133,
+   "16": 147,
+   "18": 7,
+   "24": 6,
+   "30": 6
+  },
+  "h1": [
+   "À FAIRE"
+  ],
+  "titre": "Admin · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "admin__accueil__plein__tabl",
+  "role": "admin",
+  "ecran": "accueil",
+  "appareil": "tabl",
+  "url": "/admin",
+  "finale": "/admin",
+  "statut": 200,
+  "largeur": 1024,
+  "debordement": false,
+  "hauteur": 2639,
+  "ecrans": 3.4,
+  "cibles": 144,
+  "petites": [
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32",
+   "summary « Supprimer » 56×32"
+  ],
+  "nbPetites": 29,
+  "tailles": {
+   "12": 4577,
+   "14": 3133,
+   "16": 147,
+   "18": 7,
+   "24": 6,
+   "30": 6
+  },
+  "h1": [
+   "À FAIRE"
+  ],
+  "titre": "Admin · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "admin__accueil__plein__ordi",
+  "role": "admin",
+  "ecran": "accueil",
+  "appareil": "ordi",
+  "url": "/admin",
+  "finale": "/admin",
+  "statut": 200,
+  "largeur": 1366,
+  "debordement": false,
+  "hauteur": 2571,
+  "ecrans": 3.3,
+  "cibles": 144,
+  "petites": [
+   "summary « Supprimer » 67×32",
+   "summary « Supprimer » 67×32",
+   "summary « Supprimer » 67×32",
+   "summary « Supprimer » 67×32",
+   "summary « Supprimer » 67×32",
+   "summary « Supprimer » 67×32",
+   "summary « Supprimer » 67×32",
+   "summary « Supprimer » 67×32",
+   "summary « Supprimer » 67×32",
+   "summary « Supprimer » 67×32",
+   "summary « Supprimer » 67×32",
+   "summary « Supprimer » 67×32",
+   "summary « Supprimer » 67×32",
+   "summary « Supprimer » 67×32",
+   "summary « Supprimer » 67×32",
+   "summary « Supprimer » 67×32",
+   "summary « Supprimer » 67×32",
+   "summary « Supprimer » 67×32",
+   "summary « Supprimer » 67×32",
+   "summary « Supprimer » 67×32",
+   "summary « Supprimer » 67×32",
+   "summary « Supprimer » 67×32",
+   "summary « Supprimer » 67×32",
+   "summary « Supprimer » 67×32",
+   "summary « Supprimer » 67×32",
+   "summary « Supprimer » 67×32",
+   "summary « Supprimer » 67×32",
+   "summary « Supprimer » 67×32",
+   "summary « Supprimer » 67×32"
+  ],
+  "nbPetites": 29,
+  "tailles": {
+   "12": 4577,
+   "14": 3133,
+   "16": 147,
+   "18": 7,
+   "24": 6,
+   "30": 6
+  },
+  "h1": [
+   "À FAIRE"
+  ],
+  "titre": "Admin · Agora Tech",
+  "axe": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "n": 1,
+    "cible": [
+     "a[aria-label=\"Agora Tech, espace admin\"]"
+    ]
+   }
+  ]
+ },
+ {
+  "nom": "admin__demandes__plein__ordi",
+  "role": "admin",
+  "ecran": "demandes",
+  "appareil": "ordi",
+  "url": "/admin/demandes",
+  "finale": "/admin/demandes",
+  "statut": 200,
+  "largeur": 1366,
+  "debordement": false,
+  "hauteur": 800,
+  "ecrans": 1,
+  "cibles": 33,
+  "petites": [
+   "input « Sélectionner #AT-0016 » 20×20",
+   "input « Sélectionner #AT-0017 » 20×20",
+   "input « Sélectionner #AT-0018 » 20×20"
+  ],
+  "nbPetites": 3,
+  "tailles": {
+   "12": 715,
+   "14": 576,
+   "15": 82,
+   "16": 3,
+   "30": 16
+  },
+  "h1": [
+   "DEMANDES DE SALLE"
+  ],
+  "titre": "Demandes de salle · Admin · Agora Tech",
+  "axe": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "n": 1,
+    "cible": [
+     "a[aria-label=\"Agora Tech, espace admin\"]"
+    ]
+   }
+  ]
+ },
+ {
+  "nom": "admin__demande__plein__ordi",
+  "role": "admin",
+  "ecran": "demande",
+  "appareil": "ordi",
+  "url": "/admin/demandes/16",
+  "finale": "/admin/demandes/16",
+  "statut": 200,
+  "largeur": 1366,
+  "debordement": false,
+  "hauteur": 959,
+  "ecrans": 1.2,
+  "cibles": 32,
+  "petites": [
+   "a « ← Toutes les demandes » 147×17",
+   "summary « Proposer un autre créneau » 266×20",
+   "summary « Refuser avec motif » 266×20"
+  ],
+  "nbPetites": 3,
+  "tailles": {
+   "12": 783,
+   "13": 45,
+   "14": 1002,
+   "16": 21,
+   "18": 25,
+   "30": 25
+  },
+  "h1": [
+   "ATELIER ACCESSIBILITÉ WEB"
+  ],
+  "titre": "Demande de salle · Admin · Agora Tech",
+  "axe": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "n": 1,
+    "cible": [
+     "a[aria-label=\"Agora Tech, espace admin\"]"
+    ]
+   }
+  ]
+ },
+ {
+  "nom": "admin__communautes__plein__ordi",
+  "role": "admin",
+  "ecran": "communautes",
+  "appareil": "ordi",
+  "url": "/admin/communautes",
+  "finale": "/admin/communautes",
+  "statut": 200,
+  "largeur": 1366,
+  "debordement": false,
+  "hauteur": 809,
+  "ecrans": 1.1,
+  "cibles": 37,
+  "petites": [
+   "summary « Refuser avec motif » 254×20",
+   "summary « Refuser avec motif » 254×20",
+   "summary « Refuser avec motif » 254×20"
+  ],
+  "nbPetites": 3,
+  "tailles": {
+   "12": 739,
+   "14": 1346,
+   "16": 3,
+   "18": 6,
+   "20": 41,
+   "30": 14
+  },
+  "h1": [
+   "LES COMMUNAUTÉS"
+  ],
+  "titre": "Communautés · Admin · Agora Tech",
+  "axe": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "n": 1,
+    "cible": [
+     "a[aria-label=\"Agora Tech, espace admin\"]"
+    ]
+   }
+  ]
+ },
+ {
+  "nom": "admin__conventions__plein__ordi",
+  "role": "admin",
+  "ecran": "conventions",
+  "appareil": "ordi",
+  "url": "/admin/conventions",
+  "finale": "/admin/conventions",
+  "statut": 200,
+  "largeur": 1366,
+  "debordement": false,
+  "hauteur": 800,
+  "ecrans": 1,
+  "cibles": 23,
+  "petites": [
+   "a « GDG Lomé » 64×17"
+  ],
+  "nbPetites": 1,
+  "tailles": {
+   "12": 522,
+   "14": 611,
+   "16": 22,
+   "30": 11
+  },
+  "h1": [
+   "CONVENTIONS"
+  ],
+  "titre": "Conventions · Admin · Agora Tech",
+  "axe": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "n": 1,
+    "cible": [
+     "a[aria-label=\"Agora Tech, espace admin\"]"
+    ]
+   }
+  ]
+ },
+ {
+  "nom": "admin__convention__plein__ordi",
+  "role": "admin",
+  "ecran": "convention",
+  "appareil": "ordi",
+  "url": "/admin/conventions/1",
+  "finale": "/admin/conventions/1",
+  "statut": 200,
+  "largeur": 1366,
+  "debordement": false,
+  "hauteur": 800,
+  "ecrans": 1,
+  "cibles": 29,
+  "petites": [
+   "a « ← CONVENTIONS » 94×14",
+   "input « document » 269×20"
+  ],
+  "nbPetites": 2,
+  "tailles": {
+   "12": 550,
+   "14": 724,
+   "16": 104,
+   "18": 13,
+   "20": 11,
+   "30": 15
+  },
+  "h1": [
+   "CONVENTION C-001"
+  ],
+  "titre": "Convention · Admin · Agora Tech",
+  "axe": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "n": 1,
+    "cible": [
+     "a[aria-label=\"Agora Tech, espace admin\"]"
+    ]
+   }
+  ]
+ },
+ {
+  "nom": "admin__nouvelle-convention__plein__ordi",
+  "role": "admin",
+  "ecran": "nouvelle-convention",
+  "appareil": "ordi",
+  "url": "/admin/conventions/nouvelle",
+  "finale": "/admin/conventions/nouvelle",
+  "statut": 200,
+  "largeur": 1366,
+  "debordement": false,
+  "hauteur": 1326,
+  "ecrans": 1.7,
+  "cibles": 42,
+  "petites": [
+   "a « ← CONVENTIONS » 94×14",
+   "input «  » 1×1"
+  ],
+  "nbPetites": 2,
+  "tailles": {
+   "12": 469,
+   "14": 935,
+   "15": 351,
+   "16": 77,
+   "20": 11,
+   "30": 18
+  },
+  "h1": [
+   "NOUVELLE CONVENTION"
+  ],
+  "titre": "Nouvelle convention · Admin · Agora Tech",
+  "axe": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "n": 1,
+    "cible": [
+     "a[aria-label=\"Agora Tech, espace admin\"]"
+    ]
+   }
+  ]
+ },
+ {
+  "nom": "admin__impact__plein__ordi",
+  "role": "admin",
+  "ecran": "impact",
+  "appareil": "ordi",
+  "url": "/admin/impact",
+  "finale": "/admin/impact",
+  "statut": 200,
+  "largeur": 1366,
+  "debordement": false,
+  "hauteur": 1486,
+  "ecrans": 1.9,
+  "cibles": 35,
+  "petites": [
+   "summary « Envoyer le rapport 2026 par email » 1022×24",
+   "summary « VOIR LE TABLEAU » 1014×16",
+   "a « Data Lomé » 66×17",
+   "a « Femmes & Code Togo » 132×17",
+   "a « Cyber Togo » 69×17",
+   "a « GDG Lomé » 64×17"
+  ],
+  "nbPetites": 6,
+  "tailles": {
+   "12": 754,
+   "14": 1211,
+   "16": 502,
+   "18": 80,
+   "30": 21,
+   "36": 20
+  },
+  "h1": [
+   "IMPACT DES COMMUNAUTÉS"
+  ],
+  "titre": "Impact · Admin · Agora Tech",
+  "axe": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "n": 1,
+    "cible": [
+     "a[aria-label=\"Agora Tech, espace admin\"]"
+    ]
+   }
+  ]
+ },
+ {
+  "nom": "admin__lettre__plein__ordi",
+  "role": "admin",
+  "ecran": "lettre",
+  "appareil": "ordi",
+  "url": "/admin/lettre",
+  "finale": "/admin/lettre",
+  "statut": 200,
+  "largeur": 1366,
+  "debordement": false,
+  "hauteur": 800,
+  "ecrans": 1,
+  "cibles": 22,
+  "petites": [],
+  "nbPetites": 0,
+  "tailles": {
+   "12": 440,
+   "14": 828,
+   "16": 3,
+   "18": 16,
+   "30": 12
+  },
+  "h1": [
+   "LETTRE D'INFO"
+  ],
+  "titre": "Lettre d'info · Admin · Agora Tech",
+  "axe": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "n": 1,
+    "cible": [
+     "a[aria-label=\"Agora Tech, espace admin\"]"
+    ]
+   }
+  ]
+ },
+ {
+  "nom": "admin__moderation__plein__ordi",
+  "role": "admin",
+  "ecran": "moderation",
+  "appareil": "ordi",
+  "url": "/admin/moderation",
+  "finale": "/admin/moderation",
+  "statut": 200,
+  "largeur": 1366,
+  "debordement": false,
+  "hauteur": 2394,
+  "ecrans": 3.1,
+  "cibles": 63,
+  "petites": [],
+  "nbPetites": 0,
+  "tailles": {
+   "12": 1958,
+   "14": 1904,
+   "16": 3,
+   "30": 18
+  },
+  "h1": [
+   "MODÉRATION DES AVIS"
+  ],
+  "titre": "Modération · Admin · Agora Tech",
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 4,
+    "cible": [
+     ".opacity-60 > .min-w-0 > .etiquette",
+     ".opacity-60 > .min-w-0 > .etiquette > .text-lien",
+     ".opacity-60 > .min-w-0 > .text-encre-2.mt-1.text-xs"
+    ]
+   },
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "n": 1,
+    "cible": [
+     "a[aria-label=\"Agora Tech, espace admin\"]"
+    ]
+   },
+   {
+    "id": "link-in-text-block",
+    "impact": "serious",
+    "n": 1,
+    "cible": [
+     ".opacity-60 > .min-w-0 > .etiquette > .text-lien"
+    ]
+   }
+  ]
+ },
+ {
+  "nom": "admin__notion__plein__ordi",
+  "role": "admin",
+  "ecran": "notion",
+  "appareil": "ordi",
+  "url": "/admin/notion",
+  "finale": "/admin/notion",
+  "statut": 200,
+  "largeur": 1366,
+  "debordement": false,
+  "hauteur": 800,
+  "ecrans": 1,
+  "cibles": 21,
+  "petites": [],
+  "nbPetites": 0,
+  "tailles": {
+   "12": 434,
+   "14": 913,
+   "16": 3,
+   "30": 21
+  },
+  "h1": [
+   "SYNCHRONISATION NOTION"
+  ],
+  "titre": "Notion · Admin · Agora Tech",
+  "axe": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "n": 1,
+    "cible": [
+     "a[aria-label=\"Agora Tech, espace admin\"]"
+    ]
+   }
+  ]
+ },
+ {
+  "nom": "admin__opportunites__plein__ordi",
+  "role": "admin",
+  "ecran": "opportunites",
+  "appareil": "ordi",
+  "url": "/admin/opportunites",
+  "finale": "/admin/opportunites",
+  "statut": 200,
+  "largeur": 1366,
+  "debordement": false,
+  "hauteur": 1097,
+  "ecrans": 1.4,
+  "cibles": 82,
+  "petites": [
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « themes » 1×1",
+   "input « situations » 13×13",
+   "input « situations » 13×13",
+   "input « situations » 13×13",
+   "input « situations » 13×13",
+   "input « situations » 13×13",
+   "summary « Réserver à certaines communautés (facult » 612×20",
+   "input « communautesCiblees » 13×13",
+   "input « communautesCiblees » 13×13",
+   "input « communautesCiblees » 13×13",
+   "input « communautesCiblees » 13×13",
+   "input « communautesCiblees » 13×13",
+   "input « communautesCiblees » 13×13",
+   "input « communautesCiblees » 13×13",
+   "button « Retirer » 37×16",
+   "button « Retirer » 37×16",
+   "button « Retirer » 37×16",
+   "button « Retirer » 37×16",
+   "button « Retirer » 37×16"
+  ],
+  "nbPetites": 28,
+  "tailles": {
+   "12": 685,
+   "14": 1073,
+   "16": 62,
+   "18": 12,
+   "20": 23,
+   "30": 12
+  },
+  "h1": [
+   "OPPORTUNITÉS"
+  ],
+  "titre": "Opportunités · Admin · Agora Tech",
+  "axe": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "n": 1,
+    "cible": [
+     "a[aria-label=\"Agora Tech, espace admin\"]"
+    ]
+   }
+  ]
+ },
+ {
+  "nom": "admin__partenaires__plein__ordi",
+  "role": "admin",
+  "ecran": "partenaires",
+  "appareil": "ordi",
+  "url": "/admin/partenaires",
+  "finale": "/admin/partenaires",
+  "statut": 200,
+  "largeur": 1366,
+  "debordement": false,
+  "hauteur": 800,
+  "ecrans": 1,
+  "cibles": 24,
+  "petites": [],
+  "nbPetites": 0,
+  "tailles": {
+   "12": 451,
+   "14": 889,
+   "16": 3,
+   "18": 38,
+   "30": 11
+  },
+  "h1": [
+   "PARTENAIRES"
+  ],
+  "titre": "Partenaires · Admin · Agora Tech",
+  "axe": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "n": 1,
+    "cible": [
+     "a[aria-label=\"Agora Tech, espace admin\"]"
+    ]
+   }
+  ]
+ },
+ {
+  "nom": "admin__salles__plein__ordi",
+  "role": "admin",
+  "ecran": "salles",
+  "appareil": "ordi",
+  "url": "/admin/salles",
+  "finale": "/admin/salles",
+  "statut": 200,
+  "largeur": 1366,
+  "debordement": true,
+  "hauteur": 800,
+  "ecrans": 1,
+  "cibles": 43,
+  "petites": [],
+  "nbPetites": 0,
+  "tailles": {
+   "12": 524,
+   "14": 920,
+   "16": 52,
+   "18": 16,
+   "20": 45,
+   "30": 9
+  },
+  "h1": [
+   "LES SALLES"
+  ],
+  "titre": "Salles · Admin · Agora Tech",
+  "axe": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "n": 1,
+    "cible": [
+     "a[aria-label=\"Agora Tech, espace admin\"]"
+    ]
+   }
+  ]
+ },
+ {
+  "nom": "admin__trophees__plein__ordi",
+  "role": "admin",
+  "ecran": "trophees",
+  "appareil": "ordi",
+  "url": "/admin/trophees",
+  "finale": "/admin/trophees",
+  "statut": 200,
+  "largeur": 1366,
+  "debordement": false,
+  "hauteur": 800,
+  "ecrans": 1,
+  "cibles": 22,
+  "petites": [],
+  "nbPetites": 0,
+  "tailles": {
+   "12": 433,
+   "14": 803,
+   "16": 27,
+   "30": 12
+  },
+  "h1": [
+   "TROPHÉES TECH"
+  ],
+  "titre": "Trophées · Admin · Agora Tech",
+  "axe": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "n": 1,
+    "cible": [
+     "a[aria-label=\"Agora Tech, espace admin\"]"
+    ]
+   }
+  ]
+ },
+ {
+  "nom": "admin__canaux__plein__ordi",
+  "role": "admin",
+  "ecran": "canaux",
+  "appareil": "ordi",
+  "url": "/admin/canaux",
+  "finale": "/admin/canaux",
+  "statut": 200,
+  "largeur": 1366,
+  "debordement": false,
+  "hauteur": 800,
+  "ecrans": 1,
+  "cibles": 23,
+  "petites": [],
+  "nbPetites": 0,
+  "tailles": {
+   "12": 438,
+   "14": 934,
+   "16": 54,
+   "18": 17,
+   "30": 16
+  },
+  "h1": [
+   "CANAUX D'ENVOI"
+  ],
+  "titre": "Canaux · Admin · Agora Tech",
+  "axe": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "n": 1,
+    "cible": [
+     "a[aria-label=\"Agora Tech, espace admin\"]"
+    ]
+   }
+  ]
+ },
+ {
+  "nom": "admin__accueil__plein__large",
+  "role": "admin",
+  "ecran": "accueil",
+  "appareil": "large",
+  "url": "/admin",
+  "finale": "/admin",
+  "statut": 200,
+  "largeur": 1440,
+  "debordement": false,
+  "hauteur": 2554,
+  "ecrans": 2.8,
+  "cibles": 144,
+  "petites": [
+   "summary « Supprimer » 73×16",
+   "summary « Supprimer » 73×16",
+   "summary « Supprimer » 73×16",
+   "summary « Supprimer » 73×16",
+   "summary « Supprimer » 73×16",
+   "summary « Supprimer » 73×16",
+   "summary « Supprimer » 73×16",
+   "summary « Supprimer » 73×16",
+   "summary « Supprimer » 73×16",
+   "summary « Supprimer » 73×16",
+   "summary « Supprimer » 73×16",
+   "summary « Supprimer » 73×16",
+   "summary « Supprimer » 73×16",
+   "summary « Supprimer » 73×16",
+   "summary « Supprimer » 73×16",
+   "summary « Supprimer » 73×16",
+   "summary « Supprimer » 73×16",
+   "summary « Supprimer » 73×16",
+   "summary « Supprimer » 73×16",
+   "summary « Supprimer » 73×16",
+   "summary « Supprimer » 73×16",
+   "summary « Supprimer » 73×16",
+   "summary « Supprimer » 73×16",
+   "summary « Supprimer » 73×16",
+   "summary « Supprimer » 73×16",
+   "summary « Supprimer » 73×16",
+   "summary « Supprimer » 73×16",
+   "summary « Supprimer » 73×16",
+   "summary « Supprimer » 73×16"
+  ],
+  "nbPetites": 29,
+  "tailles": {
+   "12": 4577,
+   "14": 3133,
+   "16": 147,
+   "18": 7,
+   "24": 6,
+   "30": 6
+  },
+  "h1": [
+   "À FAIRE"
+  ],
+  "titre": "Admin · Agora Tech",
+  "axe": []
+ }
+]

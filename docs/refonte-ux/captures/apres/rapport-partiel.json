@@ -1,0 +1,64 @@
+[
+ {
+  "nom": "responsable__checkin__plein__tel",
+  "role": "responsable",
+  "ecran": "checkin",
+  "appareil": "tel",
+  "url": "/communaute/checkin/soiree-projets-etudiants-2026-12-19",
+  "finale": "/communaute/checkin/soiree-projets-etudiants-2026-12-19",
+  "statut": 200,
+  "largeur": 360,
+  "debordement": false,
+  "hauteur": 1153,
+  "ecrans": 1.6,
+  "cibles": 12,
+  "petites": [
+   "input « accord » 20×20"
+  ],
+  "nbPetites": 1,
+  "tailles": {
+   "12": 92,
+   "14": 284,
+   "16": 472,
+   "18": 17,
+   "28": 24,
+   "48": 1
+  },
+  "h1": [
+   "SOIRÉE PROJETS ÉTUDIANTS"
+  ],
+  "titre": "Check-in · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "responsable__checkin__plein__ordi",
+  "role": "responsable",
+  "ecran": "checkin",
+  "appareil": "ordi",
+  "url": "/communaute/checkin/soiree-projets-etudiants-2026-12-19",
+  "finale": "/communaute/checkin/soiree-projets-etudiants-2026-12-19",
+  "statut": 200,
+  "largeur": 1366,
+  "debordement": false,
+  "hauteur": 1169,
+  "ecrans": 1.5,
+  "cibles": 12,
+  "petites": [
+   "input « accord » 20×20"
+  ],
+  "nbPetites": 1,
+  "tailles": {
+   "12": 92,
+   "14": 284,
+   "16": 472,
+   "18": 17,
+   "28": 24,
+   "48": 1
+  },
+  "h1": [
+   "SOIRÉE PROJETS ÉTUDIANTS"
+  ],
+  "titre": "Check-in · Agora Tech",
+  "axe": []
+ }
+]

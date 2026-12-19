@@ -1,0 +1,182 @@
+[
+ {
+  "nom": "responsable__checkin__plein__tel",
+  "role": "responsable",
+  "ecran": "checkin",
+  "appareil": "tel",
+  "url": "/communaute/checkin/soiree-projets-etudiants-2026-12-19",
+  "finale": "/communaute/checkin/soiree-projets-etudiants-2026-12-19",
+  "statut": 200,
+  "largeur": 360,
+  "debordement": false,
+  "hauteur": 808,
+  "ecrans": 1.1,
+  "cibles": 13,
+  "petites": [
+   "a « ← Quitter le check-in » 130×17",
+   "summary « Chercher un inscrit par son nom » 288×24",
+   "label «  » 288×40",
+   "input « accord » 13×20"
+  ],
+  "nbPetites": 4,
+  "tailles": {
+   "12": 308,
+   "14": 151,
+   "16": 117,
+   "36": 1
+  },
+  "h1": [],
+  "titre": "Check-in · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "responsable__checkin__plein__grandtel",
+  "role": "responsable",
+  "ecran": "checkin",
+  "appareil": "grandtel",
+  "url": "/communaute/checkin/soiree-projets-etudiants-2026-12-19",
+  "finale": "/communaute/checkin/soiree-projets-etudiants-2026-12-19",
+  "statut": 200,
+  "largeur": 430,
+  "debordement": false,
+  "hauteur": 980,
+  "ecrans": 1.1,
+  "cibles": 13,
+  "petites": [
+   "a « ← Quitter le check-in » 130×17",
+   "summary « Chercher un inscrit par son nom » 358×24",
+   "label «  » 358×40",
+   "input « accord » 14×20"
+  ],
+  "nbPetites": 4,
+  "tailles": {
+   "12": 308,
+   "14": 151,
+   "16": 117,
+   "36": 1
+  },
+  "h1": [],
+  "titre": "Check-in · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "responsable__checkin__plein__tabp",
+  "role": "responsable",
+  "ecran": "checkin",
+  "appareil": "tabp",
+  "url": "/communaute/checkin/soiree-projets-etudiants-2026-12-19",
+  "finale": "/communaute/checkin/soiree-projets-etudiants-2026-12-19",
+  "statut": 200,
+  "largeur": 768,
+  "debordement": false,
+  "hauteur": 1056,
+  "ecrans": 1,
+  "cibles": 13,
+  "petites": [
+   "a « ← Quitter le check-in » 130×17",
+   "summary « Chercher un inscrit par son nom » 416×24",
+   "label «  » 416×40",
+   "input « accord » 16×20"
+  ],
+  "nbPetites": 4,
+  "tailles": {
+   "12": 308,
+   "14": 151,
+   "16": 117,
+   "36": 1
+  },
+  "h1": [],
+  "titre": "Check-in · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "responsable__checkin__plein__tabl",
+  "role": "responsable",
+  "ecran": "checkin",
+  "appareil": "tabl",
+  "url": "/communaute/checkin/soiree-projets-etudiants-2026-12-19",
+  "finale": "/communaute/checkin/soiree-projets-etudiants-2026-12-19",
+  "statut": 200,
+  "largeur": 1024,
+  "debordement": false,
+  "hauteur": 800,
+  "ecrans": 1,
+  "cibles": 13,
+  "petites": [
+   "a « ← Quitter le check-in » 130×17",
+   "summary « Chercher un inscrit par son nom » 416×24",
+   "label «  » 416×40",
+   "input « accord » 16×20"
+  ],
+  "nbPetites": 4,
+  "tailles": {
+   "12": 308,
+   "14": 151,
+   "16": 117,
+   "36": 1
+  },
+  "h1": [],
+  "titre": "Check-in · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "responsable__checkin__plein__ordi",
+  "role": "responsable",
+  "ecran": "checkin",
+  "appareil": "ordi",
+  "url": "/communaute/checkin/soiree-projets-etudiants-2026-12-19",
+  "finale": "/communaute/checkin/soiree-projets-etudiants-2026-12-19",
+  "statut": 200,
+  "largeur": 1366,
+  "debordement": false,
+  "hauteur": 800,
+  "ecrans": 1,
+  "cibles": 13,
+  "petites": [
+   "a « ← Quitter le check-in » 130×17",
+   "summary « Chercher un inscrit par son nom » 416×24",
+   "label «  » 416×40",
+   "input « accord » 16×20"
+  ],
+  "nbPetites": 4,
+  "tailles": {
+   "12": 308,
+   "14": 151,
+   "16": 117,
+   "36": 1
+  },
+  "h1": [],
+  "titre": "Check-in · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "responsable__checkin__plein__large",
+  "role": "responsable",
+  "ecran": "checkin",
+  "appareil": "large",
+  "url": "/communaute/checkin/soiree-projets-etudiants-2026-12-19",
+  "finale": "/communaute/checkin/soiree-projets-etudiants-2026-12-19",
+  "statut": 200,
+  "largeur": 1440,
+  "debordement": false,
+  "hauteur": 932,
+  "ecrans": 1,
+  "cibles": 13,
+  "petites": [
+   "a « ← Quitter le check-in » 130×17",
+   "summary « Chercher un inscrit par son nom » 416×24",
+   "label «  » 416×40",
+   "input « accord » 16×20"
+  ],
+  "nbPetites": 4,
+  "tailles": {
+   "12": 308,
+   "14": 151,
+   "16": 117,
+   "36": 1
+  },
+  "h1": [],
+  "titre": "Check-in · Agora Tech",
+  "axe": []
+ }
+]
