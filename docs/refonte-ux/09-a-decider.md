@@ -15,7 +15,7 @@
 
 ## À décider (non traité)
 
-- **Emails des membres affichés en clair** sur `/communaute/membres` (`page.tsx:154`), visibles de tout responsable, y compris sur un téléphone prêté à la porte. Options : masquer par défaut avec « Afficher les emails » (interface seule, je peux le faire), ou les garder visibles (usage actuel : écrire aux membres). Je n'ai pas tranché : cela change une habitude des responsables.
+- ~~Emails des membres affichés en clair~~ : tranché le 19/12, masqués par défaut avec « Afficher les emails » (D13).
 
 ## Relevé par le regard neuf (contre-expertise, `08-test-non-egarement.md`)
 

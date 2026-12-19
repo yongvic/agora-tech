@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { BoutonAttente } from "@/components/bouton-attente";
 import { Chargement } from "@/components/chargement";
@@ -15,6 +16,15 @@ export const metadata: Metadata = { title: "Membres · Ma communauté" };
 
 const STATUTS = { en_attente: "En attente", membre: "Membres", refusee: "Refusées" } as const;
 type Statut = keyof typeof STATUTS;
+
+// Emails masqués par défaut (décision du 19/12, docs/refonte-ux/04-decisions.md D13) : la liste s'ouvre aussi sur
+// un téléphone prêté à la porte ou sur un écran partagé. Masqués côté serveur : l'adresse n'arrive même pas dans
+// la page tant que personne ne la demande. La première lettre et le domaine suffisent à distinguer deux homonymes.
+function masquerEmail(email: string) {
+  const [local, domaine] = email.split("@");
+  if (!domaine) return "•••";
+  return `${local.length > 1 ? local[0] : ""}•••@${domaine}`;
+}
 
 // Membres de la communauté (refonte du 18/12) : filtres par statut, actions groupées sur les demandes
 // en attente, réglages de l'adhésion repliés en haut.
@@ -56,6 +66,8 @@ async function Contenu({ searchParams }: Pick<PageProps<"/communaute/membres">, 
   const demande = typeof sp.statut === "string" && sp.statut in STATUTS ? (sp.statut as Statut) : null;
   const statut: Statut = demande ?? (nombre("en_attente") > 0 ? "en_attente" : "membre");
   const affiches = membres.filter((m) => m.statut === statut);
+  const emailsVisibles = sp.emails === "1";
+  const adresse = (s: Statut, emails: boolean) => `/communaute/membres?statut=${s}${emails ? "&emails=1" : ""}`;
   const questions = questionsAdhesion(c.questionsAdhesion);
   const champ = "min-h-11 w-full rounded-lg border border-encre-2 bg-fond px-3";
   const bouton = "min-h-11 rounded-full bg-laterite px-4 text-sm font-bold text-white";
@@ -123,8 +135,16 @@ async function Contenu({ searchParams }: Pick<PageProps<"/communaute/membres">, 
       <Filtres
         label="Afficher"
         actif={statut}
-        filtres={(Object.keys(STATUTS) as Statut[]).map((s) => ({ cle: s, libelle: STATUTS[s], n: nombre(s), href: `/communaute/membres?statut=${s}` }))}
+        filtres={(Object.keys(STATUTS) as Statut[]).map((s) => ({ cle: s, libelle: STATUTS[s], n: nombre(s), href: adresse(s, emailsVisibles) }))}
       />
+      {affiches.length > 0 && (
+        <p className="flex flex-wrap items-center gap-x-3 text-sm text-encre-2">
+          {emailsVisibles ? "Emails affichés en entier." : "Emails masqués pour qui regarde l'écran."}
+          <Link href={adresse(statut, !emailsVisibles)} scroll={false} replace className="inline-flex min-h-11 items-center font-bold text-lien underline underline-offset-4">
+            {emailsVisibles ? "Masquer les emails" : "Afficher les emails"}
+          </Link>
+        </p>
+      )}
 
       {affiches.length === 0 ? (
         <Vide>
@@ -151,7 +171,7 @@ async function Contenu({ searchParams }: Pick<PageProps<"/communaute/membres">, 
                   <div className="grid min-w-0 flex-1 gap-2">
                     <div className="break-all">
                       <b>{m.user.name}</b>
-                      <p className="text-sm text-encre-2">{m.user.email}</p>
+                      <p className="text-sm text-encre-2">{emailsVisibles ? m.user.email : masquerEmail(m.user.email)}</p>
                     </div>
                     {reponses.length > 0 && (
                       <details>

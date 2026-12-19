@@ -11,9 +11,9 @@ Question posée à chaque écran : **qui peut voir cet écran par-dessus l'épau
 | Brouillons sur l'appareil | personne suivante sur un appareil partagé | risque créé par le lot 4 | clé par compte ; tout effacé à la déconnexion ; aucun brouillon sans compte ; jamais de mot de passe ni de fichier (test) | Lu + Vu |
 | Page de connexion avec motif | | le motif ne contient que le type de page (événement, check-in), jamais de donnée personnelle | | Vu |
 | Passeport (QR d'entrée) | entourage | QR et nom : voulu, c'est le billet | page hors ligne effacée à la déconnexion | Lu |
+| Membres d'une communauté | file à la porte, écran partagé | emails de tous les membres en clair | masqués par défaut, révélés sur demande (D13) | Vu, corrigé le 19/12 |
 | URL | historique, captures d'écran partagées | aucune donnée personnelle ajoutée dans les adresses par cette passe (`?suite=` ne porte qu'un chemin) | | Lu |
 
 Restant à examiner (non traité, noté pour la passe suivante) :
 
-- Membres d'une communauté (`/communaute/membres`) : liste nominative avec emails, visible par tout responsable de la communauté ; à l'écran d'un téléphone prêté pendant un événement. Pas de masquage par défaut (Lu : `src/app/communaute/membres/page.tsx:154`). À décider (`09-a-decider.md`).
 - Export et impression : non vérifiés (aucune impression déclenchée pendant les vérifications, conformément au mandat).

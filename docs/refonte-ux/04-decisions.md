@@ -141,3 +141,15 @@ Preuves : **Vu** (capture ouverte et regardée, `captures/avant/…`), **Lu** (f
 | Preuve | Lu `src/app/admin/page.tsx` (avant : 100 comptes avec emails sous « À faire ») ; Vu `captures/avant/admin__accueil__plein__tel.webp` (débordement horizontal causé par ce tableau). |
 | Signal de remise en cause | Les admins reviennent sans cesse de l'accueil à Comptes : ajouter alors la recherche de compte dans la palette. |
 | Coût de retour arrière | Faible : le bloc est déplacé tel quel ; la redirection des deux actions est le seul changement côté serveur (adresse de retour). |
+
+## D13. Emails des membres masqués par défaut
+
+| Champ | Contenu |
+|---|---|
+| Décision | Sur `/communaute/membres`, chaque email s'affiche masqué (`k•••@demo.test`) ; « Afficher les emails » les montre en entier pour toute la page, « Masquer les emails » revient en arrière. Le choix suit les filtres (en attente, membres, refusées) et tombe à la prochaine visite. Masquage fait côté serveur : l'adresse n'est pas dans la page tant qu'on ne la demande pas. |
+| Alternatives écartées | **Garder les emails en clair** : liste nominative lisible par la file sur un téléphone prêté à la porte, ou sur un écran partagé. **Les retirer de la liste** : on ne distingue plus deux homonymes, et écrire à un membre oblige à passer par l'export. **Révéler email par email** : un appui par personne pour un besoin qui porte souvent sur toute la liste. |
+| Motif métier | Écrire aux membres reste possible (« Afficher les emails », ou l'export CSV déjà présent) ; voir les adresses n'est utile que ponctuellement. |
+| Principe | P2, puis P3 (un seul appui pour tout révéler) |
+| Preuve | Lu `src/app/communaute/membres/page.tsx:154` (avant) ; Vu dans le navigateur (compte Kodjo, téléphone) : masqué par défaut, aucune adresse en clair dans le code de la page, révélation et retour. |
+| Signal de remise en cause | Des responsables qui affichent les emails à chaque visite : garder alors le choix en mémoire sur l'appareil. |
+| Coût de retour arrière | Faible (un fichier). |

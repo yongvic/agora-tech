@@ -100,3 +100,15 @@ Chaque lot se livre et s'annule seul (un commit par lot sur `main`). Vérificati
 **Changement côté serveur, d'interface seulement** : `changerRole` et `supprimerCompte` redirigent vers `/admin/comptes?message=…` au lieu de `/admin?message=…`. Gardes, règles et données inchangées.
 **Fichiers** : `src/app/(auth)/connexion/page.tsx`, `src/components/ui.tsx`, formulaires à erreurs en ligne (remplacement `text-xs` → `text-base` sur les erreurs), `src/app/admin/page.tsx`, `src/app/admin/comptes/page.tsx` (nouveau), `src/app/admin/actions.ts`, `src/app/admin/rubriques.ts`, `src/components/palette.tsx`, `src/app/admin/salles/formulaire-salle.tsx`, `scripts/ux/captures.mjs` (écrans « comptes » et « connexion-motif »).
 **Contrôles** : types OK, lint OK, tests 161 sur 161, axe 0 violation sur les 51 captures refaites, plus aucun débordement horizontal relevé (1024 px et admin).
+
+## Lot 6. Emails des membres masqués (D13)
+
+**Écran et rôle** : `/communaute/membres`, responsable, téléphone et ordinateur.
+
+| Ce qui change | Erreur rendue impossible |
+|---|---|
+| Emails masqués par défaut (première lettre et domaine), « Afficher les emails » pour toute la page, « Masquer les emails » pour revenir | La file à la porte, ou un voisin de bureau, ne lit plus la liste des adresses des membres (P2) |
+
+**Vérifié dans le navigateur (compte Kodjo, 375 px)** : `k•••@demo.test` affiché, aucune adresse en clair dans le code HTML de la page ; « Afficher les emails » → adresse complète, filtres qui gardent le choix ; « Masquer les emails » visible pour revenir.
+**Logique inchangée** : mêmes requêtes, mêmes actions ; export CSV inchangé.
+**Fichier** : `src/app/communaute/membres/page.tsx`.

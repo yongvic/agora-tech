@@ -19,7 +19,7 @@
 
 ## Ce qui reste (détail dans `09-a-decider.md`)
 
-Emails des membres en clair ; onglets du responsable sur téléphone ; opportunité sans lien de candidature ; refus silencieux d'accès (logique) ; état « trop tôt » côté serveur (logique) ; retour après session expirée (logique) ; vouvoiement de l'admin ; signature IFT prise pour une case à cocher ; 34 à 38 petites cibles de l'espace partenaire.
+onglets du responsable sur téléphone ; opportunité sans lien de candidature ; refus silencieux d'accès (logique) ; état « trop tôt » côté serveur (logique) ; retour après session expirée (logique) ; vouvoiement de l'admin ; signature IFT prise pour une case à cocher ; 34 à 38 petites cibles de l'espace partenaire.
 
 ## Auto-critique
 
