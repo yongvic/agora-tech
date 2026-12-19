@@ -80,11 +80,11 @@ async function Contenu() {
         </Carte>
       )}
       {avis.map((a) => (
-        <Carte key={a.id} className={`grid gap-2 p-4 sm:grid-cols-[1fr_auto] sm:items-start ${a.masque ? "opacity-60" : ""}`}>
+        <Carte key={a.id} className={`grid gap-2 p-4 sm:grid-cols-[1fr_auto] sm:items-start ${a.masque ? "border-[1.5px] border-dashed border-trait !bg-fond" : ""}`}>
           <div className="min-w-0">
             <p className="etiquette">
-              {jourCourt(a.createdAt)} · <Link href={`/evenements/${a.evenement.slug}`} className="text-lien">{a.evenement.titre}</Link> · {a.note}/5
-              {a.masque ? " · masqué" : ""}
+              {jourCourt(a.createdAt)} · <Link href={`/evenements/${a.evenement.slug}`} className="text-lien underline underline-offset-2">{a.evenement.titre}</Link> · {a.note}/5
+              {a.masque && <b className="ml-1 rounded-full bg-bloc px-2 py-0.5 text-sur-bloc">Masqué</b>}
             </p>
             {a.signaleIA && (
               <p className="mt-1 inline-block rounded-full bg-alerte-doux px-2.5 py-0.5 text-xs font-bold">

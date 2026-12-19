@@ -68,7 +68,7 @@ export function GalerieEvenements({ photos }: { photos: PhotoTerrain[] }) {
                 className={(p.visuel ? "object-contain" : "object-cover") + " motion-safe:transition-transform motion-safe:duration-500 group-hover:scale-[1.04]"}
               />
               <span aria-hidden className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent p-3 pt-10 text-white">
-                <span className="block text-xs font-bold tracking-[0.08em] uppercase text-soleil">{p.evenement}</span>
+                <span className="block text-xs font-bold tracking-[0.08em] uppercase text-soleil">{p.evenement}</span>{" "}
                 <span className="mt-0.5 line-clamp-2 block text-sm leading-snug font-semibold">{p.legende}</span>
               </span>
             </button>
