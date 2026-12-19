@@ -108,7 +108,7 @@ async function Contenu() {
                 <Link href={`/opportunites/${o.slug}`}>{o.titre}</Link>
                 <form action={retirerOpportunite}>
                   <input type="hidden" name="id" value={o.id} />
-                  <button type="submit" className="text-xs font-bold text-danger">
+                  <button type="submit" className="text-sm font-bold text-danger">
                     Retirer
                   </button>
                 </form>

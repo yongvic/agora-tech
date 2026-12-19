@@ -124,7 +124,7 @@ async function Contenu() {
                   <td className="px-5 py-2.5">
                     <b className="block">{m.sujet}</b>
                     <span className="text-encre-2">{m.destinataire}</span>
-                    {m.erreur && <span className="block text-xs text-danger">{m.erreur}</span>}
+                    {m.erreur && <span className="block text-sm text-danger">{m.erreur}</span>}
                   </td>
                   <td className="px-5 py-2.5 font-mono text-xs">{STATUTS[m.statut] ?? m.statut}</td>
                   <td className="px-5 py-2.5 text-right font-mono text-xs">{moment.format(m.envoyeLe ?? m.createdAt)}</td>

@@ -66,7 +66,7 @@ async function Liste() {
             </span>
             <form action={retirerOpportunite} className="mt-1">
               <input type="hidden" name="id" value={o.id} />
-              <button type="submit" className="text-xs font-bold text-danger">
+              <button type="submit" className="text-sm font-bold text-danger">
                 Retirer
               </button>
             </form>

@@ -13,7 +13,9 @@
     "promouvoir": "node scripts/promouvoir.mjs",
     "build:local": "prisma generate && next build",
     "test": "vitest run",
-    "demo": "node scripts/demo.mjs"
+    "demo": "node scripts/demo.mjs",
+    "ux:captures": "node scripts/ux/captures.mjs",
+    "ux:verifier": "node scripts/ux/verifier.mjs"
   },
   "dependencies": {
     "@notionhq/client": "^5.35.0",

@@ -38,15 +38,17 @@ Je garde l'ordre du mandat, avec une précision : « Rien ne fuit » couvre auss
 
 | Phase | État | Fichier |
 |---|---|---|
-| 0. Mise en place, état de référence | en cours | `01-contexte.md` (référence technique), `captures/avant/` |
-| 1. Inventaire des surfaces | à faire | `02-inventaire.md` |
-| 2. Parcours | à faire | `03-parcours.md` |
-| 3 à 12. Angles d'analyse | à faire | `04-decisions.md`, `05-systeme-visuel.md`, `06-etats.md`, `07-confidentialite.md` |
-| 13. Implémentation par lots | à faire | `10-journal-des-lots.md` |
-| 14. Verrouillage | à faire | tests dans `tests/ux/` |
-| 15. Contre-expertise | à faire | `08-test-non-egarement.md` |
+| 0. Mise en place, état de référence | fait | `01-contexte.md` (référence technique), `captures/avant/` (123 écrans) |
+| 1. Inventaire des surfaces | fait | `02-inventaire.md` |
+| 2. Parcours | fait | `03-parcours.md` |
+| 3 à 12. Angles d'analyse | fait | `04-decisions.md` (D1 à D12), `05-systeme-visuel.md`, `06-etats.md`, `07-confidentialite.md` |
+| 13. Implémentation par lots | fait, lots 1 à 5 | `10-journal-des-lots.md` |
+| 14. Verrouillage | fait | `tests/systeme-visuel.test.ts`, `scripts/ux/verifier.mjs` (`npm run ux:verifier`), `/dev/composants`, `05-systeme-visuel.md` |
+| 15. Contre-expertise | en cours | `08-test-non-egarement.md` |
 | À décider par l'utilisateur | en continu | `09-a-decider.md` |
 
-## Prochaine action
+## Reprendre le travail
 
-Écrire le script de capture (`scripts/ux/captures.mjs`), capturer l'état « avant ».
+1. `npm run demo -- --ephemere` (port 3110, données fraîches avec un événement le jour même).
+2. `npm run ux:verifier` : doit finir sans échec.
+3. Lire `09-a-decider.md`, puis la section « Écarts connus » de `06-etats.md` et « Restant à examiner » de `07-confidentialite.md` : c'est la passe suivante.

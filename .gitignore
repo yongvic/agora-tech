@@ -50,3 +50,6 @@ next-env.d.ts
 # Session du worker WhatsApp local : clés du compte, à ne jamais publier.
 /workers/whatsapp/session
 /workers/whatsapp/node_modules
+
+# Refonte UX : captures de vérification (scripts/ux/verifier.mjs), jamais versionnées
+docs/refonte-ux/captures/verif/

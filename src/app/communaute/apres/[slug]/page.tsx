@@ -178,7 +178,7 @@ async function Contenu({ params }: Pick<PageProps<"/communaute/apres/[slug]">, "
                     </form>
                     <form action={supprimerPhoto}>
                       <input type="hidden" name="id" value={p.id} />
-                      <button type="submit" className="min-h-9 text-xs font-bold text-danger">Retirer la photo</button>
+                      <button type="submit" className="min-h-11 text-sm font-bold text-danger">Retirer la photo</button>
                     </form>
                   </div>
                 </li>
