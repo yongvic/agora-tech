@@ -107,12 +107,12 @@ export function Champ({
         className="min-h-12 rounded-xl border-[1.5px] border-trait bg-surface px-3.5 text-[15px] focus:border-ift aria-invalid:border-danger"
       />
       {aide && !erreur && (
-        <p id={`${id}-aide`} className="text-xs text-encre-2">
+        <p id={`${id}-aide`} className="text-sm text-encre-2">
           {aide}
         </p>
       )}
       {erreur && (
-        <p id={`${id}-erreur`} className="text-xs font-semibold text-danger">
+        <p id={`${id}-erreur`} className="text-base font-semibold text-danger">
           {erreur}
         </p>
       )}
@@ -149,12 +149,12 @@ export function ZoneTexte({
         className="rounded-xl border-[1.5px] border-trait bg-surface px-3.5 py-3 text-[15px] focus:border-ift aria-invalid:border-danger"
       />
       {aide && !erreur && (
-        <p id={`${id}-aide`} className="text-xs text-encre-2">
+        <p id={`${id}-aide`} className="text-sm text-encre-2">
           {aide}
         </p>
       )}
       {erreur && (
-        <p id={`${id}-erreur`} className="text-xs font-semibold text-danger">
+        <p id={`${id}-erreur`} className="text-base font-semibold text-danger">
           {erreur}
         </p>
       )}
@@ -186,7 +186,7 @@ export function ChoixThemes({
         ))}
       </div>
       {erreur && (
-        <p id="themes-erreur" className="text-xs font-semibold text-danger">
+        <p id="themes-erreur" className="text-base font-semibold text-danger">
           {erreur}
         </p>
       )}

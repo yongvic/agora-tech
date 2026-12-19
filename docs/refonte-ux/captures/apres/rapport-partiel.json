@@ -1,134 +1,56 @@
 [
  {
-  "nom": "public__agenda__plein__tel",
-  "role": "public",
-  "ecran": "agenda",
+  "nom": "admin__comptes__plein__tel",
+  "role": "admin",
+  "ecran": "comptes",
   "appareil": "tel",
-  "url": "/agenda",
-  "finale": "/agenda",
+  "url": "/admin/comptes",
+  "finale": "/admin/comptes",
   "statut": 200,
   "largeur": 360,
   "debordement": false,
-  "hauteur": 3870,
-  "ecrans": 5.2,
-  "cibles": 37,
-  "petites": [
-   "a « Lieux » 33×44"
-  ],
-  "nbPetites": 1,
+  "hauteur": 8187,
+  "ecrans": 11.1,
+  "cibles": 141,
+  "petites": [],
+  "nbPetites": 0,
   "tailles": {
-   "12": 402,
-   "14": 734,
-   "16": 92,
-   "20": 259,
-   "24": 2,
-   "30": 23,
-   "32": 18,
-   "36": 8
+   "12": 781,
+   "14": 6916,
+   "16": 3,
+   "30": 7
   },
   "h1": [
-   "L'AGENDA"
+   "COMPTES"
   ],
-  "titre": "Agenda · Agora Tech",
+  "titre": "Comptes · Admin · Agora Tech",
   "axe": []
  },
  {
-  "nom": "public__agenda-mois__plein__tel",
-  "role": "public",
-  "ecran": "agenda-mois",
-  "appareil": "tel",
-  "url": "/agenda?vue=mois",
-  "finale": "/agenda?vue=mois",
+  "nom": "admin__comptes__plein__ordi",
+  "role": "admin",
+  "ecran": "comptes",
+  "appareil": "ordi",
+  "url": "/admin/comptes",
+  "finale": "/admin/comptes",
   "statut": 200,
-  "largeur": 360,
+  "largeur": 1366,
   "debordement": false,
-  "hauteur": 1699,
-  "ecrans": 2.3,
-  "cibles": 29,
-  "petites": [
-   "a « Lieux » 33×44"
-  ],
-  "nbPetites": 1,
+  "hauteur": 2229,
+  "ecrans": 2.9,
+  "cibles": 140,
+  "petites": [],
+  "nbPetites": 0,
   "tailles": {
-   "12": 644,
-   "14": 243,
-   "16": 80,
-   "18": 169,
-   "30": 12,
-   "32": 13,
-   "36": 8
+   "12": 787,
+   "14": 6916,
+   "16": 3,
+   "30": 7
   },
   "h1": [
-   "L'AGENDA"
+   "COMPTES"
   ],
-  "titre": "Agenda · Agora Tech",
-  "axe": []
- },
- {
-  "nom": "public__agenda-passes__plein__tel",
-  "role": "public",
-  "ecran": "agenda-passes",
-  "appareil": "tel",
-  "url": "/agenda?vue=passes",
-  "finale": "/agenda?vue=passes",
-  "statut": 200,
-  "largeur": 360,
-  "debordement": false,
-  "hauteur": 2679,
-  "ecrans": 3.6,
-  "cibles": 33,
-  "petites": [
-   "a « Meetup Python Lomé » 112×14",
-   "a « Mots de passe : le grand ménage » 172×14",
-   "a « Introduction à Kotlin » 108×14",
-   "a « Lieux » 33×44"
-  ],
-  "nbPetites": 4,
-  "tailles": {
-   "12": 365,
-   "14": 894,
-   "16": 81,
-   "17": 127,
-   "24": 42,
-   "36": 8
-  },
-  "h1": [
-   "L'AGENDA"
-  ],
-  "titre": "Agenda · Agora Tech",
-  "axe": []
- },
- {
-  "nom": "public__evenement-passe__plein__tel",
-  "role": "public",
-  "ecran": "evenement-passe",
-  "appareil": "tel",
-  "url": "/evenements/meetup-python-lome-2026-10-10",
-  "finale": "/evenements/meetup-python-lome-2026-10-10",
-  "statut": 200,
-  "largeur": 360,
-  "debordement": false,
-  "hauteur": 2424,
-  "ecrans": 3.3,
-  "cibles": 23,
-  "petites": [
-   "summary « Comment venir » 280×20",
-   "a « Lieux » 33×44"
-  ],
-  "nbPetites": 2,
-  "tailles": {
-   "12": 444,
-   "14": 731,
-   "15": 57,
-   "16": 652,
-   "20": 34,
-   "36": 18,
-   "48": 1
-  },
-  "h1": [
-   "MEETUP PYTHON LOMÉ"
-  ],
-  "titre": "Meetup Python Lomé · Agora Tech",
+  "titre": "Comptes · Admin · Agora Tech",
   "axe": []
  }
 ]

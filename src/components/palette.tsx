@@ -73,14 +73,14 @@ export function PaletteCommandes({ commandes, surBloc = false }: { commandes: Co
         aria-keyshortcuts="Control+K Meta+K"
         className={`flex min-h-11 items-center gap-2 rounded-full border-[1.5px] text-sm font-semibold ${
           surBloc ? "border-sur-bloc/25 bg-sur-bloc/5 px-3 text-sur-bloc/80 hover:text-sur-bloc" : "border-trait bg-surface px-3 text-encre-2 hover:text-encre"
-        } ${surBloc ? "w-full justify-start" : "ml-auto w-11 justify-center sm:w-auto sm:justify-start lg:ml-0 lg:min-w-64"}`}
+        } ${surBloc ? "w-full justify-start" : "ml-auto w-11 justify-center sm:w-auto sm:justify-start lg:ml-0 xl:min-w-64"}`}
       >
         <svg aria-hidden viewBox="0 0 24 24" className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.2">
           <circle cx="11" cy="11" r="7" />
           <path d="m20 20-3.5-3.5" />
         </svg>
         <span className={surBloc ? "" : "sr-only sm:not-sr-only"}>Aller à…</span>
-        <kbd aria-hidden className="ml-auto hidden rounded-md border border-current/30 px-1.5 font-sans text-xs lg:inline">Ctrl K</kbd>
+        <kbd aria-hidden className="ml-auto hidden rounded-md border border-current/30 px-1.5 font-sans text-xs xl:inline">Ctrl K</kbd>
       </button>
       <dialog
         ref={dialogue}

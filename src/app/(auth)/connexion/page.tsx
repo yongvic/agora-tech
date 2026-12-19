@@ -14,10 +14,20 @@ import { cheminSur } from "@/lib/retour-auth";
 
 export const metadata: Metadata = { title: "Se connecter" };
 
+// Arrivée depuis une page protégée (?suite=) : dire pourquoi la connexion est demandée et où l'on revient (D7).
+function raisonConnexion(suite: string) {
+  if (suite.startsWith("/communaute/checkin/"))
+    return "Connecte-toi pour ouvrir le check-in. Les présences déjà gardées sur ce téléphone restent là.";
+  if (/^\/evenements\/[^/]+\/avis/.test(suite)) return "Connecte-toi pour donner ton avis. Tu reviens ensuite sur le formulaire.";
+  if (suite.startsWith("/evenements/")) return "Connecte-toi pour réserver ta place. Tu reviens ensuite sur la page de l'événement.";
+  if (suite.startsWith("/communautes/")) return "Connecte-toi pour rejoindre cette communauté. Tu reviens ensuite sur sa page.";
+  return "Cette page demande d'être connecté·e. Tu y reviens juste après.";
+}
+
 export default function PageConnexion({ searchParams }: PageProps<"/connexion">) {
   return (
     <>
-      <p className="etiquette">Bon retour</p>
+      <p className="etiquette">Ton compte</p>
       <h1 className="titre mt-2 mb-7 text-4xl">
         Se <em>connecter</em>
       </h1>
@@ -38,6 +48,11 @@ async function Formulaire({ searchParams }: Pick<PageProps<"/connexion">, "searc
   }
   return (
     <>
+      {s && (
+        <p role="status" className="mb-5 rounded-xl bg-ift-doux px-3.5 py-3 text-base">
+          {raisonConnexion(s)}
+        </p>
+      )}
       {motdepasse === "change" && (
         <div className="mb-4">
           <MessageSucces>Mot de passe enregistré. Connecte-toi avec ton nouveau mot de passe.</MessageSucces>

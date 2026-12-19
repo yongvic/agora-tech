@@ -15,4 +15,5 @@ export const NAV: { libelle: string; href?: string; section?: string }[] = [
   { libelle: "Lettre d'info", href: "/admin/lettre" },
   { libelle: "Canaux", href: "/admin/canaux" },
   { libelle: "Modération", href: "/admin/moderation" },
+  { libelle: "Comptes", href: "/admin/comptes" },
 ];

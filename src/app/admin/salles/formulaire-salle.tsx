@@ -24,7 +24,7 @@ export function FormulaireSalle({ salle }: { salle?: Salle }) {
           Modifications enregistrées.
         </p>
       )}
-      <div className="grid gap-3 sm:grid-cols-[1fr_130px]">
+      <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,130px)] [&_input]:min-w-0 [&_input]:w-full">
         <Champ label="Nom" name="nom" required defaultValue={salle?.nom} id={salle ? `nom-${salle.id}` : "nom"} />
         <Champ label="Capacité" name="capacite" type="number" min={1} required defaultValue={salle?.capacite} id={salle ? `cap-${salle.id}` : "capacite"} />
       </div>

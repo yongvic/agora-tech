@@ -63,7 +63,7 @@ export function FormulaireOpportunite({ themes, communautes = [] }: { themes: re
           Description
         </label>
         <textarea id="opportunite-description" name="description" rows={5} className="rounded-xl border-[1.5px] border-trait bg-surface px-3.5 py-2.5" />
-        {e.description && <p className="text-xs font-semibold text-danger">{e.description}</p>}
+        {e.description && <p className="text-base font-semibold text-danger">{e.description}</p>}
       </div>
       <Champ label="Lien pour candidater" name="lien" type="url" placeholder="https://" erreur={e.lien} aide="Facultatif" />
       <ChoixThemes themes={themes} erreur={e.themes} />
@@ -89,7 +89,7 @@ export function FormulaireOpportunite({ themes, communautes = [] }: { themes: re
               </label>
             ))}
           </div>
-          {e.communautesCiblees && <p className="text-xs font-semibold text-danger">{e.communautesCiblees}</p>}
+          {e.communautesCiblees && <p className="text-base font-semibold text-danger">{e.communautesCiblees}</p>}
         </details>
       )}
       <BoutonPilule type="submit" disabled={enCours} className="justify-self-start">

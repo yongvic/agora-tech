@@ -30,7 +30,7 @@ export function FormulaireCandidature() {
           Présentation et soutien envisagé
         </label>
         <textarea id="description" name="description" rows={5} className={zone} />
-        {e.description && <p className="text-xs font-semibold text-danger">{e.description}</p>}
+        {e.description && <p className="text-base font-semibold text-danger">{e.description}</p>}
       </div>
       <BoutonPilule type="submit" disabled={enCours} className="justify-self-start">
         {enCours ? "Envoi…" : "Envoyer la candidature"}
@@ -63,7 +63,7 @@ export function FormulaireSoutien({ communautes, types }: { communautes: { id: s
               </option>
             ))}
           </select>
-          {e.communauteId && <p className="text-xs font-semibold text-danger">{e.communauteId}</p>}
+          {e.communauteId && <p className="text-base font-semibold text-danger">{e.communauteId}</p>}
         </div>
         <div className="grid gap-1.5">
           <label htmlFor="soutien-type" className="libelle">
@@ -83,7 +83,7 @@ export function FormulaireSoutien({ communautes, types }: { communautes: { id: s
           Message
         </label>
         <textarea id="soutien-message" name="message" rows={4} className={zone} placeholder="Ce que vous proposez, pour quel type d'événement, à quelles conditions." />
-        {e.message && <p className="text-xs font-semibold text-danger">{e.message}</p>}
+        {e.message && <p className="text-base font-semibold text-danger">{e.message}</p>}
       </div>
       <BoutonPilule type="submit" disabled={enCours} className="justify-self-start">
         {enCours ? "Envoi…" : "Envoyer la proposition"}

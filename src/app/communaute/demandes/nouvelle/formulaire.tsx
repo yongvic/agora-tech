@@ -142,7 +142,7 @@ export function FormulaireDemande({
             ))}
           </select>
           {salle && salle.equipements.length > 0 && <p className="text-xs text-encre-2">Équipements : {salle.equipements.join(", ")}</p>}
-          {etat.erreurs?.salleId && <p className="text-xs font-semibold text-danger">{etat.erreurs.salleId}</p>}
+          {etat.erreurs?.salleId && <p className="text-base font-semibold text-danger">{etat.erreurs.salleId}</p>}
         </div>
         <div className="grid gap-3 sm:grid-cols-3">
           <Champ label="Début" name="debut" type="datetime-local" required defaultValue={v("debut")} onChange={(e) => setDebut(e.target.value)} erreur={etat.erreurs?.debut} />
@@ -176,7 +176,7 @@ export function FormulaireDemande({
                 <option key={f} value={f}>{f}</option>
               ))}
             </select>
-            {etat.erreurs?.format && <p className="text-xs font-semibold text-danger">{etat.erreurs.format}</p>}
+            {etat.erreurs?.format && <p className="text-base font-semibold text-danger">{etat.erreurs.format}</p>}
           </div>
           <Champ
             label="Places"

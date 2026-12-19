@@ -8,8 +8,8 @@ import { TAG_EVENEMENTS } from "@/lib/evenements";
 import { estRole } from "@/lib/roles";
 import { exigerRole } from "@/lib/session";
 
-// Le résultat s'affiche sur l'accueil admin (paramètre « message »).
-const retour = (message: string) => redirect(`/admin?message=${encodeURIComponent(message)}`);
+// Le résultat s'affiche sur la page des comptes (paramètre « message »), d'où partent ces deux actions.
+const retour = (message: string) => redirect(`/admin/comptes?message=${encodeURIComponent(message)}`);
 
 // Changer le rôle d'un compte : réservé à l'admin IFT, vérifié ici même si le bouton n'est visible que pour lui.
 export async function changerRole(formData: FormData) {
@@ -19,6 +19,7 @@ export async function changerRole(formData: FormData) {
   if (typeof userId !== "string" || !estRole(role)) retour("Données invalides.");
   const r = await changerRoleCompte(admin.id, String(userId), role as Parameters<typeof changerRoleCompte>[2]);
   revalidatePath("/admin");
+  revalidatePath("/admin/comptes");
   retour(r.ok ? (r.message ?? "Rôle enregistré.") : r.message);
 }
 
@@ -33,5 +34,6 @@ export async function supprimerCompte(formData: FormData) {
     updateTag(TAG_EVENEMENTS);
   }
   revalidatePath("/admin");
+  revalidatePath("/admin/comptes");
   retour(r.ok ? `Compte supprimé (anonymisé).${r.message ? ` ${r.message}` : ""}` : r.message);
 }

@@ -42,7 +42,7 @@ export function FormulaireInscription({ suite }: { suite?: string }) {
             ).
           </span>
         </label>
-        {etat.erreurs?.consentement && <p className="text-xs font-semibold text-danger">{etat.erreurs.consentement}</p>}
+        {etat.erreurs?.consentement && <p className="text-base font-semibold text-danger">{etat.erreurs.consentement}</p>}
       </div>
       <BoutonPilule type="submit" disabled={enCours} className="mt-2 w-full">
         {enCours ? "Création…" : "Créer mon passeport"}

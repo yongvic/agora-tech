@@ -28,7 +28,7 @@ function Liste({ label, name, options, defaut, erreur }: { label: string; name: 
           </option>
         ))}
       </select>
-      {erreur && <p className="text-xs font-semibold text-danger">{erreur}</p>}
+      {erreur && <p className="text-base font-semibold text-danger">{erreur}</p>}
     </div>
   );
 }

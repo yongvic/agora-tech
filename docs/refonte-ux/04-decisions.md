@@ -129,3 +129,15 @@ Preuves : **Vu** (capture ouverte et regardée, `captures/avant/…`), **Lu** (f
 | Principe | P4 |
 | Preuve | Vu : `captures/avant/public__evenement-passe__plein__tel.webp` (jauge, « Accueil 30 minutes avant », « Inviter quelqu'un » sur un événement d'octobre). |
 | Coût de retour arrière | Faible. |
+
+## D12. Comptes de la plateforme : une page à part, plus sur l'accueil admin
+
+| Champ | Contenu |
+|---|---|
+| Décision | Le tableau des comptes (noms, emails, rôle, suppression) quitte l'accueil admin pour `/admin/comptes` (rubrique « Comptes » de la barre latérale et de la palette). L'accueil n'affiche que le nombre de comptes et un lien « Gérer ». Les messages de résultat (rôle changé, compte supprimé) s'affichent sur la page Comptes. Sur téléphone, une fiche par compte au lieu d'un tableau à faire défiler. |
+| Alternatives écartées | **Masquer les emails par défaut sur l'accueil** : un clic de plus pour chaque recherche, et la liste des noms reste visible. **Garder tel quel** : scénario 8 (bureau ouvert), 100 noms et emails à l'écran à chaque ouverture de l'espace. |
+| Motif métier | L'accueil admin sert chaque matin à traiter les demandes ; la gestion des comptes est rare (changement de rôle, demande de suppression). |
+| Principe | P2, P3 |
+| Preuve | Lu `src/app/admin/page.tsx` (avant : 100 comptes avec emails sous « À faire ») ; Vu `captures/avant/admin__accueil__plein__tel.webp` (débordement horizontal causé par ce tableau). |
+| Signal de remise en cause | Les admins reviennent sans cesse de l'accueil à Comptes : ajouter alors la recherche de compte dans la palette. |
+| Coût de retour arrière | Faible : le bloc est déplacé tel quel ; la redirection des deux actions est le seul changement côté serveur (adresse de retour). |

@@ -59,6 +59,7 @@ const ECRANS = {
     { ecran: "devenir-partenaire", url: "/partenaire/devenir" },
     { ecran: "candidature", url: "/candidature" },
     { ecran: "connexion", url: "/connexion", tous: true },
+    { ecran: "connexion-motif", url: "/connexion?suite=/communaute/checkin/x" },
     { ecran: "inscription", url: "/inscription" },
     { ecran: "mot-de-passe-oublie", url: "/mot-de-passe-oublie" },
     { ecran: "confidentialite", url: "/confidentialite" },
@@ -91,6 +92,7 @@ const ECRANS = {
   partenaire_attente: [{ ecran: "espace", url: "/partenaire", etat: "attente" }],
   admin: [
     { ecran: "accueil", url: "/admin", tous: true },
+    { ecran: "comptes", url: "/admin/comptes", tous: true },
     { ecran: "demandes", url: "/admin/demandes" },
     { ecran: "demande", url: "@admin-demande" },
     { ecran: "communautes", url: "/admin/communautes" },

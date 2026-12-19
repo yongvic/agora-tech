@@ -25,7 +25,7 @@ export function Decisions({ id, debutDefaut, finDefaut, conflit }: { id: string;
         >
           {pValider ? "Validation…" : "Valider et publier"}
         </button>
-        {conflit && <p className="mt-1 text-xs font-semibold text-danger">Créneau en conflit : proposez un autre créneau.</p>}
+        {conflit && <p className="mt-1 text-base font-semibold text-danger">Créneau en conflit : proposez un autre créneau.</p>}
       </form>
 
       <details className="rounded-2xl border-[1.5px] border-trait px-4 py-3" open={conflit || undefined}>

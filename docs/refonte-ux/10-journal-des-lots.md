@@ -86,3 +86,17 @@ Chaque lot se livre et s'annule seul (un commit par lot sur `main`). Vérificati
 **Logique inchangée** : mêmes actions serveur ; tout se passe dans le navigateur.
 **Fichiers** : `src/components/brouillon.tsx` (nouveau), `src/components/deconnexion.tsx`, `src/app/communaute/demandes/nouvelle/{formulaire,page}.tsx`, `src/app/communaute/apres/formulaires.tsx`, `src/app/communaute/apres/[slug]/page.tsx`, `src/app/evenements/[slug]/avis/{formulaire,page}.tsx`.
 **Contrôles** : types OK, lint OK, tests 161 sur 161.
+
+## Lot 5. Connexion, échelle de texte, comptes admin, débordements (D7, D9, D12)
+
+| Ce qui change | Geste supprimé ou erreur rendue impossible |
+|---|---|
+| Connexion avec retour (`?suite=`) : une phrase dit pourquoi (« Connecte-toi pour réserver ta place. Tu reviens ensuite sur la page de l'événement. », check-in, avis, communauté) ; « Bon retour » devient « Ton compte » | Scénario 1 : l'inconnu ne lit plus « Bon retour » ; il sait qu'il reviendra où il était |
+| Erreurs de champ à 16 px (au lieu de 12), aides à 14 px | « Choisis une salle. » lisible à bout de bras |
+| Comptes : page `/admin/comptes`, accueil avec un lien et le total ; recherche avec un libellé visible ; fiches sur téléphone | Scénario 8 : plus de noms et emails de tous les comptes à l'ouverture de l'espace admin (P2) |
+| Entre 1024 et 1280 px, le bouton « Aller à… » se réduit | Le menu Compte ne sort plus de l'écran (Mon espace, Ma communauté, espace partenaire) |
+| Salles admin : le champ Capacité tient dans sa colonne | Plus de défilement horizontal sur ordinateur |
+
+**Changement côté serveur, d'interface seulement** : `changerRole` et `supprimerCompte` redirigent vers `/admin/comptes?message=…` au lieu de `/admin?message=…`. Gardes, règles et données inchangées.
+**Fichiers** : `src/app/(auth)/connexion/page.tsx`, `src/components/ui.tsx`, formulaires à erreurs en ligne (remplacement `text-xs` → `text-base` sur les erreurs), `src/app/admin/page.tsx`, `src/app/admin/comptes/page.tsx` (nouveau), `src/app/admin/actions.ts`, `src/app/admin/rubriques.ts`, `src/components/palette.tsx`, `src/app/admin/salles/formulaire-salle.tsx`, `scripts/ux/captures.mjs` (écrans « comptes » et « connexion-motif »).
+**Contrôles** : types OK, lint OK, tests 161 sur 161, axe 0 violation sur les 51 captures refaites, plus aucun débordement horizontal relevé (1024 px et admin).
