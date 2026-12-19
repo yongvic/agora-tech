@@ -33,3 +33,20 @@ Chaque lot se livre et s'annule seul (un commit par lot sur `main`). Vérificati
 **Logique inchangée** : téléchargement, file d'attente, envoi, stockage sur le téléphone (mêmes clés), API.
 **Fichiers** : `src/app/communaute/checkin/[slug]/ecran.tsx`, `page.tsx`.
 **Contrôles** : types OK, lint OK, axe 0 violation (téléphone et ordinateur).
+
+## Lot 2. Tableau de bord responsable (D3, D8)
+
+**Écran et rôle** : `/communaute`, responsable, téléphone.
+**Captures** : `captures/avant/responsable__tableau-de-bord__plein__tel.webp` → `captures/apres/responsable__tableau-de-bord__plein__tel.webp`.
+
+| Ce qui change | Geste supprimé ou erreur rendue impossible |
+|---|---|
+| Les check-ins du jour de **toutes** les communautés gérées viennent en tête, avec le nom de la communauté quand on en gère plusieurs | Scénario 9 (Awa, Femmes & Code active, soirée GDG à 18 h) : avant, changer de communauté puis défiler (3 appuis + défilement) ; après, « Ouvrir le check-in » au premier écran (1 appui) |
+| Les 4 tuiles de chiffres disparaissent ; leur contenu actionnable passe dans « À faire » (dont « N demandes d'adhésion à examiner ») | 1,5 écran de chiffres en moins avant la première action ; chaque ligne mène à l'endroit où l'on agit |
+| Le bandeau « autres communautés » ne compte plus un check-in déjà affiché en tête | Plus de double signalement d'un même élément |
+| Accepter une proposition de soutien : « Accepter… » ouvre l'explication (échange des emails, non annulable) puis « Accepter et échanger nos emails » | Erreur rendue impossible : partager ses coordonnées d'un seul appui sans savoir ce qui part ni à qui |
+| Bouton de check-in à 48 px, libellé « Aujourd'hui à 18 h 00 · GDG Lomé » en 16 px | Lecture et appui en mouvement |
+
+**Logique inchangée** : mêmes actions serveur (`repondreProposition` filtre déjà `statut: "envoyee"`, donc un double envoi est sans effet), mêmes gardes, nouvelle requête en lecture seule sur les événements publiés des communautés gérées.
+**Fichiers** : `src/app/communaute/page.tsx`, `elements.tsx`, `proposition.tsx` (nouveau).
+**Contrôles** : types OK, lint OK, axe 0 violation sur les 6 appareils. Débordement à 1024 px toujours présent (en-tête, traité au lot 5).

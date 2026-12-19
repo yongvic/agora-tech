@@ -1,64 +1,200 @@
 [
  {
-  "nom": "responsable__checkin__plein__tel",
+  "nom": "responsable__tableau-de-bord__plein__tel",
   "role": "responsable",
-  "ecran": "checkin",
+  "ecran": "tableau-de-bord",
   "appareil": "tel",
-  "url": "/communaute/checkin/soiree-projets-etudiants-2026-12-19",
-  "finale": "/communaute/checkin/soiree-projets-etudiants-2026-12-19",
+  "url": "/communaute",
+  "finale": "/communaute",
   "statut": 200,
   "largeur": 360,
   "debordement": false,
-  "hauteur": 1153,
-  "ecrans": 1.6,
-  "cibles": 12,
-  "petites": [
-   "input « accord » 20×20"
-  ],
-  "nbPetites": 1,
+  "hauteur": 1258,
+  "ecrans": 1.7,
+  "cibles": 30,
+  "petites": [],
+  "nbPetites": 0,
   "tailles": {
-   "12": 92,
-   "14": 284,
-   "16": 472,
-   "18": 17,
-   "28": 24,
-   "48": 1
+   "12": 611,
+   "14": 770,
+   "15": 80,
+   "16": 94,
+   "18": 24,
+   "20": 25,
+   "30": 10
   },
   "h1": [
-   "SOIRÉE PROJETS ÉTUDIANTS"
+   "BONJOUR AWA"
   ],
-  "titre": "Check-in · Agora Tech",
+  "titre": "Ma communauté · Agora Tech",
   "axe": []
  },
  {
-  "nom": "responsable__checkin__plein__ordi",
+  "nom": "responsable__tableau-de-bord__plein__grandtel",
   "role": "responsable",
-  "ecran": "checkin",
+  "ecran": "tableau-de-bord",
+  "appareil": "grandtel",
+  "url": "/communaute",
+  "finale": "/communaute",
+  "statut": 200,
+  "largeur": 430,
+  "debordement": false,
+  "hauteur": 1186,
+  "ecrans": 1.3,
+  "cibles": 30,
+  "petites": [],
+  "nbPetites": 0,
+  "tailles": {
+   "12": 611,
+   "14": 770,
+   "15": 80,
+   "16": 94,
+   "18": 24,
+   "20": 25,
+   "30": 10
+  },
+  "h1": [
+   "BONJOUR AWA"
+  ],
+  "titre": "Ma communauté · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "responsable__tableau-de-bord__plein__tabp",
+  "role": "responsable",
+  "ecran": "tableau-de-bord",
+  "appareil": "tabp",
+  "url": "/communaute",
+  "finale": "/communaute",
+  "statut": 200,
+  "largeur": 768,
+  "debordement": false,
+  "hauteur": 1044,
+  "ecrans": 1,
+  "cibles": 27,
+  "petites": [
+   "a « Agenda » 79×40",
+   "a « Communautés » 121×40"
+  ],
+  "nbPetites": 2,
+  "tailles": {
+   "12": 611,
+   "14": 787,
+   "15": 80,
+   "16": 94,
+   "18": 24,
+   "20": 25,
+   "36": 10
+  },
+  "h1": [
+   "BONJOUR AWA"
+  ],
+  "titre": "Ma communauté · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "responsable__tableau-de-bord__plein__tabl",
+  "role": "responsable",
+  "ecran": "tableau-de-bord",
+  "appareil": "tabl",
+  "url": "/communaute",
+  "finale": "/communaute",
+  "statut": 200,
+  "largeur": 1024,
+  "debordement": true,
+  "hauteur": 826,
+  "ecrans": 1,
+  "cibles": 28,
+  "petites": [
+   "a « Agenda » 79×40",
+   "a « Communautés » 121×40",
+   "a « Opportunités » 113×40",
+   "a « Trophées » 90×40"
+  ],
+  "nbPetites": 4,
+  "tailles": {
+   "12": 617,
+   "14": 807,
+   "15": 80,
+   "16": 94,
+   "18": 24,
+   "20": 25,
+   "36": 10
+  },
+  "h1": [
+   "BONJOUR AWA"
+  ],
+  "titre": "Ma communauté · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "responsable__tableau-de-bord__plein__ordi",
+  "role": "responsable",
+  "ecran": "tableau-de-bord",
   "appareil": "ordi",
-  "url": "/communaute/checkin/soiree-projets-etudiants-2026-12-19",
-  "finale": "/communaute/checkin/soiree-projets-etudiants-2026-12-19",
+  "url": "/communaute",
+  "finale": "/communaute",
   "statut": 200,
   "largeur": 1366,
   "debordement": false,
-  "hauteur": 1169,
-  "ecrans": 1.5,
-  "cibles": 12,
+  "hauteur": 800,
+  "ecrans": 1,
+  "cibles": 28,
   "petites": [
-   "input « accord » 20×20"
+   "a « Agenda » 79×40",
+   "a « Communautés » 121×40",
+   "a « Opportunités » 113×40",
+   "a « Trophées » 90×40"
   ],
-  "nbPetites": 1,
+  "nbPetites": 4,
   "tailles": {
-   "12": 92,
-   "14": 284,
-   "16": 472,
-   "18": 17,
-   "28": 24,
-   "48": 1
+   "12": 617,
+   "14": 807,
+   "15": 80,
+   "16": 94,
+   "18": 24,
+   "20": 25,
+   "36": 10
   },
   "h1": [
-   "SOIRÉE PROJETS ÉTUDIANTS"
+   "BONJOUR AWA"
   ],
-  "titre": "Check-in · Agora Tech",
+  "titre": "Ma communauté · Agora Tech",
+  "axe": []
+ },
+ {
+  "nom": "responsable__tableau-de-bord__plein__large",
+  "role": "responsable",
+  "ecran": "tableau-de-bord",
+  "appareil": "large",
+  "url": "/communaute",
+  "finale": "/communaute",
+  "statut": 200,
+  "largeur": 1440,
+  "debordement": false,
+  "hauteur": 932,
+  "ecrans": 1,
+  "cibles": 28,
+  "petites": [
+   "a « Agenda » 79×40",
+   "a « Communautés » 121×40",
+   "a « Opportunités » 113×40",
+   "a « Trophées » 90×40"
+  ],
+  "nbPetites": 4,
+  "tailles": {
+   "12": 617,
+   "14": 807,
+   "15": 80,
+   "16": 94,
+   "18": 24,
+   "20": 25,
+   "36": 10
+  },
+  "h1": [
+   "BONJOUR AWA"
+  ],
+  "titre": "Ma communauté · Agora Tech",
   "axe": []
  }
 ]

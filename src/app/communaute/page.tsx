@@ -7,11 +7,12 @@ import { Carte } from "@/components/ui";
 import { db } from "@/lib/db";
 import { maintenantMs } from "@/lib/evenements";
 import { TYPES_SOUTIEN, type TypeSoutien } from "@/lib/partenaires";
-import { repondreProposition } from "../partenaire/actions";
 import { aTraiterParCommunaute } from "@/lib/communaute-active";
 import { choisirCommunaute } from "./choix-actions";
 import { chargerEspace, demandesDe, evenementsDe, LIBELLE_STATUT_COMMUNAUTE } from "./donnees";
 import { AucuneCommunaute, BilanAFaire, BoutonReserver, CarteEvenement, CheckinProche, ContreProposition, lienAction, Vide } from "./elements";
+import { H } from "./donnees";
+import { PropositionSoutien } from "./proposition";
 
 export const metadata: Metadata = { title: "Ma communauté" };
 
@@ -26,19 +27,6 @@ export default function TableauDeBord() {
   );
 }
 
-function Tuile({ href, n, libelle, urgent = false }: { href: string; n: number; libelle: string; urgent?: boolean }) {
-  const aTraiter = urgent && n > 0;
-  return (
-    <Link
-      href={href}
-      className={`grid content-start gap-1 rounded-carte border-[1.5px] p-4 shadow-carte hover:border-laterite ${aTraiter ? "border-alerte/40 bg-alerte-doux" : "border-transparent bg-surface"}`}
-    >
-      <b className={`font-titre text-4xl leading-none font-extrabold ${aTraiter ? "text-alerte" : ""}`}>{n}</b>
-      <span className="text-sm text-encre-2">{libelle}</span>
-    </Link>
-  );
-}
-
 async function Contenu() {
   const { user, role, communautes, active } = await chargerEspace();
   if (!active) {
@@ -49,7 +37,26 @@ async function Contenu() {
     );
   }
   const maintenant = maintenantMs();
-  const [{ enCoursOuProche, aVenir, bilansAFaire }, { contrePropositions }, enAttente, propositions, aTraiter] = await Promise.all([
+  // Check-in du moment dans TOUTES les communautés gérées (décision D3) : le jour J, le check-in est en tête,
+  // même si la communauté affichée est une autre.
+  const checkins = await db.evenement.findMany({
+    where: { communauteId: { in: communautes.map((c) => c.id) }, statut: "publie", fin: { gte: new Date(maintenant) }, debut: { lte: new Date(maintenant + 18 * H) } },
+    orderBy: { debut: "asc" },
+    select: {
+      slug: true,
+      titre: true,
+      debut: true,
+      fin: true,
+      capacite: true,
+      communauteId: true,
+      communaute: { select: { nom: true } },
+      salle: { select: { nom: true } },
+      demande: { select: { numero: true } },
+      bilan: { select: { id: true } },
+      _count: { select: { inscriptions: { where: { statut: "inscrit" } } } },
+    },
+  });
+  const [{ aVenir, bilansAFaire }, { contrePropositions }, enAttente, propositions, aTraiter] = await Promise.all([
     evenementsDe(active.id, maintenant),
     demandesDe(active.id, maintenant),
     db.membreCommunaute.count({ where: { communauteId: active.id, statut: "en_attente" } }),
@@ -62,9 +69,12 @@ async function Contenu() {
     aTraiterParCommunaute(user.id),
   ]);
   // Une autre communauté gérée attend une action : on le dit en haut, avec un bouton pour y passer.
-  const autres = communautes.filter((c) => c.id !== active.id && (aTraiter.get(c.id) ?? 0) > 0);
+  // Les check-ins sont déjà en tête : ils ne comptent plus dans le bandeau « à traiter ailleurs ».
+  const resteAilleurs = (id: string) => (aTraiter.get(id) ?? 0) - checkins.filter((e) => e.communauteId === id).length;
+  const autres = communautes.filter((c) => c.id !== active.id && resteAilleurs(c.id) > 0);
   const propositionsEnAttente = propositions.filter((p) => p.statut === "envoyee");
-  const rienAFaire = enCoursOuProche.length + bilansAFaire.length + contrePropositions.length + propositionsEnAttente.length === 0;
+  const rienAFaire = enAttente + bilansAFaire.length + contrePropositions.length + propositionsEnAttente.length === 0;
+  const plusieurs = communautes.length > 1;
   const validee = active.statut === "validee";
 
   return (
@@ -77,12 +87,20 @@ async function Contenu() {
       sousTitre={communautes.length > 1 ? LIBELLE_STATUT_COMMUNAUTE[active.statut] : `${active.nom} · ${LIBELLE_STATUT_COMMUNAUTE[active.statut]}`}
       actions={validee ? <BoutonReserver /> : undefined}
     >
+      {checkins.length > 0 && (
+        <section aria-label="Check-in du moment" className="grid gap-2">
+          {checkins.map((e) => (
+            <CheckinProche key={e.slug} e={e} maintenant={maintenant} communaute={plusieurs ? e.communaute.nom : undefined} />
+          ))}
+        </section>
+      )}
+
       {autres.length > 0 && (
         <form action={choisirCommunaute} className="grid gap-2">
           {autres.map((c) => (
             <div key={c.id} className="flex flex-wrap items-center justify-between gap-3 rounded-carte bg-alerte-doux p-4 text-sm shadow-carte">
               <span>
-                <b>{c.nom}</b> : {aTraiter.get(c.id)} élément{(aTraiter.get(c.id) ?? 0) > 1 ? "s" : ""} à traiter
+                <b>{c.nom}</b> : {resteAilleurs(c.id)} élément{resteAilleurs(c.id) > 1 ? "s" : ""} à traiter
               </span>
               <button type="submit" name="communauteId" value={c.id} className="min-h-11 rounded-full border-[1.5px] border-encre-2 px-4 font-bold">
                 Afficher {c.nom}
@@ -92,12 +110,6 @@ async function Contenu() {
         </form>
       )}
 
-      <section aria-label="En un coup d'œil" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Tuile href="/communaute/membres?statut=en_attente" n={enAttente} libelle={`membre${enAttente > 1 ? "s" : ""} en attente`} urgent />
-        <Tuile href="/communaute/demandes" n={contrePropositions.length} libelle={`réponse${contrePropositions.length > 1 ? "s" : ""} à donner à l'IFT`} urgent />
-        <Tuile href="/communaute/evenements?vue=bilans" n={bilansAFaire.length} libelle={`bilan${bilansAFaire.length > 1 ? "s" : ""} à faire`} urgent />
-        <Tuile href="/communaute/evenements" n={aVenir.length + enCoursOuProche.length} libelle={`événement${aVenir.length + enCoursOuProche.length > 1 ? "s" : ""} à venir`} />
-      </section>
 
       <div className="grid gap-x-6 gap-y-3 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <section aria-labelledby="titre-afaire" className="grid content-start gap-2">
@@ -105,7 +117,17 @@ async function Contenu() {
             À <em>faire</em>
           </h2>
           {rienAFaire && <Vide>Rien d&apos;urgent aujourd&apos;hui.</Vide>}
-          {enCoursOuProche.map((e) => <CheckinProche key={e.slug} e={e} maintenant={maintenant} />)}
+          {enAttente > 0 && (
+            <Link href="/communaute/membres?statut=en_attente" className={`${lienAction} bg-surface`}>
+              <span>
+                <b className="block">
+                  {enAttente} demande{enAttente > 1 ? "s" : ""} d&apos;adhésion à examiner
+                </b>
+                <span className="text-sm text-encre-2">Accepter ou refuser, depuis la page Membres</span>
+              </span>
+              <span className="shrink-0 text-base font-bold text-lien">Examiner →</span>
+            </Link>
+          )}
           {contrePropositions.map((d) => <ContreProposition key={d.id} d={d} />)}
           {bilansAFaire.map((e) => <BilanAFaire key={e.slug} e={e} />)}
           {propositionsEnAttente.length > 0 && (
@@ -125,6 +147,7 @@ async function Contenu() {
           <div className="mt-2 flex items-center justify-between gap-2">
             <h2 id="titre-prochains" className="titre text-xl">
               Prochains <em>événements</em>
+              <span className="ml-2 align-middle font-sans text-base font-semibold text-encre-2 normal-case">{aVenir.length}</span>
             </h2>
             <Link href="/communaute/evenements" className="inline-flex min-h-11 items-center text-sm font-bold text-lien">
               Tout voir →
@@ -151,22 +174,7 @@ async function Contenu() {
                   <span className="etiquette block">{TYPES_SOUTIEN[x.type as TypeSoutien] ?? x.type}</span>
                   <p className="mt-1.5 whitespace-pre-line">{x.message}</p>
                   {x.statut === "envoyee" ? (
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      <form action={repondreProposition}>
-                        <input type="hidden" name="id" value={x.id} />
-                        <input type="hidden" name="reponse" value="accepter" />
-                        <button type="submit" className="min-h-11 rounded-full bg-laterite px-4 font-bold text-white">
-                          Accepter et échanger nos emails
-                        </button>
-                      </form>
-                      <form action={repondreProposition}>
-                        <input type="hidden" name="id" value={x.id} />
-                        <input type="hidden" name="reponse" value="decliner" />
-                        <button type="submit" className="min-h-11 rounded-full border-[1.5px] border-trait px-4 font-bold">
-                          Décliner
-                        </button>
-                      </form>
-                    </div>
+                    <PropositionSoutien id={x.id} partenaire={x.partenaire.nom} />
                   ) : x.statut === "acceptee" ? (
                     <p className="mt-2 text-encre-2">
                       Acceptée · contact : {x.partenaire.user.name}, {x.partenaire.user.email}

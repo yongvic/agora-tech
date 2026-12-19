@@ -47,18 +47,21 @@ export function Filtres({ label, filtres, actif }: { label: string; filtres: { c
   );
 }
 
-export function CheckinProche({ e, maintenant }: { e: EvenementEspace; maintenant: number }) {
+export function CheckinProche({ e, maintenant, communaute }: { e: EvenementEspace; maintenant: number; communaute?: string }) {
   const enCours = e.debut.getTime() <= maintenant;
   return (
     <Link href={`/communaute/checkin/${e.slug}`} className={`${lienAction} bg-bloc text-sur-bloc`}>
       <span className="min-w-0">
-        <span className="etiquette !text-sur-bloc/75">{enCours ? "En ce moment" : momentRelatif(e.debut, maintenant)}</span>
+        <span className="block text-base font-semibold text-sur-bloc/85">
+          {enCours ? "En ce moment" : momentRelatif(e.debut, maintenant)}
+          {communaute ? ` · ${communaute}` : ""}
+        </span>
         <b className="block font-titre text-lg leading-tight font-bold uppercase">{e.titre}</b>
         <span className="text-sm text-sur-bloc/80">
           {e._count.inscriptions} inscrit{e._count.inscriptions > 1 ? "s" : ""} · {e.salle?.nom ?? "IFT"}
         </span>
       </span>
-      <span className="shrink-0 rounded-full bg-laterite px-4 py-2.5 text-sm font-bold text-white">Ouvrir le check-in</span>
+      <span className="inline-flex min-h-12 shrink-0 items-center rounded-full bg-laterite px-5 text-base font-bold text-white">Ouvrir le check-in</span>
     </Link>
   );
 }
