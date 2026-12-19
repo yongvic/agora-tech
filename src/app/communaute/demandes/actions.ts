@@ -75,7 +75,7 @@ export async function creerDemande(_etat: EtatDemande, formData: FormData): Prom
     },
     select: { id: true, numero: true },
   });
-  revalidatePath("/communaute");
+  revalidatePath("/communaute", "layout");
   await notifierNouvelleDemande(demande.id);
   redirect(`/communaute/demandes/${demande.numero}`);
 }

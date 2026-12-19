@@ -162,7 +162,7 @@ async function enregistrer(d: DemandeWhatsapp, telephone: string): Promise<{ ok:
     },
     select: { id: true, numero: true },
   });
-  revalidatePath("/communaute");
+  revalidatePath("/communaute", "layout");
   revalidatePath("/admin/demandes");
   await notifierNouvelleDemande(demande.id);
   return { ok: true, numero: numeroDemande(demande.numero) };

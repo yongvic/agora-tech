@@ -71,7 +71,7 @@ export async function proposerSoutien(_e: EtatPartenaire, formData: FormData): P
           sujet: `${p.nom} propose de soutenir ${c.nom}`,
           titre: "Une proposition de soutien",
           paragraphes: [`Bonjour ${u.name.split(" ")[0]},`, `${p.nom} propose à ${c.nom} : ${TYPES_SOUTIEN[r.data.type].toLowerCase()}.`, `« ${r.data.message} »`, "Acceptez pour échanger vos coordonnées, ou déclinez."],
-          bouton: { texte: "Répondre", url: `${origineSite()}/communaute` },
+          bouton: { texte: "Répondre", url: `${origineSite()}/communaute#propositions` },
         },
       })),
     );
@@ -133,7 +133,7 @@ export async function repondreProposition(formData: FormData) {
   } catch (e) {
     console.error("Notification réponse soutien :", e);
   }
-  revalidatePath("/communaute");
+  revalidatePath("/communaute", "layout");
 }
 
 // Décision de l'IFT sur une candidature de partenaire.
