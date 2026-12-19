@@ -1,3 +1,5 @@
+import { NoteEvenement } from "@/components/etoiles";
+import { resumeNotes } from "@/lib/archives-regles";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -140,6 +142,11 @@ async function Vitrine({ params, searchParams }: PageProps<"/communautes/[slug]"
                           <Link href={`/evenements/${e.slug}`} className="block rounded-carte bg-surface p-3.5 shadow-carte hover:text-lien">
                             <span className="etiquette"><time dateTime={e.debut.toISOString()}>{jourCourt(e.debut)}</time> · {e.format}</span>
                             <b className="block font-titre text-base font-bold uppercase">{e.titre}</b>
+                            {e.avis.length > 0 && (
+                              <span className="mt-1 block">
+                                <NoteEvenement note={resumeNotes(e.avis.map((a) => a.note))} />
+                              </span>
+                            )}
                           </Link>
                         </li>
                       ))}

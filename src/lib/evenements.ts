@@ -122,7 +122,8 @@ export async function evenementsCommunaute(communauteId: string) {
   return db.evenement.findMany({
     where: { communauteId, statut: "publie" },
     orderBy: { debut: "desc" },
-    select: { ...champsCarte, _count: { select: { inscriptions: { where: { statut: "inscrit" } } } } },
+    // Notes publiques (avis non masqués) : affichées en étoiles dans l'historique de la communauté.
+    select: { ...champsCarte, avis: { where: { masque: false }, select: { note: true } }, _count: { select: { inscriptions: { where: { statut: "inscrit" } } } } },
   });
 }
 

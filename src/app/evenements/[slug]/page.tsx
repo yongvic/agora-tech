@@ -1,3 +1,4 @@
+import { RangeeEtoiles } from "@/components/etoiles";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -225,6 +226,7 @@ function Apres({ apres }: { apres: DonneesApres }) {
             <div className="flex items-center gap-4">
               <b className="font-titre text-5xl font-extrabold">{String(apres.note).replace(".", ",")}</b>
               <span>
+                {apres.note !== null && <RangeeEtoiles valeur={apres.note} />}
                 <span className="block font-semibold">sur 5 · {apres.avis.length} avis</span>
                 <span className="text-sm text-encre-2">{apres.recommandent} recommande{apres.recommandent > 1 ? "nt" : ""} l&apos;événement</span>
               </span>

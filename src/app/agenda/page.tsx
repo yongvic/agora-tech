@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { CalendrierMois, ProchainsEvenements } from "@/components/agenda";
 import { Chargement } from "@/components/chargement";
+import { EvenementsPasses } from "@/components/archives";
 import { EntetePublic, PiedDePage } from "@/components/entete-public";
 
 export const metadata: Metadata = {
@@ -10,7 +11,8 @@ export const metadata: Metadata = {
   description: "Les prochains événements des communautés tech à l'Institut français du Togo.",
 };
 
-// P-02 Agenda : vue liste (frise par jour) des événements à venir, ou calendrier du mois (?vue=mois).
+// P-02 Agenda : vue liste (frise par jour) des événements à venir, calendrier du mois (?vue=mois),
+// ou événements passés avec leurs notes et leurs avis (?vue=passes, 19/12).
 export default function Agenda(props: PageProps<"/agenda">) {
   return (
     <>
@@ -37,6 +39,7 @@ function IconeVue({ d }: { d: string }) {
 async function Vue({ searchParams }: { searchParams: PageProps<"/agenda">["searchParams"] }) {
   const sp = await searchParams;
   const mois = sp.vue === "mois";
+  const passes = sp.vue === "passes";
   const onglet = (actif: boolean) =>
     "inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full px-5 text-sm font-bold motion-safe:transition-colors sm:flex-none " +
     (actif ? "bg-white text-bloc shadow-carte" : "text-white hover:bg-white/10");
@@ -55,17 +58,25 @@ async function Vue({ searchParams }: { searchParams: PageProps<"/agenda">["searc
             <h1 className="titre mt-3 text-5xl sm:text-6xl">
               L&apos;<em>agenda</em>
             </h1>
-            <p className="mt-3 text-white/85">Ateliers, meetups, conférences et hackathons des communautés tech de Lomé. Inscription gratuite, QR d&apos;entrée dans ton passeport.</p>
+            <p className="mt-3 text-white/85">
+              {passes
+                ? "Tout ce qui s'est passé à l'IFT : comptes rendus, photos, replays, et les notes laissées par les personnes présentes."
+                : "Ateliers, meetups, conférences et hackathons des communautés tech de Lomé. Inscription gratuite, QR d'entrée dans ton passeport."}
+            </p>
           </div>
           <div className="flex flex-col gap-3 sm:items-end">
             <nav aria-label="Affichage de l'agenda" className="flex w-full gap-1 rounded-full bg-white/10 p-1 sm:w-auto">
-              <Link href="/agenda" className={onglet(!mois)} aria-current={!mois ? "page" : undefined}>
+              <Link href="/agenda" className={onglet(!mois && !passes)} aria-current={!mois && !passes ? "page" : undefined}>
                 <IconeVue d="M8 6h13M8 12h13M8 18h13M3.5 6h.5M3.5 12h.5M3.5 18h.5" />
                 Liste
               </Link>
               <Link href="/agenda?vue=mois" className={onglet(mois)} aria-current={mois ? "page" : undefined}>
                 <IconeVue d="M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM7 3v4m10-4v4M3 10h18" />
                 Mois
+              </Link>
+              <Link href="/agenda?vue=passes" className={onglet(passes)} aria-current={passes ? "page" : undefined}>
+                <IconeVue d="M3 12a9 9 0 1 0 3-6.7M3 4v4h4M12 8v4l3 2" />
+                Passés
               </Link>
             </nav>
             <a
@@ -79,7 +90,9 @@ async function Vue({ searchParams }: { searchParams: PageProps<"/agenda">["searc
           </div>
         </div>
       </header>
-      {mois ? (
+      {passes ? (
+        <EvenementsPasses sp={sp} />
+      ) : mois ? (
         <CalendrierMois mois={typeof sp.mois === "string" ? sp.mois : undefined} />
       ) : (
         <ProchainsEvenements
