@@ -57,6 +57,12 @@ Le rôle ne peut jamais être choisi à l'inscription ni modifié par l'utilisat
 
 En local, `npm run build:local` construit sans toucher aux migrations.
 
+### Mesure d’audience
+
+Activer **Analytics** dans chacun des deux projets Vercel (`agora-tech` et `agora-tech-demo`), puis déployer. Visiter chaque site et naviguer vers une autre page publique pour vérifier les vues dans son tableau de bord. Si aucune vue ne s’affiche, vérifier que le navigateur ne bloque pas la collecte.
+
+Le composant utilise la variable système `VERCEL_ENV` : les déploiements de production du site principal et de la démo en ligne sont mesurés. Les aperçus, le développement local, les espaces connectés et les liens privés sont exclus ; les paramètres et ancres des URL ne sont pas transmis.
+
 ### Affiches d'événements
 
 - **Stockage** : Vercel Blob, un espace public par site (`agora-tech-affiches` pour la production, `agora-tech-demo-affiches` pour la démo). Vercel ajoute lui-même `BLOB_READ_WRITE_TOKEN`. Sans ce jeton, l'étape « Affiche » n'apparaît pas.

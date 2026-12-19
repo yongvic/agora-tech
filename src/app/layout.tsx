@@ -3,6 +3,7 @@ import { estDemo } from "@/lib/demo";
 import { Barlow, Barlow_Condensed } from "next/font/google";
 import "./globals.css";
 import { EnregistrementServiceWorker } from "@/components/service-worker";
+import { MesureAudience } from "@/components/mesure-audience";
 
 const policeTexte = Barlow({
   variable: "--police-texte",
@@ -49,6 +50,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         )}
         {children}
         <EnregistrementServiceWorker />
+        {process.env.VERCEL_ENV === "production" && <MesureAudience />}
       </body>
     </html>
   );

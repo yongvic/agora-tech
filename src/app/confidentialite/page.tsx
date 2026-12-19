@@ -5,7 +5,7 @@ export const metadata: Metadata = { title: "Confidentialité" };
 
 export default function PageConfidentialite() {
   return (
-    <PageTexte surtitre="Vos données" titre={<>Politique de <em>confidentialité</em></>} majLe="17 décembre 2026">
+    <PageTexte surtitre="Vos données" titre={<>Politique de <em>confidentialité</em></>} majLe="19 décembre 2026">
       <p>
         Agora Tech est le portail des communautés tech accueillies à l&apos;Institut français du Togo (IFT), à Lomé. Cette page explique
         quelles données nous collectons, pourquoi, et quels sont vos droits, conformément à la loi togolaise n° 2019-014 relative à la
@@ -34,6 +34,20 @@ export default function PageConfidentialite() {
           <li>Permettre à l&apos;IFT de mesurer l&apos;impact des événements, uniquement sous forme de chiffres agrégés (aucun nom).</li>
         </ul>
         <p className="mt-3">Vos données ne sont jamais vendues ni utilisées pour de la publicité.</p>
+      </section>
+
+      <section>
+        <h2>Mesure d’audience</h2>
+        <p>
+          Le site principal et la démo en ligne utilisent Vercel Web Analytics pour compter les visites et les pages vues sur les pages publiques.
+          Les espaces connectés, les pages d’authentification et les liens privés sont exclus. Les adresses des pages visitées
+          sont transmises sans paramètres ni ancres, sans être associées à votre compte Agora Tech.
+        </p>
+        <p>
+          Vercel fournit des statistiques agrégées sans cookies tiers. Elles peuvent inclure le site référent, une localisation
+          approximative et le type d’appareil ou de navigateur. Consultez la{" "}
+          <a className="font-semibold underline" href="https://vercel.com/docs/analytics/privacy-policy">documentation de Vercel sur ces données</a>.
+        </p>
       </section>
 
       <section>
