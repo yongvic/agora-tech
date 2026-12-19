@@ -52,6 +52,7 @@ async function Contenu({ params }: Pick<PageProps<"/evenements/[slug]">, "params
   const termine = e.fin.getTime() < maintenantMs();
   const accent = accentCommunaute(e.communaute.couleurAccent);
   const apres = termine && e.statut === "publie" ? await apresPublic(e.id, e.slug) : null;
+  const ouvert = e.statut === "publie" && !termine;
 
   return (
     <main className="flex-1">
@@ -70,8 +71,13 @@ async function Contenu({ params }: Pick<PageProps<"/evenements/[slug]">, "params
               </a>
             )}
           </div>
+          {/* La date absolue d'abord : un lien reçu sur WhatsApp doit dire quand et où sans défiler. */}
+          <p className="mt-3 text-base font-semibold first-letter:uppercase">
+            <time dateTime={e.debut.toISOString()}>{jourLong(e.debut)} · {plage(e.debut, e.fin)}</time>
+            <span className="block font-normal text-sur-bloc/85">{e.salle?.nom ?? "Institut français du Togo"}, Institut français du Togo</span>
+          </p>
           {e.statut === "annule" && <p className="mt-4 inline-block rounded-full bg-danger px-3 py-1 text-sm font-bold">Événement annulé</p>}
-          {termine && e.statut !== "annule" && <p className="mt-4 inline-block rounded-full bg-sur-bloc/15 px-3 py-1 font-mono text-xs font-semibold uppercase">Terminé</p>}
+          {termine && e.statut !== "annule" && <p className="mt-4 inline-block rounded-full bg-sur-bloc/15 px-3 py-1 text-sm font-semibold">Événement terminé</p>}
           {!termine && e.statut === "publie" && (
             <div className="mt-4">
               <CompteARebours debut={e.debut.toISOString()} fin={e.fin.toISOString()} />
@@ -131,10 +137,14 @@ async function Contenu({ params }: Pick<PageProps<"/evenements/[slug]">, "params
             </a>
           )}
           <Carte className="grid gap-4 p-5">
-            <div className="grid gap-1">
-              <p className="font-titre text-xl font-extrabold">{inscrits} <span className="text-encre-2">/ {e.capacite} places réservées</span></p>
-              <JaugePlaces capacite={e.capacite} inscrits={inscrits} ferme={termine || e.statut !== "publie"} />
-            </div>
+            {ouvert ? (
+              <div className="grid gap-1">
+                <JaugePlaces grand capacite={e.capacite} inscrits={inscrits} />
+                <p className="text-sm text-encre-2">{inscrits} inscrit{inscrits > 1 ? "s" : ""} sur {e.capacite} places</p>
+              </div>
+            ) : termine && e.statut === "publie" ? (
+              <p className="text-base text-encre-2">{inscrits} personne{inscrits > 1 ? "s" : ""} inscrite{inscrits > 1 ? "s" : ""}</p>
+            ) : null}
             {e.statut === "publie" && !termine ? (
               <Suspense fallback={<div className="h-12 animate-pulse rounded-full bg-trait" />}>
                 <EtatInscription evenementId={e.id} slug={e.slug} complet={inscrits >= e.capacite} commence={e.debut.getTime() <= maintenantMs()} />
@@ -146,12 +156,17 @@ async function Contenu({ params }: Pick<PageProps<"/evenements/[slug]">, "params
             ) : (
               <p className="text-sm text-encre-2">Les inscriptions sont fermées.</p>
             )}
-            {apres && apres.presents > 0 && <p className="font-mono text-xs uppercase text-encre-2">{apres.presents} présent{apres.presents > 1 ? "s" : ""} vérifié{apres.presents > 1 ? "s" : ""} à l&apos;entrée</p>}
-            <p className="text-xs text-encre-2">Inscription gratuite. Accueil 30 minutes avant, à partir de {heure(new Date(e.debut.getTime() - 30 * 60_000))}.</p>
-            <div className="border-t border-trait pt-3">
-              <p className="libelle mb-2">Inviter quelqu&apos;un</p>
-              <Partage slug={e.slug} titre={e.titre} />
-            </div>
+            {apres && apres.presents > 0 && <p className="text-sm text-encre-2">{apres.presents} présent{apres.presents > 1 ? "s" : ""} vérifié{apres.presents > 1 ? "s" : ""} à l&apos;entrée</p>}
+            {/* Accueil et invitation n'ont de sens que tant que l'on peut encore venir. */}
+            {ouvert && (
+              <>
+                <p className="text-base text-encre-2">Inscription gratuite. Accueil 30 minutes avant, à partir de {heure(new Date(e.debut.getTime() - 30 * 60_000))}.</p>
+                <div className="border-t border-trait pt-3">
+                  <p className="libelle mb-2">Inviter quelqu&apos;un</p>
+                  <Partage slug={e.slug} titre={e.titre} />
+                </div>
+              </>
+            )}
           </Carte>
         </div>
       </div>
@@ -304,13 +319,20 @@ async function Intervenants({ evenementId }: { evenementId: string }) {
 // Après l'événement, pour une personne présente : donner son avis, télécharger son attestation.
 async function ActionsParticipant({ evenementId, slug }: { evenementId: string; slug: string }) {
   const session = await lireSession();
-  if (!session) return <p className="text-sm text-encre-2">Événement terminé.</p>;
+  // Le bandeau dit déjà « Événement terminé » : ici, seulement ce que la personne peut encore faire.
+  if (!session) {
+    return (
+      <Link href={`/connexion?suite=/evenements/${slug}`} className="inline-flex min-h-12 items-center justify-center rounded-full border-[1.5px] border-trait px-5 text-base font-bold">
+        Tu y étais ? Connecte-toi pour ton avis et ton attestation
+      </Link>
+    );
+  }
   const [peutNoter, attestation, dejaNote] = await Promise.all([
     droitAvis(session.user.id, evenementId),
     assurerAttestation(evenementId, session.user.id),
     db.avis.count({ where: { evenementId, userId: session.user.id } }),
   ]);
-  if (!attestation) return <p className="text-sm text-encre-2">Événement terminé.</p>;
+  if (!attestation) return null;
   return (
     <div className="grid gap-2">
       {peutNoter && (
@@ -355,7 +377,7 @@ async function EtatInscription({ evenementId, slug, complet, commence }: { evene
         href={`/connexion?suite=/evenements/${slug}`}
         className="inline-flex min-h-12 items-center justify-center rounded-full bg-laterite px-5 font-bold text-white"
       >
-        Se connecter pour s&apos;inscrire
+        {complet ? "Se connecter pour rejoindre la liste d'attente" : "Se connecter pour s'inscrire"}
       </Link>
     );
   }

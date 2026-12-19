@@ -64,9 +64,9 @@ function PastilleDate({ date, maintenant }: { date: Date; maintenant: number }) 
         aria-label={jourLong(date)}
         className={"grid w-[4.25rem] justify-items-center rounded-2xl py-2 leading-none shadow-carte sm:w-20 " + (aujourdhui ? "bg-ift text-white" : "bg-surface text-encre")}
       >
-        <span className={"text-xs font-bold tracking-[0.1em] uppercase " + (aujourdhui ? "text-white/85" : "text-lien")}>{JOURS_COURTS[date.getUTCDay()]}</span>
+        <span className={"text-xs font-bold tracking-[0.1em] uppercase " + (aujourdhui ? "text-white" : "text-lien")}>{JOURS_COURTS[date.getUTCDay()]}</span>
         <b className="mt-1 font-titre text-[2rem] font-extrabold sm:text-[2.4rem]">{date.getUTCDate()}</b>
-        <span className={"mt-0.5 text-xs font-semibold uppercase " + (aujourdhui ? "text-white/85" : "text-encre-2")}>{moisCourt(date)}</span>
+        <span className={"mt-0.5 text-xs font-semibold uppercase " + (aujourdhui ? "text-white" : "text-encre-2")}>{moisCourt(date)}</span>
       </time>
       {repere && <span className="whitespace-nowrap rounded-full bg-soleil px-2 py-0.5 text-center text-xs font-extrabold tracking-[0.06em] text-black uppercase">{repere}</span>}
     </div>
@@ -101,7 +101,7 @@ function CarteAgenda({ e, maintenant }: { e: EvenementAgenda; maintenant: number
           <span>{e.salle?.nom ?? "Institut français du Togo"}</span>
         </span>
         {e.themes && e.themes.length > 0 && (
-          <span className="mt-2 flex flex-wrap gap-1">
+          <span className="mt-2 flex flex-wrap gap-1 max-sm:hidden">
             {e.themes.slice(0, 3).map((t) => (
               <span key={t} className="rounded-md border border-trait px-1.5 py-0.5 text-xs font-semibold text-encre-2">{t}</span>
             ))}
@@ -235,8 +235,8 @@ export async function ProchainsEvenements({ limite, vide, theme, filtres = false
   const communautes = new Set(tous.map((e) => e.communaute.nom)).size;
   return (
     <>
-      <div className="mb-8 flex flex-col gap-4 rounded-[20px] bg-surface p-4 shadow-carte sm:p-5">
-        <p className="text-sm text-encre-2">
+      <div className={"mb-6 flex-col gap-3 rounded-[20px] bg-surface p-4 shadow-carte sm:mb-8 sm:flex sm:gap-4 sm:p-5 " + (montrerFiltres ? "flex" : "hidden")}>
+        <p className="text-base text-encre-2 max-sm:hidden">
           <b className="font-titre text-2xl font-extrabold text-encre">{tous.length}</b> rendez-vous à venir, proposés par{" "}
           <b className="text-encre">{communautes} communauté{communautes > 1 ? "s" : ""}</b>
         </p>

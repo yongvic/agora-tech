@@ -57,7 +57,7 @@ export function GalerieEvenements({ photos }: { photos: PhotoTerrain[] }) {
             <button
               type="button"
               onClick={(e) => { declencheur.current = e.currentTarget; ouvrir(i); }}
-              aria-label={"Agrandir : " + p.legende + " (" + p.evenement + ")"}
+              aria-label={p.evenement + " : " + p.legende + " (agrandir la photo)"}
               className={"group relative block size-full overflow-hidden rounded-[18px] text-left " + (p.visuel ? "bg-[#161519]" : "bg-bloc")}
             >
               <Image

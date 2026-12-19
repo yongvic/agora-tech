@@ -27,7 +27,7 @@ export function CompteARebours({ debut, fin }: { debut: string; fin: string }) {
   if (maintenant >= f) return null;
   const enCours = maintenant >= d;
   return (
-    <p className="inline-flex items-center gap-2 rounded-full bg-sur-bloc/15 px-3 py-1 font-mono text-xs font-semibold uppercase">
+    <p className="inline-flex items-center gap-2 rounded-full bg-sur-bloc/15 px-3 py-1 text-sm font-semibold">
       <span aria-hidden className={`h-2 w-2 rounded-full ${enCours ? "animate-pulse bg-succes" : "bg-laterite"}`} />
       {enCours ? "En ce moment" : `Dans ${dureeRestante(d - maintenant)}`}
     </p>

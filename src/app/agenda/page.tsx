@@ -46,19 +46,21 @@ async function Vue({ searchParams }: { searchParams: PageProps<"/agenda">["searc
   return (
     <>
       {/* En-tête : titre, accroche, choix de vue et abonnement iCal, sur le bleu nuit IFT. */}
-      <header className="relative mb-8 overflow-hidden rounded-[28px] bg-bloc px-5 py-7 text-white sm:px-9 sm:py-9">
-        <span aria-hidden className="pointer-events-none absolute -right-16 -top-24 size-64 rounded-full border-[28px] border-ift opacity-60" />
+      <header className="relative mb-5 overflow-hidden rounded-[28px] bg-bloc px-5 py-5 text-white sm:mb-8 sm:px-9 sm:py-9">
+        <span aria-hidden className="pointer-events-none absolute -right-16 -top-24 size-64 rounded-full border-[28px] border-ift opacity-60 max-sm:hidden" />
         <span aria-hidden className="pointer-events-none absolute right-24 bottom-[-3.5rem] size-28 rounded-full bg-soleil opacity-90 max-sm:hidden" />
-        <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+        <div className="relative flex flex-col gap-4 sm:gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-xl">
-            <p className="flex items-center gap-3 text-[13px] font-bold tracking-[0.1em] text-soleil uppercase">
+            <p className="flex items-center gap-3 text-[13px] font-bold tracking-[0.1em] text-soleil uppercase max-sm:hidden">
               <span aria-hidden className="h-0.5 w-8 bg-current" />
               Institut français du Togo
             </p>
-            <h1 className="titre mt-3 text-5xl sm:text-6xl">
+            <h1 className="titre text-4xl sm:mt-3 sm:text-6xl">
               L&apos;<em>agenda</em>
             </h1>
-            <p className="mt-3 text-white/85">
+            {/* Téléphone : une ligne, pour que le premier rendez-vous soit visible sans défiler. */}
+            <p className="mt-2 text-white sm:hidden">{passes ? "Comptes rendus, photos et notes des événements passés." : "Inscription gratuite, QR d'entrée dans ton passeport."}</p>
+            <p className="mt-3 text-white/85 max-sm:hidden">
               {passes
                 ? "Tout ce qui s'est passé à l'IFT : comptes rendus, photos, replays, et les notes laissées par les personnes présentes."
                 : "Ateliers, meetups, conférences et hackathons des communautés tech de Lomé. Inscription gratuite, QR d'entrée dans ton passeport."}
@@ -81,7 +83,7 @@ async function Vue({ searchParams }: { searchParams: PageProps<"/agenda">["searc
             </nav>
             <a
               href="/agenda.ics"
-              className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-white underline-offset-4 hover:underline"
+              className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-white underline-offset-4 hover:underline max-sm:hidden"
               title="À ajouter comme agenda par URL dans Google Agenda, Outlook ou ton téléphone"
             >
               <IconeVue d="M12 4v11m-5-5 5 5 5-5M5 20h14" />
@@ -102,6 +104,11 @@ async function Vue({ searchParams }: { searchParams: PageProps<"/agenda">["searc
           vide="Les communautés réservent les salles de l'IFT quelques semaines à l'avance : reviens bientôt, ou abonne-toi à la lettre d'info depuis ton passeport."
         />
       )}
+      {/* Téléphone : l'abonnement iCal (geste d'habitué) passe sous la liste au lieu de repousser le premier rendez-vous. */}
+      <a href="/agenda.ics" className="mt-8 inline-flex min-h-12 items-center gap-2 text-base font-bold text-lien underline underline-offset-4 sm:hidden">
+        <IconeVue d="M12 4v11m-5-5 5 5 5-5M5 20h14" />
+        S&apos;abonner à l&apos;agenda (iCal)
+      </a>
     </>
   );
 }

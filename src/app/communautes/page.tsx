@@ -64,12 +64,21 @@ async function ContenuAnnuaire() {
   })).sort((a, b) => (a.prochain?.debut.getTime() ?? Infinity) - (b.prochain?.debut.getTime() ?? Infinity) || a.nom.localeCompare(b.nom, "fr"));
   return (
     <>
-        <section className="relative overflow-hidden rounded-[28px] bg-bloc px-6 py-10 text-sur-bloc sm:px-10 sm:py-14">
-          <span aria-hidden className="absolute -right-16 -top-20 size-80 rounded-full border-[34px] border-laterite-vif/30" />
+        {/* L'annuaire est le contenu de la page : en-tête court, la première communauté visible sans défiler. */}
+        <section className="relative overflow-hidden rounded-[28px] bg-bloc px-5 py-6 text-sur-bloc sm:px-10 sm:py-12">
+          <span aria-hidden className="absolute -right-16 -top-20 size-80 rounded-full border-[34px] border-laterite-vif/30 max-sm:hidden" />
           <p className="etiquette !text-white/75">Le réseau · {communautes.length} communauté{communautes.length > 1 ? "s" : ""}</p>
-          <h1 className="titre relative mt-3 max-w-3xl text-4xl sm:text-7xl">La tech de Lomé<br/><em>se retrouve ici.</em></h1>
-          <p className="relative mt-5 max-w-xl text-white/90">Des collectifs pour apprendre, expérimenter et faire grandir les idées numériques au Togo.</p>
-          <div className="relative mt-7 flex flex-wrap gap-3"><Link href="#annuaire" className="inline-flex min-h-12 items-center rounded-full bg-white px-5 font-bold text-[#11455F]">Explorer les communautés</Link><Link href="/#inscrire-communaute" className="inline-flex min-h-12 items-center rounded-full border border-white/50 px-5 font-bold text-white">Inscrire ma communauté</Link></div>
+          <h1 className="titre relative mt-2 max-w-3xl text-4xl sm:mt-3 sm:text-6xl">Les <em>communautés</em></h1>
+          <p className="relative mt-3 max-w-xl text-white/90">Des collectifs pour apprendre, expérimenter et faire grandir les idées numériques au Togo.</p>
+        </section>
+        <section id="annuaire" className="mt-6 scroll-mt-6 sm:mt-10" aria-label="Annuaire des communautés">
+          {cartes.length > 0 ? (
+            <GrilleCommunautes communautes={cartes} filtres />
+          ) : (
+            <Carte className="p-6">
+              <p className="text-encre-2">Aucune communauté pour l&apos;instant.</p>
+            </Carte>
+          )}
         </section>
         <section className="mt-10" aria-labelledby="titre-semaine">
           <div className="mb-4 flex items-end justify-between gap-4"><div><p className="etiquette">À l’affiche</p><h2 id="titre-semaine" className="titre mt-1 text-3xl">Cette semaine à <em>Lomé</em></h2></div><Link href="/agenda" className="text-sm font-bold text-lien">Tout l’agenda →</Link></div>
@@ -83,20 +92,10 @@ async function ContenuAnnuaire() {
             </li>)}
           </ul> : <p className="rounded-2xl bg-surface p-4 text-sm text-encre-2">Aucune rencontre annoncée cette semaine. Découvre les prochains rendez-vous dans l’agenda.</p>}
         </section>
-        <section id="annuaire" className="mt-10 scroll-mt-6" aria-labelledby="titre-annuaire">
-          <h2 id="titre-annuaire" className="titre mb-4 text-3xl">Les <em>communautés</em></h2>
-          {cartes.length > 0 ? (
-            <GrilleCommunautes communautes={cartes} filtres />
-          ) : (
-            <Carte className="p-6">
-              <p className="text-encre-2">Aucune communauté pour l&apos;instant.</p>
-            </Carte>
-          )}
-        </section>
         <Carte className="mt-10 flex flex-wrap items-center justify-between gap-4 p-6">
           <div>
-            <p className="etiquette">Votre communauté n&apos;y est pas ?</p>
-            <p className="mt-1 text-sm text-encre-2">Envoyez sa candidature, l&apos;IFT l&apos;examinera.</p>
+            <p className="etiquette">Ta communauté n&apos;y est pas ?</p>
+            <p className="mt-1 text-sm text-encre-2">Envoie sa candidature, l&apos;IFT l&apos;examinera.</p>
           </div>
           <Link href="/#inscrire-communaute" className="inline-flex min-h-12 items-center rounded-full bg-laterite px-5 font-bold text-white">
             Inscrire ma communauté

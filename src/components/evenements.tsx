@@ -27,12 +27,13 @@ export function libellePlaces(capacite: number, inscrits: number, ferme = false)
   return `${restantes} places libres`;
 }
 
-export function JaugePlaces({ capacite, inscrits, ferme = false }: { capacite: number; inscrits: number; ferme?: boolean }) {
+// `grand` : sur la page d'un événement, les places libres sont l'information qui décide (titre 24 px).
+export function JaugePlaces({ capacite, inscrits, ferme = false, grand = false }: { capacite: number; inscrits: number; ferme?: boolean; grand?: boolean }) {
   const { statut, compte, pourcentage, valides } = etatPlaces(capacite, inscrits);
-  const ton = !ferme && statut === "complet" ? "text-alerte" : !ferme && statut === "limite" ? "text-lien" : "text-encre-2";
+  const ton = !ferme && statut === "complet" ? "text-alerte" : !ferme && statut === "limite" ? "text-lien" : grand ? "text-encre" : "text-encre-2";
   return (
     <span className="block">
-      <span className={`block text-sm font-bold ${ton}`}>{libellePlaces(capacite, inscrits, ferme)}</span>
+      <span className={`block ${grand ? "font-titre text-2xl font-extrabold" : "text-sm font-bold"} ${ton}`}>{libellePlaces(capacite, inscrits, ferme)}</span>
       {valides && <span role="meter" aria-label="Places réservées" aria-valuemin={0} aria-valuemax={capacite} aria-valuenow={compte} aria-valuetext={`${compte} sur ${capacite}`}
         className="mt-1 block h-1.5 max-w-48 overflow-hidden rounded-full bg-trait">
         <span aria-hidden className="block h-full rounded-full bg-ift" style={{ width: `${pourcentage}%` }} />

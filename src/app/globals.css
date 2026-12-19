@@ -95,6 +95,11 @@ body {
 .bg-bloc .titre em {
   color: var(--laterite-vif);
 }
+/* Une carte claire posée sur un fond bleu nuit reprend la couleur d'accent des fonds clairs
+   (sinon le rouge vif des fonds sombres tombe sur du blanc : contraste insuffisant, relevé par axe). */
+.bg-bloc :is(.bg-surface, .bg-white) .titre em {
+  color: var(--accent-titre);
+}
 
 /* Étiquettes et données (dates, numéros, compteurs) : monospace en capitales espacées, 12 px minimum. */
 .etiquette {

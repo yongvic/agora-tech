@@ -50,3 +50,22 @@ Chaque lot se livre et s'annule seul (un commit par lot sur `main`). Vérificati
 **Logique inchangée** : mêmes actions serveur (`repondreProposition` filtre déjà `statut: "envoyee"`, donc un double envoi est sans effet), mêmes gardes, nouvelle requête en lecture seule sur les événements publiés des communautés gérées.
 **Fichiers** : `src/app/communaute/page.tsx`, `elements.tsx`, `proposition.tsx` (nouveau).
 **Contrôles** : types OK, lint OK, axe 0 violation sur les 6 appareils. Débordement à 1024 px toujours présent (en-tête, traité au lot 5).
+
+## Lot 3. Agenda, page événement, communautés, contrastes (D4, D5, D10, D11)
+
+**Écrans** : `/agenda`, `/evenements/[slug]` (à venir, complet, jour J, terminé), `/communautes`, passeport, galerie de l'accueil, en-tête admin.
+
+| Ce qui change | Geste supprimé ou erreur rendue impossible |
+|---|---|
+| Agenda sur téléphone : en-tête réduit à une ligne, compteur et abonnement iCal déplacés (le lien iCal passe sous la liste), thèmes des cartes masqués (le filtre au-dessus les porte) | Scénario 1 (inconnu, lien de l'agenda) : premier rendez-vous (date, heure, titre) visible sans défiler, avant 0 ; page de 5,9 à 5,2 écrans |
+| Page événement : date absolue, horaire et salle dans l'en-tête ; compte à rebours en minuscules 14 px | Scénario 5 (lien WhatsApp) : quand et où lus sans défiler ; avant, seul « Dans 3 jours 7 h » était au-dessus du pli |
+| « 12 places libres » en titre de la carte, « 18 inscrits sur 30 places » dessous | Ce qui décide (reste-t-il de la place ?) passe en premier |
+| Anonyme et complet : « Se connecter pour rejoindre la liste d'attente » | Plus de promesse d'inscription sur un événement complet |
+| Terminé ou annulé : plus d'heure d'accueil ni d'invitation, plus de jauge, « terminé » dit une fois | Plus d'invitation envoyée pour un événement passé |
+| Communautés : annuaire sous un en-tête court, « Cette semaine » après | Première communauté au premier écran |
+| Contraste : titres de cartes claires posées sur fond bleu nuit (passeport), pastille « Aujourd'hui » en blanc plein | 2 violations axe `color-contrast` en moins |
+| Noms accessibles : photos de la galerie (« événement : légende (agrandir la photo) »), logo admin | 16 violations axe `label-content-name-mismatch` en moins (lecteur d'écran et commande vocale) |
+
+**Logique inchangée** : mêmes requêtes, mêmes boutons d'inscription, même lien de connexion avec retour.
+**Fichiers** : `src/app/agenda/page.tsx`, `src/components/agenda.tsx`, `src/components/evenements.tsx` (option `grand` de la jauge), `src/components/compte-a-rebours.tsx`, `src/app/evenements/[slug]/page.tsx`, `src/app/communautes/page.tsx`, `src/components/galerie.tsx`, `src/app/admin/layout.tsx`, `src/app/globals.css`.
+**Contrôles** : types OK, lint OK, axe 0 violation sur les 44 captures refaites (public, participant, admin). Débordement de l'accueil admin sur téléphone toujours présent (lot 5).

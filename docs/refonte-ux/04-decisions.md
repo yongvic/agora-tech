@@ -107,3 +107,25 @@ Preuves : **Vu** (capture ouverte et regardée, `captures/avant/…`), **Lu** (f
 | Principe | P4, P5 |
 | Preuve | Lu : 216 occurrences de `text-xs` ; `src/components/ui.tsx:98-106` (erreurs de champ à 12 px) ; `ecran.tsx:280,315` (état réseau et détail du résultat en capitales 12 px). |
 | Coût de retour arrière | Faible. |
+
+## D10. Page Communautés : l'annuaire d'abord
+
+| Champ | Contenu |
+|---|---|
+| Décision | En-tête court (« Les communautés », une phrase), sans les deux boutons ; l'annuaire vient juste dessous ; « Cette semaine à Lomé » passe après l'annuaire. Tutoiement dans l'encart « Ta communauté n'y est pas ? ». |
+| Alternatives écartées | **Garder le slogan de l'accueil** : même phrase sur deux pages, et l'annuaire sous le pli sur téléphone (Vu). **Supprimer « Cette semaine »** : utile à qui arrive par cette page, il reste, plus bas. |
+| Motif métier | On vient sur cette page pour choisir une communauté à rejoindre ; l'agenda a sa propre page. |
+| Principe | P4, P3 |
+| Preuve | Vu : `captures/avant/public__communautes__plein__tel.webp`, aucune communauté au premier écran ; « Explorer les communautés » ne faisait que défiler la page. |
+| Signal de remise en cause | Baisse des inscriptions de communautés (le bouton du haut a disparu, celui du bas reste). |
+| Coût de retour arrière | Faible (un fichier). |
+
+## D11. Événement terminé : dire une seule fois qu'il est terminé, puis ce qui reste à faire
+
+| Champ | Contenu |
+|---|---|
+| Décision | Bandeau « Événement terminé » dans l'en-tête ; dans la carte, le nombre d'inscrits (sans jauge), les présents vérifiés, et l'action restante : avis et attestation, ou « Tu y étais ? Connecte-toi pour ton avis et ton attestation ». Plus d'heure d'accueil ni de « Inviter quelqu'un » une fois l'événement passé ou annulé. |
+| Alternatives écartées | **Tout masquer** : la preuve de fréquentation (présents vérifiés) intéresse partenaires et communautés. **Garder la jauge** : « Inscriptions fermées » sur une barre pleine se lit comme « complet ». |
+| Principe | P4 |
+| Preuve | Vu : `captures/avant/public__evenement-passe__plein__tel.webp` (jauge, « Accueil 30 minutes avant », « Inviter quelqu'un » sur un événement d'octobre). |
+| Coût de retour arrière | Faible. |
