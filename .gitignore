@@ -53,3 +53,6 @@ next-env.d.ts
 
 # Refonte UX : captures de vérification (scripts/ux/verifier.mjs), jamais versionnées
 docs/refonte-ux/captures/verif/
+# Refonte UX : les images de captures restent sur la machine (régénérées par npm run ux:captures), jamais sur GitHub
+docs/refonte-ux/captures/**/*.webp
+docs/refonte-ux/captures/**/*.png

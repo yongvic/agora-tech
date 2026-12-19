@@ -47,6 +47,10 @@ Je garde l'ordre du mandat, avec une précision : « Rien ne fuit » couvre auss
 | 15. Contre-expertise | fait | `08-test-non-egarement.md`, `08b-regard-neuf-brut.md`, compte rendu final `11-compte-rendu.md` |
 | À décider par l'utilisateur | en continu | `09-a-decider.md` |
 
+## Captures
+
+Les images (`captures/avant/`, `captures/apres/`) restent sur la machine qui les a faites : elles ne sont pas sur GitHub (décision du 19/12, `.gitignore`). Seuls les relevés `rapport.json` y sont. Pour les refaire : `npm run demo -- --ephemere`, puis `npm run ux:captures -- apres`. Les chemins d'images cités dans ces documents renvoient à ces fichiers locaux.
+
 ## Reprendre le travail
 
 1. `npm run demo -- --ephemere` (port 3110, données fraîches avec un événement le jour même).
