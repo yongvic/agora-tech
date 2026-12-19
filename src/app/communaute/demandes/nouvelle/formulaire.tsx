@@ -7,6 +7,7 @@ import type { ChampsAffiche } from "@/lib/ia/champs-affiche";
 import { BoutonPilule, Champ, ChoixThemes, MessageErreur, ZoneTexte } from "@/components/ui";
 import { creerDemande, creneauxPris, envoyerAffiche, lireMessage, type EtatDemande } from "../actions";
 import { sansReinitialiser } from "@/components/envoi-formulaire";
+import { useBrouillon } from "@/components/brouillon";
 
 type Option = { id: string; libelle: string };
 type SalleOption = { id: string; nom: string; capacite: number; equipements: string[] };
@@ -32,15 +33,20 @@ export function FormulaireDemande({
   formats,
   themes,
   affiches,
+  cleBrouillon,
 }: {
   communautes: Option[];
   salles: SalleOption[];
   formats: readonly string[];
   themes: readonly string[];
   affiches: { stockage: boolean; ia: boolean };
+  cleBrouillon: string;
 }) {
   const formulaire = useRef<HTMLFormElement>(null);
   const [etat, action, enCours] = useActionState(creerDemande, {} as EtatDemande);
+  // Brouillon sur l'appareil (D6) : la demande survit à un onglet fermé ou à une session expirée.
+  const { bandeau, marquerEnvoi } = useBrouillon(formulaire, cleBrouillon, { retour: etat });
+  const envoyer = sansReinitialiser(action);
   // Après une erreur, React remet le formulaire à zéro : les listes déroulantes sont recréées (clé)
   // avec la valeur envoyée, pour que la saisie ne soit pas perdue.
   const v = (k: string) => (typeof etat.valeurs?.[k] === "string" ? (etat.valeurs[k] as string) : undefined);
@@ -89,7 +95,8 @@ export function FormulaireDemande({
   }
 
   return (
-    <form ref={formulaire} action={action} onSubmit={sansReinitialiser(action)} className="grid gap-4" noValidate>
+    <form ref={formulaire} action={action} onSubmit={(ev) => { marquerEnvoi(ev); envoyer(ev); }} className="grid gap-4" noValidate>
+      {bandeau}
       {etat.message && <MessageErreur>{etat.message}</MessageErreur>}
 
       {affiches.stockage && (

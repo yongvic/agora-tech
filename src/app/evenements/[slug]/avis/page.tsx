@@ -46,7 +46,7 @@ async function Contenu({ params }: Pick<PageProps<"/evenements/[slug]/avis">, "p
       </h1>
       <Carte className="mt-5 p-5">
         {autorise ? (
-          <FormulaireAvis evenementId={e.id} valeurs={existant ?? {}} criteres={CRITERES} />
+          <FormulaireAvis cleBrouillon={`avis:${e.id}:${session.user.id}`} evenementId={e.id} valeurs={existant ?? {}} criteres={CRITERES} />
         ) : (
           <p className="text-sm text-encre-2">
             Les avis sont réservés aux personnes dont la présence a été enregistrée à l&apos;entrée, pendant {DELAI_AVIS_JOURS} jours

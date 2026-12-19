@@ -101,7 +101,7 @@ async function Contenu({ params }: Pick<PageProps<"/communaute/apres/[slug]">, "
           1. <em>Bilan</em> <span className="etiquette align-middle">privé : communauté et IFT</span>
         </h2>
         <div className="mt-4">
-          <FormulaireBilan evenementId={e.id} valeurs={e.bilan ?? {}} />
+          <FormulaireBilan evenementId={e.id} valeurs={e.bilan ?? {}} cleBrouillon={`bilan:${e.id}:${user.id}`} />
         </div>
       </Carte>
 
@@ -111,7 +111,7 @@ async function Contenu({ params }: Pick<PageProps<"/communaute/apres/[slug]">, "
           <span className="etiquette align-middle">{e.compteRendu?.publie ? "publié" : e.compteRendu ? "brouillon" : "public une fois publié"}</span>
         </h2>
         <div className="mt-4">
-          <FormulaireCompteRendu evenementId={e.id} contenu={e.compteRendu?.contenu ?? ""} publie={Boolean(e.compteRendu?.publie)} ia={iaActive} />
+          <FormulaireCompteRendu cleBrouillon={`compte-rendu:${e.id}:${user.id}`} evenementId={e.id} contenu={e.compteRendu?.contenu ?? ""} publie={Boolean(e.compteRendu?.publie)} ia={iaActive} />
         </div>
         {e.compteRendu && (
           <div className="mt-4">

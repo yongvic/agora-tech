@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useRef } from "react";
+import { useBrouillon } from "@/components/brouillon";
 import { BoutonPilule, MessageErreur, ZoneTexte } from "@/components/ui";
 import { donnerAvis, type EtatAvis } from "./actions";
 import { sansReinitialiser } from "@/components/envoi-formulaire";
@@ -41,11 +42,15 @@ function Notes({ nom, legende, valeur, requis }: { nom: string; legende: string;
   );
 }
 
-export function FormulaireAvis({ evenementId, valeurs, criteres }: { evenementId: string; valeurs: Valeurs; criteres: Record<string, string> }) {
+export function FormulaireAvis({ evenementId, valeurs, criteres, cleBrouillon }: { evenementId: string; valeurs: Valeurs; criteres: Record<string, string>; cleBrouillon: string }) {
   const [etat, action, enCours] = useActionState(donnerAvis, {} as EtatAvis);
+  const formulaire = useRef<HTMLFormElement>(null);
+  const { bandeau, marquerEnvoi } = useBrouillon(formulaire, cleBrouillon, { retour: etat });
+  const envoyer = sansReinitialiser(action);
   return (
-    <form action={action} onSubmit={sansReinitialiser(action)} className="grid gap-5">
+    <form ref={formulaire} action={action} onSubmit={(ev) => { marquerEnvoi(ev); envoyer(ev); }} className="grid gap-5">
       <input type="hidden" name="evenementId" value={evenementId} />
+      {bandeau}
       {etat.message && <MessageErreur>{etat.message}</MessageErreur>}
       <Notes nom="note" legende="Note globale" valeur={valeurs.note} requis />
       <div className="grid gap-4 sm:grid-cols-2">

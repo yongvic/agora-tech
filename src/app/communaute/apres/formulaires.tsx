@@ -6,6 +6,7 @@ import { compresser } from "@/components/choix-affiche";
 import { BoutonPilule, Champ, MessageErreur, ZoneTexte } from "@/components/ui";
 import { ajouterMedia, ajouterPhoto, analyserEmargement, confirmerEmargement, redigerCompteRenduIA, enregistrerBilan, enregistrerCompteRendu, type EtatApres, type ResultatEmargement } from "./actions";
 import { sansReinitialiser, useViderApresSucces } from "@/components/envoi-formulaire";
+import { useBrouillon } from "@/components/brouillon";
 
 function Retour({ etat, ok }: { etat: EtatApres; ok: string }) {
   if (etat.ok)
@@ -18,11 +19,15 @@ function Retour({ etat, ok }: { etat: EtatApres; ok: string }) {
   return null;
 }
 
-export function FormulaireBilan({ evenementId, valeurs }: { evenementId: string; valeurs: { pointsForts?: string | null; difficultes?: string | null; besoins?: string | null } }) {
+export function FormulaireBilan({ evenementId, valeurs, cleBrouillon }: { evenementId: string; valeurs: { pointsForts?: string | null; difficultes?: string | null; besoins?: string | null }; cleBrouillon: string }) {
   const [etat, action, enCours] = useActionState(enregistrerBilan, {} as EtatApres);
+  const formulaire = useRef<HTMLFormElement>(null);
+  const { bandeau, marquerEnvoi } = useBrouillon(formulaire, cleBrouillon, { retour: etat });
+  const envoyer = sansReinitialiser(action);
   return (
-    <form action={action} onSubmit={sansReinitialiser(action)} className="grid gap-3">
+    <form ref={formulaire} action={action} onSubmit={(ev) => { marquerEnvoi(ev); envoyer(ev); }} className="grid gap-3">
       <input type="hidden" name="evenementId" value={evenementId} />
+      {bandeau}
       <Retour etat={etat} ok="Bilan enregistré." />
       <ZoneTexte label="Ce qui a bien marché" name="pointsForts" rows={3} defaultValue={valeurs.pointsForts ?? ""} />
       <ZoneTexte label="Difficultés rencontrées" name="difficultes" rows={3} defaultValue={valeurs.difficultes ?? ""} />
@@ -34,19 +39,23 @@ export function FormulaireBilan({ evenementId, valeurs }: { evenementId: string;
   );
 }
 
-export function FormulaireCompteRendu({ evenementId, contenu, publie, ia }: { evenementId: string; contenu: string; publie: boolean; ia: boolean }) {
+export function FormulaireCompteRendu({ evenementId, contenu, publie, ia, cleBrouillon }: { evenementId: string; contenu: string; publie: boolean; ia: boolean; cleBrouillon: string }) {
   const [etat, action, enCours] = useActionState(enregistrerCompteRendu, {} as EtatApres);
   const formulaire = useRef<HTMLFormElement>(null);
+  const { bandeau, marquerEnvoi } = useBrouillon(formulaire, cleBrouillon, { retour: etat });
+  const envoyer = sansReinitialiser(action);
   function poserTexte(texte: string) {
     const zone = formulaire.current?.elements.namedItem("contenu") as HTMLTextAreaElement | null;
     if (!zone) return;
     if (zone.value.trim() && !window.confirm("Remplacer le texte actuel par la proposition de l'IA ?")) return;
     zone.value = texte;
+    zone.dispatchEvent(new Event("input", { bubbles: true })); // gardé dans le brouillon de l'appareil
     zone.focus();
   }
   return (
-    <form ref={formulaire} action={action} onSubmit={sansReinitialiser(action)} className="grid gap-3">
+    <form ref={formulaire} action={action} onSubmit={(ev) => { marquerEnvoi(ev); envoyer(ev); }} className="grid gap-3">
       <input type="hidden" name="evenementId" value={evenementId} />
+      {bandeau}
       <Retour etat={etat} ok="Compte rendu enregistré." />
       {ia && <AideRedaction evenementId={evenementId} onTexte={poserTexte} />}
       <ZoneTexte

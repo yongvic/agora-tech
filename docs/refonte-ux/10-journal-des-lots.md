@@ -69,3 +69,20 @@ Chaque lot se livre et s'annule seul (un commit par lot sur `main`). Vérificati
 **Logique inchangée** : mêmes requêtes, mêmes boutons d'inscription, même lien de connexion avec retour.
 **Fichiers** : `src/app/agenda/page.tsx`, `src/components/agenda.tsx`, `src/components/evenements.tsx` (option `grand` de la jauge), `src/components/compte-a-rebours.tsx`, `src/app/evenements/[slug]/page.tsx`, `src/app/communautes/page.tsx`, `src/components/galerie.tsx`, `src/app/admin/layout.tsx`, `src/app/globals.css`.
 **Contrôles** : types OK, lint OK, axe 0 violation sur les 44 captures refaites (public, participant, admin). Débordement de l'accueil admin sur téléphone toujours présent (lot 5).
+
+## Lot 4. Brouillon gardé sur l'appareil (D6)
+
+**Formulaires** : demande de salle, bilan d'événement, compte rendu, avis d'un participant.
+
+| Ce qui change | Geste supprimé ou erreur rendue impossible |
+|---|---|
+| Chaque saisie est gardée sur l'appareil (clé propre au formulaire et au compte) ; au retour, les champs encore à leur valeur d'origine sont repris, avec « Brouillon repris, enregistré sur cet appareil à HH:MM » et « Effacer le brouillon » | Onglet fermé par le téléphone, rechargement, session expirée : la demande de salle n'est plus à retaper (P1) |
+| Envoi refusé par le serveur : le brouillon reste ; envoi accepté (redirection ou « enregistré ») : il est effacé | Plus de brouillon fantôme repris après un envoi réussi |
+| Déconnexion : tous les brouillons de l'appareil sont effacés, en plus des pages hors ligne | Appareil partagé : la saisie d'une personne ne s'affiche pas chez la suivante (P2) |
+| Le texte proposé par l'aide à la rédaction est lui aussi gardé | Perte de la proposition si l'on quitte avant d'enregistrer |
+
+**Exclus volontairement** : formulaires sans compte (candidature d'une communauté, connexion, inscription), mots de passe, fichiers, champs cachés. Sans compte, rien ne distingue deux personnes sur un même appareil.
+**Vérifié dans le navigateur (360 × 740, compte Awa)** : titre et salle saisis, rechargement → bandeau, titre et salle repris, détails de la salle affichés ; « Effacer le brouillon » → champs vidés, détails de salle retirés, stockage vide ; envoi incomplet → « Choisis une salle. », rechargement → titre repris. Brouillon de test effacé ensuite.
+**Logique inchangée** : mêmes actions serveur ; tout se passe dans le navigateur.
+**Fichiers** : `src/components/brouillon.tsx` (nouveau), `src/components/deconnexion.tsx`, `src/app/communaute/demandes/nouvelle/{formulaire,page}.tsx`, `src/app/communaute/apres/formulaires.tsx`, `src/app/communaute/apres/[slug]/page.tsx`, `src/app/evenements/[slug]/avis/{formulaire,page}.tsx`.
+**Contrôles** : types OK, lint OK, tests 161 sur 161.

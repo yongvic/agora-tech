@@ -56,6 +56,7 @@ async function Contenu() {
       formats={FORMATS}
       themes={THEMES}
       affiches={{ stockage: stockageActif, ia: iaActive }}
+      cleBrouillon={`demande-salle:${user.id}`}
     />
   );
 }
